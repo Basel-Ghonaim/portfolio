@@ -16,6 +16,8 @@ export default defineConfig({
     conditions: ['@portfolio/source', ...defaultClientConditions],
   },
   ssr: { resolve: { conditions: ['@portfolio/source', ...defaultServerConditions] } },
+  // The manifest lets the budget check measure the site's initial JavaScript (scripts/checkBudget.ts).
+  build: { manifest: true },
   // One origin in development too: the web on its own port, failing rather than moving if the port
   // is taken, with /api and /health forwarded to the API.
   server: {

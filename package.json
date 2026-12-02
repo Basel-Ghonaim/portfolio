@@ -26,7 +26,8 @@
     "test:e2e": "playwright test --project=chromium",
     "check:classes": "npm run check:classes -w @portfolio/web",
     "check:links": "node scripts/checkLinks.ts",
-    "check:conflicts": "node scripts/checkConflicts.ts"
+    "check:conflicts": "node scripts/checkConflicts.ts",
+    "budget": "npm run budget -w @portfolio/web"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
