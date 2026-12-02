@@ -44,7 +44,7 @@ The PRD, the product decisions, and the ADRs are records: each states what was d
 
 ## 4. Writing a document
 
-- **English** in every file, in UTF-8 without BOM, with LF line endings. **Enforced:** `.gitattributes` for line endings (planned); everything else is review only.
+- **English** in every file, in UTF-8 without BOM, with LF line endings. **Enforced:** `.gitattributes` for line endings; everything else is review only.
 - **Glossary terms** in code, copy, and documents ([glossary](../product/glossary.md)). **Review only.**
 - **A short opening.** Every document except `CLAUDE.md`, `README.md`, and the records opens with a summary of two or three sentences saying what it owns. A reader can then tell whether the document is relevant without reading further.
 - **Rules and intent, not inventories.** A rule keeps at most one short example. A code reference names a folder or an entry point, never a list of files.
@@ -86,7 +86,7 @@ A change updates the document that owns its facts **in the same pull request**:
 
 ## 8. Links
 
-- **Links are relative and resolve.** A link points at the heading where the fact sits. **Enforced:** `check:links` (planned); until it exists, links are checked by hand before each stop.
+- **Links are relative and resolve.** A link points at the heading where the fact sits. **Enforced:** `check:links`.
 - **A move updates every link** to the moved text in the same pull request.
 - External links are allowed, but they are not checked.
 

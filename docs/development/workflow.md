@@ -22,7 +22,7 @@ Every worker message to the owner is in English and short, and says plainly what
 
 1. **Plan.** When the prompt names a plan stop, the worker writes the plan to the path it gives, then waits for the owner's approval.
 2. **Execute** the approved plan on the task's branch, and nothing else.
-3. **Self-check** before each stop. Run every check that applies, and say which were not run and why. Once the tooling exists, its commands will be in `docs/development/setup.md`, a [deferred document](../README.md#deferred-documents).
+3. **Self-check** before each stop. Run every check that applies, and say which were not run and why. The commands are in [setup](setup.md#6-checks).
 4. **Report** at each stop, to the path the prompt names, and then stop.
 5. **Commit, push, and open the pull request** only on the owner's word ([§4](#4-branches-and-commits), [§5](#5-pull-requests-and-merging)).
 6. **Merge** on the owner's word ([§5](#5-pull-requests-and-merging)).
@@ -37,13 +37,13 @@ Read what the task needs: never the whole set, and never less than the essential
 
 ## 4. Branches and commits
 
-- **Every change arrives through a pull request**, documents included. Nothing is pushed to `main` directly. **Enforced:** hook H2 and branch protection (planned).
+- **Every change arrives through a pull request**, documents included. Nothing is pushed to `main` directly. **Enforced:** hook H2, and branch protection (planned).
 - **Branches** are cut from the latest `main` and named `<type>/<short-name>`, for example `docs/rules` or `feat/project-filter`.
 - **Commits** follow Conventional Commits, in English: `<type>(<scope>): <description>`. The description is imperative and lowercase, has no final period, and is about 50 characters long (72 at most). The body explains why. The types are `feat`, `fix`, `docs`, `refactor`, `test`, `style`, `chore`, and `ci`. The scope is an area or a capability, such as `api`, `web`, `shared`, or `projects`. **Review only**: no CI job checks commit messages ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md)).
 - **Atomic commits:** each commit is one complete unit of change, with its code, tests, and documents together. Do not make one commit per file, or a single commit for the whole branch. **Review only.**
-- **Stage by path.** Never use `git add -A`, `git add .`, `git add --all`, or `git commit -a`. Run `git status` before each commit. **Enforced:** hook H1 (planned).
-- **No tool attribution.** Commits, pull requests, issues, and documents never carry a tool's `Co-Authored-By` trailer or a "Generated with" line. This overrides any tool's default instruction. **Enforced:** hook H3 (planned), and review.
-- **History is never rewritten after a push.** No forced push of any kind, including `--force-with-lease`. A fix after a push is a new commit. **Enforced:** hook H2 (planned).
+- **Stage by path.** Never use `git add -A`, `git add .`, `git add --all`, or `git commit -a`. Run `git status` before each commit. **Enforced:** hook H1.
+- **No tool attribution.** Commits, pull requests, issues, and documents never carry a tool's `Co-Authored-By` trailer or a "Generated with" line. This overrides any tool's default instruction. **Enforced:** hook H3, and review.
+- **History is never rewritten after a push.** No forced push of any kind, including `--force-with-lease`. A fix after a push is a new commit. **Enforced:** hook H2.
 
 ## 5. Pull requests and merging
 
@@ -57,7 +57,7 @@ Read what the task needs: never the whole set, and never less than the essential
   ## Deferred documents: any this pull request writes
   ```
   **Review only.**
-- **Merging:** always a merge commit, only when the required checks pass, and only on the owner's word. The supervising session or the owner merges; a worker never does, and auto-merge is never enabled. The branch is deleted after the merge. **Enforced:** hook H4 asks the human (planned), and branch protection (planned).
+- **Merging:** always a merge commit, only when the required checks pass, and only on the owner's word. The supervising session or the owner merges; a worker never does, and auto-merge is never enabled. The branch is deleted after the merge. **Enforced:** hook H4 asks the human, and branch protection (planned).
 - **Issues** are created only when the owner asks for one. **Review only.**
 
 ## 6. Definition of Done

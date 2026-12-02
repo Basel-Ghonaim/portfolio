@@ -10,7 +10,7 @@ This document holds the general rules of the API: its base path, the response en
 - **Two groups:** public endpoints under `/api/v1/…`, and the dashboard's under `/api/v1/admin/…`, which require the session ([security §3](../backend/security.md#3-authorization)).
 - **Authentication** uses the session cookie, on the same origin ([ADR 0004](../architecture/adr/0004-authentication.md)). There are no bearer tokens.
 - **The server never sends display text.** It sends an error type, an optional domain code, and field-error codes, and the web words them ([localisation §4](../frontend/localisation.md#4-catalogues)). **Review only.**
-- **Request id:** every response carries `X-Request-Id`, a UUID the server generates, and an error repeats it in its envelope. An id sent by the client is ignored. **Enforced:** `test:api` (planned).
+- **Request id:** every response carries `X-Request-Id`, a UUID the server generates, and an error repeats it in its envelope. An id sent by the client is ignored. **Enforced:** `test:api`.
 - **No pagination** until a list can grow without bound. From then on, offset pagination is used (`?page&limit`), with the totals in `meta`.
 - **No idempotency keys,** because visitors create no records.
 

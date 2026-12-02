@@ -68,5 +68,5 @@ Visitors see a simple message in their language, and the dashboard shows a simpl
 
 ## 9. Dependencies and backups
 
-- `npm audit` blocks high and critical vulnerabilities, and Dependabot and CodeQL watch the rest ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md)). **Enforced:** `audit` and CodeQL (planned).
+- `npm audit` blocks high and critical vulnerabilities, and Dependabot and CodeQL watch the rest ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md)). **Enforced:** `audit`, and CodeQL (planned).
 - **Backups never go into this public repository.** Their secrets live only in the private backups repository, whose database user is read-only ([ADR 0006](../architecture/adr/0006-backups.md)). The restore procedure will be `docs/operations/backup-restore.md`, a [deferred document](../README.md#deferred-documents). **Review only.**

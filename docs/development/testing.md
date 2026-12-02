@@ -25,7 +25,7 @@ A behaviour is proven in the lane of the **single unit that decides it**: one be
 | **End-to-end** (`*.e2e.ts`) | Playwright | The priority flows in a real browser, with accessibility checks. Runs on Chromium for every pull request, and on Firefox and WebKit every week | Re-proving what lower lanes prove |
 | **Manual** | A browser, a keyboard, a screen reader | The manual pass in §5, and visual review | Being the only proof of a behaviour |
 
-A file's suffix names its lane, and each lane's script runs only its own files. **Enforced:** the lane scripts (planned).
+A file's suffix names its lane, and each lane's script runs only its own files. **Enforced:** the lane scripts.
 
 ## 3. Rules that bind every test
 
@@ -69,8 +69,8 @@ There is no numeric coverage target: critical flows come first ([ADR 0008](../ar
 
 The target is WCAG 2.2 AA, for both the public site and the dashboard ([D11-02](../product/decisions/11-quality-and-acceptance.md)).
 
-- **Component lane:** vitest-axe runs with the WCAG 2.2 AA rules and the `target-size` rule enabled. It cannot check contrast, because jsdom has no layout, so the token contrast test covers contrast instead. **Enforced:** `test:component` (planned).
-- **End-to-end lane:** axe runs in a real browser, where it also checks the real contrast. **Enforced:** `test:e2e` (planned).
+- **Component lane:** vitest-axe runs with the WCAG 2.2 AA rules and the `target-size` rule enabled. It cannot check contrast, because jsdom has no layout, so the token contrast test covers contrast instead. **Enforced:** `test:component`.
+- **End-to-end lane:** axe runs in a real browser, where it also checks the real contrast. **Enforced:** `test:e2e`.
 - **The manual pass** runs before a release and on UI changes. It uses only the keyboard and then a screen reader, in RTL and LTR and in both themes, from 320 px wide ([D11-04](../product/decisions/11-quality-and-acceptance.md)). It also covers the criteria tools miss: 2.4.11 Focus Not Obscured, 2.5.7 Dragging Movements, 3.2.6 Consistent Help, 3.3.7 Redundant Entry, and 3.3.8 Accessible Authentication. **Review only.**
 
 ## 6. Test data and external services
