@@ -1,0 +1,10 @@
+# The documents are hand-formatted; check:links checks their links (docs/development/setup.md).
+*.md
+
+package-lock.json
+dist/
+coverage/
+apps/api/src/generated/
+playwright-report/
+test-results/
+.lighthouseci/
