@@ -27,7 +27,9 @@
     "check:classes": "npm run check:classes -w @portfolio/web",
     "check:links": "node scripts/checkLinks.ts",
     "check:conflicts": "node scripts/checkConflicts.ts",
-    "budget": "npm run budget -w @portfolio/web"
+    "budget": "npm run budget -w @portfolio/web",
+    "audit": "npm audit --audit-level=high",
+    "lighthouse": "npx --yes @lhci/cli@0.16.1 autorun"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

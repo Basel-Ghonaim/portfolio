@@ -1,0 +1,29 @@
+# Weekly, grouped updates (ADR 0008). Majors arrive one at a time. Prisma's major is held, since
+# ADR 0001 decides Prisma 7, and TypeScript's major is held until typescript-eslint supports it.
+# Security updates are enabled in the repository settings and are not limited by these groups.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      npm-minor-and-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: prisma
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@prisma/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']
