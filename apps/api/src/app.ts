@@ -1,0 +1,41 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import express from 'express';
+import type { Express } from 'express';
+
+import { pageHandler } from './shared/html/index.ts';
+import { errorHandler, notFound, requestId } from './shared/http/index.ts';
+
+/** What the app receives from its entry: its ports (docs/backend/conventions.md §8). */
+export type AppPorts = {
+  /** Whether the database answers a query right now. */
+  checkDatabase: () => Promise<boolean>;
+  /** The built web app's folder: its assets and its index.html. */
+  webRoot: string;
+};
+
+/** The composition root (docs/backend/conventions.md §1). It never listens: the entry does. */
+export function createApp({ checkDatabase, webRoot }: AppPorts): Express {
+  const app = express();
+  app.disable('x-powered-by');
+
+  app.use(requestId);
+  app.use(express.json({ limit: '16kb' }));
+
+  // Outside /api/v1: 200 while the database answers, 503 when it does not (API contract §1).
+  app.get('/health', async (_request, response) => {
+    const up = await checkDatabase().catch(() => false);
+    response.status(up ? 200 : 503).json({ status: up ? 'ok' : 'error' });
+  });
+
+  app.use('/api/v1', express.Router());
+  app.use('/api', notFound);
+
+  app.use(express.static(webRoot, { index: false }));
+  const templatePath = join(webRoot, 'index.html');
+  app.use(pageHandler(existsSync(templatePath) ? readFileSync(templatePath, 'utf8') : undefined));
+
+  app.use(errorHandler);
+  return app;
+}
