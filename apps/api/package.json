@@ -8,16 +8,26 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test:unit": "vitest run --project unit"
+    "test:unit": "vitest run --project unit",
+    "test:api": "vitest run --project api",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate deploy && prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
+    "db:migrate:dev": "prisma migrate dev"
   },
   "dependencies": {
     "@portfolio/shared": "^0.0.0",
+    "@prisma/adapter-pg": "~7.10.1",
+    "@prisma/client": "~7.10.1",
     "express": "^5.3.0",
+    "pg": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.4",
+    "@types/supertest": "^7.2.1",
+    "prisma": "~7.10.1",
+    "supertest": "^7.3.2",
     "vitest": "^5.1.2"
   }
 }

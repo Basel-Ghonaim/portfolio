@@ -1,0 +1,95 @@
+import { resolve } from 'node:path';
+
+import request from 'supertest';
+import { afterAll, describe, expect, it } from 'vitest';
+
+import { createApp } from './app.ts';
+import { createPrismaClient, isDatabaseUp } from './db/index.ts';
+
+// The real app against the real test database (docs/development/testing.md §2). The lane sets
+// DATABASE_URL from TEST_DATABASE_URL (vitest.config.ts).
+
+const databaseUrl = process.env.DATABASE_URL ?? '';
+if (databaseUrl === '') {
+  throw new Error(
+    'TEST_DATABASE_URL is not set: set it in apps/api/.env (docs/development/setup.md).',
+  );
+}
+
+const WEB_ROOT = resolve(import.meta.dirname, '../test/fixtures/web');
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+const db = createPrismaClient(databaseUrl);
+// Nothing listens on port 1, so this client's database is unreachable: a real dependency, down.
+const unreachable = createPrismaClient('postgresql://portfolio@127.0.0.1:1/portfolio_test');
+
+const app = createApp({ checkDatabase: () => isDatabaseUp(db), webRoot: WEB_ROOT });
+
+afterAll(async () => {
+  await Promise.all([db.$disconnect(), unreachable.$disconnect()]);
+});
+
+describe('GET /health', () => {
+  it('answers 200 while the database answers', async () => {
+    const response = await request(app).get('/health');
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: 'ok' });
+  });
+
+  it('answers 503 when the database is unreachable', async () => {
+    const down = createApp({ checkDatabase: () => isDatabaseUp(unreachable), webRoot: WEB_ROOT });
+    const response = await request(down).get('/health');
+    expect(response.status).toBe(503);
+    expect(response.body).toEqual({ status: 'error' });
+  });
+});
+
+describe('the request id', () => {
+  it('is a new UUID on every response', async () => {
+    const [first, second] = await Promise.all([
+      request(app).get('/health'),
+      request(app).get('/en'),
+    ]);
+    expect(first.headers['x-request-id']).toMatch(UUID);
+    expect(second.headers['x-request-id']).toMatch(UUID);
+    expect(first.headers['x-request-id']).not.toBe(second.headers['x-request-id']);
+  });
+
+  it('ignores the id a client sends', async () => {
+    const sent = '00000000-0000-4000-8000-000000000000';
+    const response = await request(app).get('/health').set('X-Request-Id', sent);
+    expect(response.headers['x-request-id']).toMatch(UUID);
+    expect(response.headers['x-request-id']).not.toBe(sent);
+  });
+});
+
+describe('an unknown API path', () => {
+  it('answers the not_found envelope, with the request id', async () => {
+    const response = await request(app).get('/api/v1/nothing');
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({
+      success: false,
+      error: {
+        type: 'not_found',
+        message: 'No such endpoint.',
+        requestId: response.headers['x-request-id'],
+      },
+    });
+  });
+});
+
+describe('the page', () => {
+  it('is Arabic, right to left, under /ar', async () => {
+    const response = await request(app).get('/ar/x');
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/^text\/html/);
+    expect(response.text).toContain('<html lang="ar" dir="rtl">');
+    expect(response.text).toContain('<meta name="robots" content="noindex" />');
+  });
+
+  it('is English, left to right, under /en', async () => {
+    const response = await request(app).get('/en');
+    expect(response.text).toContain('<html lang="en" dir="ltr">');
+    expect(response.text).toContain('<meta name="robots" content="noindex" />');
+  });
+});

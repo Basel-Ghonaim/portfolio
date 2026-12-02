@@ -1,0 +1,36 @@
+# Local PostgreSQL for development and the API test lane (docs/development/setup.md).
+name: portfolio
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: portfolio
+      POSTGRES_DB: portfolio_dev
+      # No password anywhere: the database listens on this machine's loopback only, and holds
+      # nothing but local development and test data.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    # Host port 5434, on the loopback only, so another local PostgreSQL can keep its port.
+    ports:
+      - '127.0.0.1:5434:5432'
+    volumes:
+      # From 18 on, the image keeps its data under /var/lib/postgresql (not /data).
+      - portfolio-pgdata:/var/lib/postgresql
+    # Runs once, when the volume is first created: adds portfolio_test next to portfolio_dev. Inline,
+    # so the container depends on no folder.
+    configs:
+      - source: create-test-database
+        target: /docker-entrypoint-initdb.d/create-test-database.sql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U portfolio -d portfolio_dev']
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  portfolio-pgdata:
+
+configs:
+  create-test-database:
+    content: |
+      -- The API test lane's database; test:api uses it, never portfolio_dev.
+      CREATE DATABASE portfolio_test;
