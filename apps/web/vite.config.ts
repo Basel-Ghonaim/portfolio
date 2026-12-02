@@ -28,6 +28,10 @@ export default defineConfig({
     projects: [
       {
         extends: true,
+        test: { name: 'unit', environment: 'node', include: ['scripts/**/*.unit.test.ts'] },
+      },
+      {
+        extends: true,
         test: {
           name: 'component',
           environment: 'jsdom',
