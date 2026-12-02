@@ -21,10 +21,14 @@
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:migrate": "npm run db:migrate -w @portfolio/api",
-    "db:migrate:dev": "npm run db:migrate:dev -w @portfolio/api"
+    "db:migrate:dev": "npm run db:migrate:dev -w @portfolio/api",
+    "start": "npm run start -w @portfolio/api",
+    "test:e2e": "playwright test --project=chromium"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^24.19.4",
     "eslint": "^10.16.0",
     "eslint-import-resolver-typescript": "^4.4.5",
