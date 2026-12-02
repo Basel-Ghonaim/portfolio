@@ -1,0 +1,40 @@
+import react from '@vitejs/plugin-react';
+import { defaultClientConditions, defaultServerConditions } from 'vite';
+import { defineConfig } from 'vitest/config';
+
+// The API's port in development (docs/development/setup.md).
+const API_ORIGIN = 'http://localhost:3400';
+
+export default defineConfig({
+  plugins: [react()],
+  // The zone aliases (@app, @pages, @features, @shared) are defined in tsconfig.app.json.
+  // @portfolio/shared is read from its source, so it need not be built first. Vite resolves for the
+  // browser (the dev server, the build, the component lane) and as a server (the unit lane), and a
+  // custom condition list replaces the defaults, so they are repeated after it.
+  resolve: {
+    tsconfigPaths: true,
+    conditions: ['@portfolio/source', ...defaultClientConditions],
+  },
+  ssr: { resolve: { conditions: ['@portfolio/source', ...defaultServerConditions] } },
+  // One origin in development too: the web on its own port, failing rather than moving if the port
+  // is taken, with /api and /health forwarded to the API.
+  server: {
+    port: 5400,
+    strictPort: true,
+    proxy: { '/api': API_ORIGIN, '/health': API_ORIGIN },
+  },
+  test: {
+    // One project per test lane (docs/development/testing.md); the file suffix picks the lane.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'component',
+          environment: 'jsdom',
+          include: ['src/**/*.component.test.tsx'],
+          setupFiles: ['./src/test/componentSetup.ts'],
+        },
+      },
+    ],
+  },
+});
