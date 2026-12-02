@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build and test output
+dist/
+coverage/
+*.tsbuildinfo
+test-results/
+playwright-report/
+.lighthouseci/
+
+# Generated Prisma client (npm install runs prisma generate)
+apps/api/src/generated/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Claude Code personal settings, including the local read-only folder hook (docs/development/setup.md)
+.claude/settings.local.json
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
