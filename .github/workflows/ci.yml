@@ -186,4 +186,6 @@ jobs:
         with:
           name: lighthouse
           path: .lighthouseci/
+          # The folder is hidden, which the action skips unless told otherwise.
+          include-hidden-files: true
           retention-days: 14
