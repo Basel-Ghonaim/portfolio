@@ -1,7 +1,8 @@
 import { resolve } from 'node:path';
+import { format } from 'node:util';
 
 import request from 'supertest';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createApp } from './app.ts';
 import { createPrismaClient, isDatabaseUp } from './db/index.ts';
@@ -91,5 +92,47 @@ describe('the page', () => {
     const response = await request(app).get('/en');
     expect(response.text).toContain('<html lang="en" dir="ltr">');
     expect(response.text).toContain('<meta name="robots" content="noindex" />');
+  });
+});
+
+// The JSON parser's errors used to answer `server` (500) (review finding M-6), and to log the body
+// (review finding H-4).
+describe('a body the server cannot read', () => {
+  const warnings: string[] = [];
+  beforeEach(() => {
+    warnings.length = 0;
+    vi.spyOn(console, 'warn').mockImplementation((...args: unknown[]) => {
+      warnings.push(format(...args));
+    });
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('answers bad_request (400) to malformed JSON, and never logs the body', async () => {
+    const response = await request(app)
+      .post('/api/v1/sign-in')
+      .set('Content-Type', 'application/json')
+      .send('{"password":"hunter2-secret"');
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      success: false,
+      error: {
+        type: 'bad_request',
+        message: 'The request body is not valid JSON.',
+        requestId: response.headers['x-request-id'],
+      },
+    });
+    expect(warnings.join('\n')).toContain('entity.parse.failed');
+    expect(warnings.join('\n')).not.toContain('hunter2-secret');
+  });
+
+  it('answers payload_too_large (413) to a body over 16 KB', async () => {
+    const response = await request(app)
+      .post('/en')
+      .set('Content-Type', 'application/json')
+      .send(JSON.stringify({ text: 'x'.repeat(20_000) }));
+    expect(response.status).toBe(413);
+    expect(response.body).toMatchObject({ success: false, error: { type: 'payload_too_large' } });
   });
 });
