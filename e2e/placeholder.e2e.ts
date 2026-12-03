@@ -14,6 +14,7 @@ test('/en is English, left to right, and not indexed', async ({ page }) => {
   await expect(html).toHaveAttribute('dir', 'ltr');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await expect(page.getByRole('heading', { level: 1, name: 'Basel Ghoneim' })).toBeVisible();
+  await expect(page.getByText('This site is being built.')).toBeVisible();
 });
 
 test('/ar is Arabic, right to left', async ({ page }) => {
@@ -21,6 +22,7 @@ test('/ar is Arabic, right to left', async ({ page }) => {
   const html = page.locator('html');
   await expect(html).toHaveAttribute('lang', 'ar');
   await expect(html).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByText('هذا الموقع قيد الإنشاء.')).toBeVisible();
 });
 
 // The pre-paint script (docs/frontend/architecture.md §3): the stored choice, else the device's.

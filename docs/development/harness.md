@@ -40,7 +40,7 @@ Every non-negotiable rule in the documents names its enforcement: one of the sen
 | Hooks H1–H5 | See [§5](#5-hooks) | **active**; H5 once set up in local settings |
 | `lint` | Zone and design-system boundaries (every file in a zone), the API’s layers (every module file named for its layer), import rules for static and dynamic imports, cycles, no `any`, naming where a rule exists; any warning fails it | **active** |
 | `format:check` | Prettier formatting, for everything but Markdown | **active** |
-| `typecheck` | TypeScript in every workspace | **active**; the catalogue shape planned: when the catalogues are added |
+| `typecheck` | TypeScript in every workspace, the catalogues' shape included | **active** |
 | `test:unit`, `test:component`, `test:api`, `test:e2e` | The lanes of [testing](testing.md); `test:unit` also fails when a test file matches no lane | **active** |
 | `check:classes` | Logical properties only, in Tailwind classes, CSS properties, and camel-case inline style keys ([frontend §8](../frontend/architecture.md#8-the-design-system-layer)) | **active** |
 | `check:links` | Every relative link, image path, and anchor in Markdown, and every document path cited in any other text file of the repository: code, configuration, workflows, and dotfiles ([documentation §8](../architecture/documentation.md#8-links)) | **active** |
