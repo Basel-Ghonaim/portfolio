@@ -503,6 +503,7 @@ export function architectureRules(root) {
 export default defineConfig([
   globalIgnores([
     '**/dist/',
+    'apps/web/dist-cdn/',
     '**/coverage/',
     'apps/api/src/generated/',
     'scripts/lint/fixtures/',

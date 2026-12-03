@@ -3,6 +3,7 @@
 
 package-lock.json
 dist/
+apps/web/dist-cdn/
 coverage/
 apps/api/src/generated/
 playwright-report/

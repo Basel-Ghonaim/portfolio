@@ -1,6 +1,6 @@
 # Setup
 
-This document covers how to install, run, and check the project locally: the prerequisites, the environment, the local database, the commands and the sensor each one runs, what CI runs, and the local hook H5. Each sensor's status is owned by [harness §4](harness.md#4-sensors).
+This document covers how to install, run, and check the project locally: the prerequisites, the environment, the local database, the commands and the sensor each one runs, what CI runs, and the local hook H5. Each sensor's status is owned by [harness §4](harness.md#4-sensors). How the project is deployed and served online is in [deployment](deployment.md).
 
 ## 1. Prerequisites
 

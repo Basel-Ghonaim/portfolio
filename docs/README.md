@@ -22,6 +22,7 @@ This is the map of the portfolio's documentation: every document, what it owns, 
 - [engineering-principles.md](development/engineering-principles.md): the code-design rules and the naming conventions. Read it when your task changes code.
 - [testing.md](development/testing.md): where each behaviour is proven. Read it when your task changes code or its tests.
 - [setup.md](development/setup.md): install, the environment, the local database, the commands and their sensors, and what CI runs. Read it when you install, run, or check the project, or change a script or the CI.
+- [deployment.md](development/deployment.md): how the site is built and served on Vercel, the environments, the environment variables by name, the migration step, the preview database, and the free-plan limits. Read it when your task changes the build, the hosting, an environment variable, or a migration.
 
 ## `backend/` and `api/`: the server
 
