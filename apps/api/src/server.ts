@@ -25,9 +25,13 @@ const app = createApp({
   serveAssets: true,
 });
 
-// On the loopback by default, as the local database is (docs/development/setup.md).
+// On the loopback by default, as the local database is (docs/development/setup.md). The log names the
+// address the socket is bound to, never a value read from the environment.
 const server = app.listen(env.PORT, env.HOST, () => {
-  console.log(`API listening on http://${env.HOST}:${String(env.PORT)}`);
+  const bound = server.address();
+  if (bound === null || typeof bound === 'string') return;
+  const host = bound.family === 'IPv6' ? `[${bound.address}]` : bound.address;
+  console.log(`API listening on http://${host}:${String(bound.port)}`);
 });
 
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
