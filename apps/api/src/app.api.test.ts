@@ -24,7 +24,11 @@ const db = createPrismaClient(databaseUrl);
 // Nothing listens on port 1, so this client's database is unreachable: a real dependency, down.
 const unreachable = createPrismaClient('postgresql://portfolio@127.0.0.1:1/portfolio_test');
 
-const app = createApp({ checkDatabase: () => isDatabaseUp(db), webRoot: WEB_ROOT });
+const app = createApp({
+  checkDatabase: () => isDatabaseUp(db),
+  webRoot: WEB_ROOT,
+  serveAssets: true,
+});
 
 afterAll(async () => {
   await Promise.all([db.$disconnect(), unreachable.$disconnect()]);
@@ -38,7 +42,11 @@ describe('GET /health', () => {
   });
 
   it('answers 503 when the database is unreachable', async () => {
-    const down = createApp({ checkDatabase: () => isDatabaseUp(unreachable), webRoot: WEB_ROOT });
+    const down = createApp({
+      checkDatabase: () => isDatabaseUp(unreachable),
+      webRoot: WEB_ROOT,
+      serveAssets: true,
+    });
     const response = await request(down).get('/health');
     expect(response.status).toBe(503);
     expect(response.body).toEqual({ status: 'error' });
@@ -92,6 +100,28 @@ describe('the page', () => {
     const response = await request(app).get('/en');
     expect(response.text).toContain('<html lang="en" dir="ltr">');
     expect(response.text).toContain('<meta name="robots" content="noindex" />');
+  });
+});
+
+// Online, the CDN serves the assets and the function only the pages (docs/development/deployment.md).
+describe('a built asset', () => {
+  it('is served as itself when the app serves the assets', async () => {
+    const response = await request(app).get('/assets/probe.js');
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/javascript/);
+    expect(response.text).toContain('the asset itself');
+  });
+
+  it('is never served when the app does not serve the assets: the page answers', async () => {
+    const pagesOnly = createApp({
+      checkDatabase: () => isDatabaseUp(db),
+      webRoot: WEB_ROOT,
+      serveAssets: false,
+    });
+    const response = await request(pagesOnly).get('/assets/probe.js');
+    expect(response.headers['content-type']).toMatch(/^text\/html/);
+    expect(response.text).not.toContain('the asset itself');
+    expect(response.text).toContain('<html lang="en" dir="ltr">');
   });
 });
 

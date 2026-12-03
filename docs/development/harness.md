@@ -53,15 +53,15 @@ Every non-negotiable rule in the documents names its enforcement: one of the sen
 | Weekly workflow | Firefox and WebKit, Lighthouse, and a full audit | **active** |
 | Package `exports` | No deep imports into the [shared package](../architecture/shared-package.md) | **active** |
 | `.gitattributes` | LF line endings in the repository | **active** |
-| CodeQL, with its weekly full scan; secret scanning with push protection | Code security; leaked keys and credentials ([security §6](../backend/security.md#6-secrets-and-logs)) | planned: when the repository settings are configured |
-| Dependabot | Vulnerable and outdated dependencies | its file **active**; its alerts planned: when the repository settings are configured |
-| Branch protection on `main` | Pull requests only, with the required checks passing | planned: when the repository settings are configured |
-| Post-deploy smoke test | `/health`, both home pages, `lang`, `dir`, and the share tags ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md#deployment-cd)) | planned: when deployment is connected |
+| CodeQL, with its weekly full scan; secret scanning with push protection | Code security; leaked keys and credentials ([security §6](../backend/security.md#6-secrets-and-logs)) | **active**: CodeQL's default setup, on every pull request and weekly |
+| Dependabot | Vulnerable and outdated dependencies | **active**: its file, its alerts, and its security updates |
+| Branch protection on `main` | Pull requests only, with the [required checks](setup.md#7-what-ci-runs) passing on an up-to-date branch; no bypass, no force push, no deletion | **active** |
+| Post-deploy smoke test | `/health`, both home pages, `lang`, `dir`, and the share tags, after each production deployment ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md#deployment-cd); [deployment](deployment.md)) | **active** for `/health`, both home pages, `lang`, and `dir`; the share tags planned: when the server first injects them |
 | Worker self-check | The prompt's checks and the [Definition of Done](workflow.md#6-definition-of-done) | **active** |
 | Supervisor review | Each stop, against the prompt and the rules | **active** |
 | Owner review | Decisions, and the word to commit and to merge | **active** |
 
-The CI jobs run on every pull request, but they block merging only once branch protection requires them. The commands that run each sensor, and what CI runs, are in [setup](setup.md#6-checks).
+The CI jobs run on every pull request, and branch protection requires them, except `lighthouse`. The commands that run each sensor, and what CI runs, are in [setup](setup.md#6-checks).
 
 ## 5. Hooks
 

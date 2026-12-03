@@ -11,7 +11,7 @@ apps/api/src/
   app.ts             the composition root: builds each module's service, wires the ports from the
                      environment, mounts the routers, then the HTML handler, the 404, the error handler
   server.ts          the long-running server, used locally
-  (function entry)   a thin entry for the Vercel function, wrapping the same app
+  function.ts        the thin entry for the Vercel function, wrapping the same app
   config/            the environment, validated with Zod; fails fast
   db/                the Prisma client and runInTransaction
   modules/<module>/  one folder per module (§3)
@@ -95,7 +95,7 @@ Migrations are committed with the schema and never drift from it. Production app
 ## 8. Environments and ports
 
 - **One composition root** serves both environments. The long-running local server and the online Vercel function differ only in their entry and their ports. **Review only.**
-- **The environment is validated once, at start.** If it is invalid, the local server stops, and online every request answers `server` (500). Either way, the log names the variables, never their values. **Enforced:** `test:unit` for the validation and its message; the online answer is planned, when the deployment entry is added.
+- **The environment is validated once, at start.** If it is invalid, the local server stops, and online every request answers `server` (500). Either way, the log names the variables, never their values. **Enforced:** `test:unit` for the validation and its message, and `test:api` for the online answer.
 - **The local server listens on the loopback** (`HOST`, `127.0.0.1` by default), as the local database does. **Review only.**
 - **Every provider setting is an environment variable** ([ADR 0003](../architecture/adr/0003-hosting-database-and-media.md)). `.env.example` lists the names, never the values. **Review only.**
 - **No work runs after a response is sent:** a function may be frozen as soon as it answers. **Review only.**

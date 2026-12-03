@@ -13,10 +13,12 @@ export type AppPorts = {
   checkDatabase: () => Promise<boolean>;
   /** The built web app's folder: its assets and its index.html. */
   webRoot: string;
+  /** Whether the app serves the assets itself: locally yes; online the CDN does. */
+  serveAssets: boolean;
 };
 
 /** The composition root (docs/backend/conventions.md §1). It never listens: the entry does. */
-export function createApp({ checkDatabase, webRoot }: AppPorts): Express {
+export function createApp({ checkDatabase, webRoot, serveAssets }: AppPorts): Express {
   const app = express();
   app.disable('x-powered-by');
 
@@ -32,7 +34,7 @@ export function createApp({ checkDatabase, webRoot }: AppPorts): Express {
   app.use('/api/v1', express.Router());
   app.use('/api', notFound);
 
-  app.use(express.static(webRoot, { index: false }));
+  if (serveAssets) app.use(express.static(webRoot, { index: false }));
   const templatePath = join(webRoot, 'index.html');
   app.use(pageHandler(existsSync(templatePath) ? readFileSync(templatePath, 'utf8') : undefined));
 

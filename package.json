@@ -11,6 +11,7 @@
   },
   "scripts": {
     "build": "npm run build --workspaces --if-present",
+    "vercel-build": "npm run build",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -27,6 +28,7 @@
     "check:classes": "npm run check:classes -w @portfolio/web",
     "check:links": "node scripts/checkLinks.ts",
     "check:conflicts": "node scripts/checkConflicts.ts",
+    "smoke": "node scripts/deploy/smoke.ts",
     "budget": "npm run budget -w @portfolio/web",
     "audit": "npm audit --audit-level=high",
     "lighthouse": "npx --yes @lhci/cli@0.16.1 autorun"

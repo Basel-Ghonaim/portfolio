@@ -1,6 +1,6 @@
 # Setup
 
-This document covers how to install, run, and check the project locally: the prerequisites, the environment, the local database, the commands and the sensor each one runs, what CI runs, and the local hook H5. Each sensor's status is owned by [harness §4](harness.md#4-sensors).
+This document covers how to install, run, and check the project locally: the prerequisites, the environment, the local database, the commands and the sensor each one runs, what CI runs, and the local hook H5. Each sensor's status is owned by [harness §4](harness.md#4-sensors). How the project is deployed and served online is in [deployment](deployment.md).
 
 ## 1. Prerequisites
 
@@ -68,14 +68,15 @@ Each command runs one sensor of [harness §4](harness.md#4-sensors), and CI runs
 | `npm run budget` | `budget` | `npm run build` |
 | `npm run audit` | `audit` | |
 | `npm run lighthouse` | `lighthouse`, with reports in `.lighthouseci/` | `npm run build`, Chrome, and `DATABASE_URL` |
+| `npm run smoke -- <base URL>` | The post-deploy smoke test ([deployment](deployment.md)) | A deployed or local server, such as `npm start` |
 
 **`npm run audit` and a user-level `allow-scripts`.** If your own `~/.npmrc` sets `allow-scripts`, npm 11 passes it to the inner `npm audit` as a flag and refuses it with `EALLOWSCRIPTS`. Run `npm audit --audit-level=high` directly instead. CI has no user configuration, so it is not affected.
 
 ## 7. What CI runs
 
-The `CI` workflow runs on every pull request and on every push to `main`. Its jobs are the rows of the table above, and each job is named after its check. A newer push to a pull request cancels the run in progress. The API lane, `db:migrate`, and the end-to-end lane use a PostgreSQL 18 service container. Lighthouse uploads its reports as an artifact, and a failed end-to-end run uploads Playwright's report.
+The `CI` workflow runs on every pull request and on every push to `main`. Its jobs are the rows of the table above but the smoke test, which runs after a deployment, and each job is named after its check. A newer push to a pull request cancels the run in progress. The API lane, `db:migrate`, and the end-to-end lane use a PostgreSQL 18 service container. Lighthouse uploads its reports as an artifact, and a failed end-to-end run uploads Playwright's report.
 
-The jobs block merging only once branch protection requires them, in the repository settings.
+**The required checks.** Branch protection on `main` requires these checks to pass, on a branch that is up to date with `main`: `lint`, `format:check`, `typecheck`, `test:unit`, `test:component`, `check:classes`, `check:links`, `check:conflicts`, `build`, `test:api`, `db:migrate`, `budget`, `test:e2e`, `audit`, and code scanning's `CodeQL`. `lighthouse` is not required. A new job becomes required only when it is added to the rule, in the repository settings.
 
 ## 8. The weekly workflow
 

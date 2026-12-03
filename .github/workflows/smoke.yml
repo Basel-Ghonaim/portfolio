@@ -1,0 +1,70 @@
+# The post-deploy smoke test (docs/development/deployment.md; docs/development/harness.md §4). Vercel
+# sends repository_dispatch after each deployment, preview and production alike; only production is
+# checked, at its production domain, never the deployment's own URL. A failure opens an issue
+# assigned to the owner, or comments on the open one: a run Vercel triggers emails nobody.
+name: Smoke
+
+on:
+  repository_dispatch:
+    types: [vercel.deployment.success]
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: The address to check; the production address when empty
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: smoke
+    # Vercel sends the event for previews too; only production is checked here.
+    if: github.event_name == 'workflow_dispatch' || github.event.client_payload.environment == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # The script has no dependency, so there is no install.
+      - run: npm run smoke -- "$BASE_URL"
+        env:
+          BASE_URL: ${{ inputs.base_url || vars.PRODUCTION_URL }}
+
+  report:
+    name: report
+    needs: smoke
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open the issue, or comment on the open one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DEPLOYED_SHA: ${{ github.event.client_payload.git.sha }}
+        run: |
+          title='Post-deploy smoke test failed'
+          body="The post-deploy smoke test failed.
+
+          - Run: $RUN_URL
+          - Deployed commit: ${DEPLOYED_SHA:-not given (started by hand)}
+
+          Read the run's log first; Vercel keeps runtime logs for 1 hour. What to check is in docs/development/deployment.md. Close this issue once the smoke test passes again."
+          number=$(gh issue list --state open --limit 100 --json number,title \
+            --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --assignee "$OWNER" --body "$body"
+          fi

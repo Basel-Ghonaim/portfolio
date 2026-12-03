@@ -36,7 +36,7 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     [
       'The environment is invalid:',
       ...[...names].map((name) => `  ${name} ${VARIABLE_RULES[name]}`),
-      'Set each variable in apps/api/.env, using apps/api/.env.example and docs/development/setup.md.',
+      "Set each variable in apps/api/.env locally, or in the host's environment settings online (docs/development/setup.md).",
     ].join('\n'),
   );
 }
