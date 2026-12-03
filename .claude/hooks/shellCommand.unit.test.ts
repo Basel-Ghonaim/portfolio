@@ -22,9 +22,26 @@ describe('tokenize', () => {
     [
       'PowerShell chains',
       'Set-Location app; if ($?) { git status }',
+      [['Set-Location', 'app'], ['if'], ['$?'], ['git', 'status']],
+    ],
+    [
+      'a subshell',
+      '(cd sub && git push)',
       [
-        ['Set-Location', 'app'],
-        ['if', '($?)', '{', 'git', 'status', '}'],
+        ['cd', 'sub'],
+        ['git', 'push'],
+      ],
+    ],
+    ['a substitution', 'echo $(git add -A) done', [['echo'], ['git', 'add', '-A'], ['done']]],
+    ['a backtick substitution', 'echo `git add -A`', [['echo'], ['git', 'add', '-A']]],
+    ['a group', '{ git add -A; }', [['git', 'add', '-A']]],
+    ['a variable in braces', 'echo ${HOME}/x', [['echo', '${HOME}/x']]],
+    [
+      'a substitution inside double quotes',
+      'echo "files: $(git add -A)"',
+      [
+        ['echo', 'files: $(git add -A)'],
+        ['git', 'add', '-A'],
       ],
     ],
     [
@@ -85,6 +102,37 @@ describe('parseCommandLine', () => {
 
   it('skips leading variable assignments', () => {
     expect(parseCommandLine('GIT_EDITOR=true git rebase', '/repo')[0]?.program).toBe('git');
+  });
+
+  // Each line used to hide its git command from every rule (review finding H-1).
+  it.each([
+    '(git push -f)',
+    '(cd sub && git push --force)',
+    'echo $(git add -A)',
+    'echo `git add -A`',
+    '{ git add -A; }',
+    'for f in x; do git add -A; done',
+    'if true; then git add .; fi',
+    'if true; then echo; else git add -A; fi',
+    '! git push -f',
+    'time -p git push -f',
+    'env GIT_DIR=x -u HOME git add -A',
+    'command git add -A',
+    'exec git push -f',
+    'xargs -n 1 git add -A',
+    'nohup git push -f',
+    'sudo -u me git push -f',
+    'bash -c "git add -A"',
+    "sh -lc 'cd sub && git push -f'",
+    'pwsh -Command "git add -A"',
+    'powershell.exe -NoProfile -c git add -A',
+  ])('finds the git command in %s', (line) => {
+    expect(parseCommandLine(line, 'C:/repo').map((command) => command.program)).toContain('git');
+  });
+
+  it('gives a script handed to another shell its own cd', () => {
+    const commands = parseCommandLine("bash -c 'cd sub && git push'", 'C:/repo');
+    expect(commands.at(-1)).toMatchObject({ program: 'git', directory: 'C:/repo/sub' });
   });
 
   it.each([
