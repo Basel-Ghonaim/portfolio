@@ -35,6 +35,7 @@ This is the map of the portfolio's documentation: every document, what it owns, 
 - [architecture.md](frontend/architecture.md): the zones, page groups, rendering, capabilities, state, transport, forms, the design-system layer's rules, and the performance budget of `apps/web`. Read it when your task changes the web.
 - [localisation.md](frontend/localisation.md): interface languages, direction, catalogues, and formatting. Read it when your task adds interface text, or shows a date or a number.
 - [design-system/tokens.md](frontend/design-system/tokens.md): the token tiers, the colour roles, the themes, contrast, the other scales, and how Tailwind consumes them. Read it when your task adds or changes a colour, a theme, a radius, a shadow, a layer, or motion.
+- [design-system/typography.md](frontend/design-system/typography.md): the font, its delivery, the layout-shift limit, the text styles, the per-language stacks, and digits. Read it when your task changes the font or the text styles.
 
 ## Agent skills
 

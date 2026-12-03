@@ -1,12 +1,14 @@
 /*
  * The design-system layer's stylesheet entry, linked from index.html so that it blocks first paint
- * (docs/frontend/design-system/tokens.md). It loads Tailwind and the token files, and makes the semantic
- * tokens the only colours, radii, and shadows that utilities offer. Only
+ * (docs/frontend/design-system/tokens.md). It loads Tailwind, the font, and the token files, and makes
+ * the semantic tokens the only colours, text styles, radii, and shadows that utilities offer. Only
  * apps/web/src is scanned for classes.
  */
 @import 'tailwindcss' source('../../..');
+@import './fonts.css';
 @import './primitives.css';
 @import './semantic.css';
+@import './typography.css';
 
 /* Class strings in tests only exercise code, so they must not add rules to the site's stylesheet. */
 @source not '../../../**/*.test.{ts,tsx}';
@@ -67,6 +69,31 @@
   --color-info-subtle: var(--info-subtle);
   --color-info-subtle-foreground: var(--info-subtle-foreground);
 
+  --text-display: var(--type-display-size);
+  --text-display--line-height: var(--type-display-line-height);
+  --text-display--font-weight: var(--type-display-weight);
+  --text-heading-1: var(--type-heading-1-size);
+  --text-heading-1--line-height: var(--type-heading-1-line-height);
+  --text-heading-1--font-weight: var(--type-heading-1-weight);
+  --text-heading-2: var(--type-heading-2-size);
+  --text-heading-2--line-height: var(--type-heading-2-line-height);
+  --text-heading-2--font-weight: var(--type-heading-2-weight);
+  --text-heading-3: var(--type-heading-3-size);
+  --text-heading-3--line-height: var(--type-heading-3-line-height);
+  --text-heading-3--font-weight: var(--type-heading-3-weight);
+  --text-body: var(--type-body-size);
+  --text-body--line-height: var(--type-body-line-height);
+  --text-body--font-weight: var(--type-body-weight);
+  --text-body-sm: var(--type-body-sm-size);
+  --text-body-sm--line-height: var(--type-body-sm-line-height);
+  --text-body-sm--font-weight: var(--type-body-sm-weight);
+  --text-label: var(--type-label-size);
+  --text-label--line-height: var(--type-label-line-height);
+  --text-label--font-weight: var(--type-label-weight);
+  --text-caption: var(--type-caption-size);
+  --text-caption--line-height: var(--type-caption-line-height);
+  --text-caption--font-weight: var(--type-caption-weight);
+
   --radius-sm: var(--radius-scale-sm);
   --radius-md: var(--radius-scale-md);
   --radius-lg: var(--radius-scale-lg);
@@ -90,7 +117,7 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground text-body;
   }
 
   /*

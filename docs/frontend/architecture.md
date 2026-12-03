@@ -99,7 +99,7 @@ Every asynchronous view shows clear loading, empty, success, and error states ([
 
 The layer lives in `apps/web/src/shared/design-system/`. It exports to the rest of the app and never imports from it ([ADR 0002](../architecture/adr/0002-application-shape-and-rendering.md)). **Enforced:** `lint`.
 
-Its tokens and themes are described in [tokens](design-system/tokens.md). The components and icons documents are [deferred](../README.md#deferred-documents); until they exist, these rules hold:
+Its tokens and themes are described in [tokens](design-system/tokens.md), and its font and text styles in [typography](design-system/typography.md). The components and icons documents are [deferred](../README.md#deferred-documents); until they exist, these rules hold:
 - **Semantic tokens only:** no raw colour, font, or arbitrary value outside the layer.
 - **Logical properties only.** Use `ms-4`, `ps-2`, and `text-start`, never physical ones such as `ml-4` or `text-left`, so every screen works in RTL and LTR. **Enforced:** `check:classes`.
 - **Components hold no text.** Every word arrives as a prop ([localisation §4](localisation.md#4-catalogues)).

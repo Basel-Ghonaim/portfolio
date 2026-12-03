@@ -1,6 +1,6 @@
 # Tokens and Themes
 
-This document owns the design-system layer's tokens: the tiers, the colour roles and their use, the two themes, contrast, the other scales, and how Tailwind consumes them. The values live only in the CSS of the [tokens folder](../../../apps/web/src/shared/design-system/tokens/); this document holds the rules and their reasons. Type has a document of its own, and the layer's boundary in [frontend §8](../architecture.md#8-the-design-system-layer).
+This document owns the design-system layer's tokens: the tiers, the colour roles and their use, the two themes, contrast, the other scales, and how Tailwind consumes them. The values live only in the CSS of the [tokens folder](../../../apps/web/src/shared/design-system/tokens/); this document holds the rules and their reasons. Type is in [typography](typography.md), and the layer's boundary in [frontend §8](../architecture.md#8-the-design-system-layer).
 
 ## 1. Tiers
 
