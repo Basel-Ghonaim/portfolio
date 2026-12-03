@@ -22,7 +22,7 @@ Only what exists is created: there are no empty folders, and a layer a module do
 
 ## 2. Layers
 
-Inside a module, each layer calls only the one below it. Each layer's files are named for it, so the rule can recognise them: `<module>Routes.ts`, `<module>Controller.ts`, `<module>Service.ts` (or a `service/` folder, §3), and `<module>Repository.ts`. **Enforced:** `lint`, and review.
+Inside a module, each layer calls only the one below it. Each layer's files are named for it, so the rule can recognise them: `<module>Routes.ts`, `<module>Controller.ts`, `<module>Service.ts` (or a `service/` folder, §3), and `<module>Repository.ts`. A module's pure rules are in `<module>Rules.ts` and its shared types in `<module>Types.ts`: every layer may import them, and they import only each other and the shared package. Every other file of a module is its `index.ts` or a test. **Enforced:** `lint`, and review.
 
 | Layer | Owns | Never |
 |---|---|---|
@@ -95,7 +95,8 @@ Migrations are committed with the schema and never drift from it. Production app
 ## 8. Environments and ports
 
 - **One composition root** serves both environments. The long-running local server and the online Vercel function differ only in their entry and their ports. **Review only.**
-- **The environment is validated once, at start.** If it is invalid, the local server stops, and online every request answers `server` (500). Either way, the log names the variables, never their values. **Enforced:** `test:unit`.
+- **The environment is validated once, at start.** If it is invalid, the local server stops, and online every request answers `server` (500). Either way, the log names the variables, never their values. **Enforced:** `test:unit` for the validation and its message; the online answer is planned, when the deployment entry is added.
+- **The local server listens on the loopback** (`HOST`, `127.0.0.1` by default), as the local database does. **Review only.**
 - **Every provider setting is an environment variable** ([ADR 0003](../architecture/adr/0003-hosting-database-and-media.md)). `.env.example` lists the names, never the values. **Review only.**
 - **No work runs after a response is sent:** a function may be frozen as soon as it answers. **Review only.**
 

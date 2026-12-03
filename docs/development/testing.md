@@ -25,7 +25,7 @@ A behaviour is proven in the lane of the **single unit that decides it**: one be
 | **End-to-end** (`*.e2e.ts`) | Playwright | The priority flows in a real browser, with accessibility checks. Runs on Chromium for every pull request, and on Firefox and WebKit every week | Re-proving what lower lanes prove |
 | **Manual** | A browser, a keyboard, a screen reader | The manual pass in §5, and visual review | Being the only proof of a behaviour |
 
-A file's suffix names its lane, and each lane's script runs only its own files. **Enforced:** the lane scripts.
+A file's suffix names its lane, and each lane's script runs only its own files. **Enforced:** the lane scripts, and a check in `test:unit` that fails when a test file matches no lane.
 
 ## 3. Rules that bind every test
 

@@ -38,12 +38,12 @@ Every non-negotiable rule in the documents names its enforcement: one of the sen
 | Sensor | Checks | Status |
 |---|---|---|
 | Hooks H1–H5 | See [§5](#5-hooks) | **active**; H5 once set up in local settings |
-| `lint` | Zone and design-system boundaries, import rules and cycles, no `any`, naming where a rule exists | **active** |
+| `lint` | Zone and design-system boundaries (every file in a zone), the API’s layers (every module file named for its layer), import rules for static and dynamic imports, cycles, no `any`, naming where a rule exists; any warning fails it | **active** |
 | `format:check` | Prettier formatting, for everything but Markdown | **active** |
-| `typecheck` | TypeScript in every workspace, including the catalogue shape | **active** |
-| `test:unit`, `test:component`, `test:api`, `test:e2e` | The lanes of [testing](testing.md) | **active** |
-| `check:classes` | Logical properties only ([frontend §8](../frontend/architecture.md#8-the-design-system-layer)) | **active** |
-| `check:links` | Every relative link, image path, and anchor in Markdown, and every document path cited in code ([documentation §8](../architecture/documentation.md#8-links)) | **active** |
+| `typecheck` | TypeScript in every workspace | **active**; the catalogue shape planned: when the catalogues are added |
+| `test:unit`, `test:component`, `test:api`, `test:e2e` | The lanes of [testing](testing.md); `test:unit` also fails when a test file matches no lane | **active** |
+| `check:classes` | Logical properties only, in Tailwind classes, CSS properties, and camel-case inline style keys ([frontend §8](../frontend/architecture.md#8-the-design-system-layer)) | **active** |
+| `check:links` | Every relative link, image path, and anchor in Markdown, and every document path cited in any other text file of the repository: code, configuration, workflows, and dotfiles ([documentation §8](../architecture/documentation.md#8-links)) | **active** |
 | `check:conflicts` | Merge-conflict markers anywhere in the repository | **active** |
 | `build` | A production build of every workspace | **active** |
 | `db:migrate` | The migrations apply from scratch, with no drift from the schema ([backend §6](../backend/conventions.md#6-data-conventions)) | **active** |
@@ -69,13 +69,13 @@ These are Claude Code hooks. Each one inspects an agent's tool call before it ru
 
 | # | Blocks | Response | Lives in |
 |---|---|---|---|
-| H1 | Staging everything: `git add -A`, `git add --all`, `git add .`, `git commit -a` | Deny: "Stage by path: `git add <path>`" | the committed `.claude/settings.json` |
-| H2 | Any forced push (`--force`, `-f`, `--force-with-lease`, a `+` refspec), and any push to `main` | Deny: "Add a new commit, then push your branch and open a pull request" | the committed `.claude/settings.json` |
-| H3 | A commit message, a pull-request body, or an issue body with a tool's `Co-Authored-By` trailer or a "Generated with" line | Deny: "Remove the attribution line ([workflow §4](workflow.md#4-branches-and-commits))" | the committed `.claude/settings.json` |
-| H4 | `gh pr merge`, and enabling auto-merge | **Ask**: the human confirms, which gives the owner's word | the committed `.claude/settings.json` |
+| H1 | Staging or committing everything: `git add` or `git stage` with `-A`, `--all`, `-u`, `.`, or a path that names the repository’s root; `git commit -a`, or `git commit` with such a path | Deny: "Stage by path: `git add <path>`" | the committed `.claude/settings.json` |
+| H2 | Any forced push (`--force`, `-f`, `--force-with-lease`, a `+` refspec, `--mirror`), a push of every branch (`--all`), and any push to `main`, `HEAD` and `@` included while `main` is checked out | Deny: "Add a new commit, then push your branch and open a pull request" | the committed `.claude/settings.json` |
+| H3 | A commit, merge, tag, or note message, or a pull-request, review, issue, or `gh api` body, with a tool's `Co-Authored-By` trailer or a "Generated with" line | Deny: "Remove the attribution line ([workflow §4](workflow.md#4-branches-and-commits))" | the committed `.claude/settings.json` |
+| H4 | `gh pr merge`, enabling auto-merge, and a merge or a move of `main` through `gh api` | **Ask**: the human confirms, which gives the owner's word | the committed `.claude/settings.json` |
 | H5 | Writes under the Masaha folder, and `git` commands run there | Deny: "Masaha is a read-only reference: copy into this repository instead" | the local, untracked `.claude/settings.local.json`, because the path is specific to one machine |
 
-The hooks are scripts in `.claude/hooks/`, run by Node: `guardShell.ts` runs H1–H4, and `guardReadOnlyFolder.ts` runs H5 with the folder as its argument. One parser reads Bash and PowerShell lines alike, so a rule sees every command of a line, whatever its quoting or chaining. A hook that cannot read a call asks the human; it never lets the call through in silence. Their unit and process tests run in `test:unit`. The `attribution` setting in `.claude/settings.json`, set to empty strings, keeps Claude Code from adding its own lines: it is H3's guide, and H3 is its sensor. H5 is exact for the tools that write files, and best-effort for shell commands, which it judges by their write commands and redirections; [setup §9](setup.md#9-hook-h5-locally) shows how to set it up. H3 checks a line in the agent's own tool call. It is not the CI commit-message linting that [ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md) rejects.
+The hooks are scripts in `.claude/hooks/`, run by Node through `run.mjs`: `guardShell.ts` runs H1–H4, and `guardReadOnlyFolder.ts` runs H5 with the folder as its argument. One parser reads Bash and PowerShell lines alike, so a rule sees every command of a line, whatever its quoting or chaining: a subshell, a substitution, a group, a command after a keyword or a wrapper such as `env` or `xargs`, and a script handed to `bash -c` or `pwsh -Command`. A hook that cannot read a call asks the human; a hook that cannot load or run at all blocks the call, because `run.mjs` exits with code 2. Neither lets a call through in silence. Git aliases and abbreviated long options are not resolved. Their unit and process tests run in `test:unit`. The `attribution` setting in `.claude/settings.json`, set to empty strings, keeps Claude Code from adding its own lines: it is H3's guide, and H3 is its sensor. H5 is exact for the tools that write files, and best-effort for shell commands, which it judges by their write commands and redirections, and which it does not follow through relative paths; [setup §9](setup.md#9-hook-h5-locally) shows how to set it up. H3 checks a line in the agent's own tool call. It is not the CI commit-message linting that [ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md) rejects.
 
 ## 6. Rules for sensors
 
