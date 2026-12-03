@@ -6,12 +6,18 @@ import { z } from 'zod';
 const VARIABLE_RULES = {
   NODE_ENV: 'must be development, test, or production',
   PORT: 'must be a port number from 1 to 65535',
+  HOST: 'must be a host name or an IP address, such as 127.0.0.1',
   DATABASE_URL: 'must be a postgres:// or postgresql:// URL',
 } as const;
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3400),
+  // The local server listens on this machine's loopback only, unless told otherwise.
+  HOST: z
+    .string()
+    .regex(/^[\w.:-]+$/)
+    .default('127.0.0.1'),
   DATABASE_URL: z.string().regex(/^postgres(?:ql)?:\/\/\S+$/),
 });
 

@@ -24,8 +24,9 @@ const app = createApp({
   webRoot: resolve(import.meta.dirname, '../../web/dist'),
 });
 
-const server = app.listen(env.PORT, () => {
-  console.log(`API listening on http://localhost:${String(env.PORT)}`);
+// On the loopback by default, as the local database is (docs/development/setup.md).
+const server = app.listen(env.PORT, env.HOST, () => {
+  console.log(`API listening on http://${env.HOST}:${String(env.PORT)}`);
 });
 
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {

@@ -19,8 +19,21 @@ describe('loadEnv', () => {
     expect(loadEnv({ DATABASE_URL })).toEqual({
       NODE_ENV: 'development',
       PORT: 3400,
+      HOST: '127.0.0.1',
       DATABASE_URL,
     });
+  });
+
+  // The server used to listen on every interface (review finding L-4).
+  it('listens on the loopback unless HOST says otherwise', () => {
+    expect(loadEnv({ DATABASE_URL }).HOST).toBe('127.0.0.1');
+    expect(loadEnv({ DATABASE_URL, HOST: '0.0.0.0' }).HOST).toBe('0.0.0.0');
+  });
+
+  it('names an invalid HOST without showing it', () => {
+    const message = failureOf({ DATABASE_URL, HOST: 'bad host/xyz' });
+    expect(message).toContain('HOST must be a host name or an IP address');
+    expect(message).not.toContain('bad host/xyz');
   });
 
   it('reads the port as a number', () => {

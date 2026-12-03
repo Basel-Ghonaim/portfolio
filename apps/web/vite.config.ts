@@ -3,7 +3,7 @@ import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 // The API's port in development (docs/development/setup.md).
-const API_ORIGIN = 'http://localhost:3400';
+const API_ORIGIN = 'http://127.0.0.1:3400';
 
 export default defineConfig({
   plugins: [react()],

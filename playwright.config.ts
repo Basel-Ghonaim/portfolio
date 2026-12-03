@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 // The end-to-end lane (docs/development/testing.md §2): the built app on one origin, as online.
 // Chromium runs on every pull request; Firefox and WebKit run in the weekly workflow.
-const BASE_URL = 'http://localhost:3400';
+const BASE_URL = 'http://127.0.0.1:3400';
 
 export default defineConfig({
   testDir: 'e2e',
