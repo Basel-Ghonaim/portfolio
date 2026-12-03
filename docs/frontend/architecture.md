@@ -99,15 +99,15 @@ Every asynchronous view shows clear loading, empty, success, and error states ([
 
 The layer lives in `apps/web/src/shared/design-system/`. It exports to the rest of the app and never imports from it ([ADR 0002](../architecture/adr/0002-application-shape-and-rendering.md)). **Enforced:** `lint`.
 
-Its tokens, components, and icons will be described in the design-system documents, which are [deferred](../README.md#deferred-documents). Until those exist, these rules hold:
+Its tokens and themes are described in [tokens](design-system/tokens.md). The components and icons documents are [deferred](../README.md#deferred-documents); until they exist, these rules hold:
 - **Semantic tokens only:** no raw colour, font, or arbitrary value outside the layer.
 - **Logical properties only.** Use `ms-4`, `ps-2`, and `text-start`, never physical ones such as `ml-4` or `text-left`, so every screen works in RTL and LTR. **Enforced:** `check:classes`.
 - **Components hold no text.** Every word arrives as a prop ([localisation §4](localisation.md#4-catalogues)).
 - **Icons go through one wrapper.** Decorative icons are hidden from screen readers. An icon-only button has an accessible name in both languages. Directional icons are mirrored in Arabic; logos and the play icon are not.
 - **Brand logos** are the brands' official SVGs, added as components and used according to each brand's guidelines ([ADR 0007](../architecture/adr/0007-supporting-libraries.md)).
 - **Targets** are at least 24 × 24 px (WCAG 2.2, criterion 2.5.8). **Enforced:** `test:e2e` (planned), which measures in a real browser.
-- **Motion** respects the visitor's reduced-motion setting.
-- **Both themes are complete**, with the same tokens, and every colour pair in use passes the contrast test ([testing §4](../development/testing.md#4-what-is-always-tested)). **Enforced:** `test:unit` (planned).
+- **Motion** respects the visitor's reduced-motion setting ([tokens §5](design-system/tokens.md#5-other-scales)). **Enforced:** `test:unit`.
+- **Both themes are complete**, with the same tokens, and every colour pair in use passes the contrast test ([tokens §4](design-system/tokens.md#4-contrast-and-visibility); [testing §4](../development/testing.md#4-what-is-always-tested)). **Enforced:** `test:unit`.
 
 **Review only**, except where a sensor is named.
 

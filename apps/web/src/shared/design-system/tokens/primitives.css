@@ -1,0 +1,130 @@
+/*
+ * TEMPORARY COLOUR VALUES. These are starting values that keep the structure working and tested.
+ * The portfolio's own colour identity replaces them before launch, mainly by changing the
+ * primitives here; the semantic mapping stays (docs/frontend/design-system/tokens.md#7-temporary-values).
+ */
+
+/*
+ * The primitive tier: raw scales that carry no meaning (docs/frontend/design-system/tokens.md).
+ * This is the only file that holds raw palette, radius, shadow, motion, and layer values. Only
+ * semantic.css binds a primitive; components and pages bind the semantic roles.
+ */
+:root {
+  /* Six ramps of eleven steps each, and white. The brand ramp resolves the selected tint. */
+  --neutral-50: #f7fbff;
+  --neutral-100: #ecf4fc;
+  --neutral-200: #dde5ed;
+  --neutral-300: #c9d0d7;
+  --neutral-400: #9fa6ad;
+  --neutral-500: #767d84;
+  --neutral-600: #5e646a;
+  --neutral-700: #484e54;
+  --neutral-800: #2c3137;
+  --neutral-900: #1a1f25;
+  --neutral-950: #0d1217;
+
+  --brand-50: #fef3fe;
+  --brand-100: #ffe3fd;
+  --brand-200: #fac8f7;
+  --brand-300: #eba5e8;
+  --brand-400: #d27ed0;
+  --brand-500: #b55bb3;
+  --brand-600: #934791;
+  --brand-700: #773a75;
+  --brand-800: #5a2a59;
+  --brand-900: #3f1b3e;
+  --brand-950: #260d25;
+
+  --green-50: #ecfcef;
+  --green-100: #d9f5df;
+  --green-200: #bae8c5;
+  --green-300: #90d3a2;
+  --green-400: #63b77c;
+  --green-500: #39995b;
+  --green-600: #137d41;
+  --green-700: #026732;
+  --green-800: #034d25;
+  --green-900: #013517;
+  --green-950: #001f0a;
+
+  --amber-50: #fff5ea;
+  --amber-100: #ffe9cf;
+  --amber-200: #fbd3a2;
+  --amber-300: #eeb56c;
+  --amber-400: #d6912b;
+  --amber-500: #b27406;
+  --amber-600: #905c01;
+  --amber-700: #754b04;
+  --amber-800: #593700;
+  --amber-900: #3e2500;
+  --amber-950: #261400;
+
+  --red-50: #fef4f3;
+  --red-100: #fde7e4;
+  --red-200: #ffcdc8;
+  --red-300: #fea69e;
+  --red-400: #fc6e68;
+  --red-500: #de4544;
+  --red-600: #be222a;
+  --red-700: #a20419;
+  --red-800: #7c0110;
+  --red-900: #580007;
+  --red-950: #370003;
+
+  --blue-50: #f1f8fe;
+  --blue-100: #e0efff;
+  --blue-200: #c0deff;
+  --blue-300: #90c6fe;
+  --blue-400: #64a6e9;
+  --blue-500: #3e87ce;
+  --blue-600: #1f6cb0;
+  --blue-700: #075796;
+  --blue-800: #004174;
+  --blue-900: #002c52;
+  --blue-950: #001934;
+
+  --white: #ffffff;
+
+  /*
+   * No radius or shadow primitive shares its name with a Tailwind theme variable: tailwind.css maps
+   * --radius-md onto --radius-scale-md, and a shared name would make that mapping refer to itself.
+   */
+  --radius-scale-sm: 4px;
+  --radius-scale-md: 6px;
+  --radius-scale-lg: 8px;
+  --radius-scale-xl: 12px;
+  --radius-scale-full: 999px;
+
+  /*
+   * "No shadow" is a shadow that draws nothing rather than `none`: Tailwind writes a shadow into the
+   * same box-shadow list as its ring shadows, and a `none` in that list would remove the focus ring.
+   */
+  --shadow-scale-none: 0 0 #0000;
+  --shadow-scale-raised: 0 1px 2px rgb(15 30 40 / 0.06), 0 2px 6px rgb(15 30 40 / 0.06);
+  --shadow-scale-floating: 0 8px 24px rgb(15 30 40 / 0.1);
+  --shadow-scale-overlay: 0 16px 48px rgb(15 30 40 / 0.16);
+  --shadow-scale-floating-dark: 0 8px 24px rgb(0 0 0 / 0.4);
+  --shadow-scale-overlay-dark: 0 16px 48px rgb(0 0 0 / 0.4);
+
+  --duration-short: 150ms;
+  --duration-medium: 250ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /*
+   * Dropdown sits above modal: menus and tooltips render at the end of <body>, and one opened from
+   * inside a dialog has to appear over that dialog.
+   */
+  --z-sticky: 100;
+  --z-overlay: 200;
+  --z-modal: 300;
+  --z-dropdown: 400;
+  --z-toast: 500;
+}
+
+/* Reduced motion: every duration token is zero, so each transition bound to one stops. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-short: 0ms;
+    --duration-medium: 0ms;
+  }
+}

@@ -34,6 +34,7 @@ This is the map of the portfolio's documentation: every document, what it owns, 
 
 - [architecture.md](frontend/architecture.md): the zones, page groups, rendering, capabilities, state, transport, forms, the design-system layer's rules, and the performance budget of `apps/web`. Read it when your task changes the web.
 - [localisation.md](frontend/localisation.md): interface languages, direction, catalogues, and formatting. Read it when your task adds interface text, or shows a date or a number.
+- [design-system/tokens.md](frontend/design-system/tokens.md): the token tiers, the colour roles, the themes, contrast, the other scales, and how Tailwind consumes them. Read it when your task adds or changes a colour, a theme, a radius, a shadow, a layer, or motion.
 
 ## Agent skills
 
@@ -50,6 +51,6 @@ These documents are not written yet, because what they describe does not exist y
 | Document | Written when | Linked from, once written |
 |---|---|---|
 | `docs/architecture/data-model.md`: entities, relations, derived values, and constraints (the Prisma schema owns the fields) | the first database models are added | this map, the backend conventions, the system overview |
-| The design-system documents, under `docs/frontend/design-system/`: tokens, themes, typography, components, and icons | the design-system layer is copied into `apps/web` | this map, the frontend architecture |
+| The design-system documents for the components and icons, under `docs/frontend/design-system/` | the components and icons are copied into the layer | this map, the frontend architecture |
 | Endpoints and domain error codes, in [api-contract.md](api/api-contract.md) §5–6 | each endpoint or code is built | this map, the API contract |
 | `docs/operations/backup-restore.md`: the backup restore procedure ([ADR 0006](architecture/adr/0006-backups.md)) | the backup workflow is built | this map, security |
