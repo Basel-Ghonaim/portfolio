@@ -1,0 +1,16 @@
+{
+  // The root's own TypeScript: the check scripts, the agent hooks, the end-to-end lane, and the
+  // root's configuration files. Node runs them directly, under its type stripping.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "allowJs": true,
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["*.ts", "eslint.config.js", "scripts", ".claude/hooks", "e2e"],
+  "exclude": ["scripts/lint/fixtures"]
+}

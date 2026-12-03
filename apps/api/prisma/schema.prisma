@@ -1,0 +1,13 @@
+// The database schema: the source of truth for every entity and field. It has no models yet; the
+// first one arrives with its migration. The connection URL lives in prisma.config.ts.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}

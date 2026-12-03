@@ -25,11 +25,11 @@ Simplicity over cleverness · maintainability first · explicit over magic · de
 - **No cycles,** and no imports between sibling features. A folder is reached through its `index.ts` only.
 - **Cross-cutting concerns live once:** authorization, validation, errors, and logging.
 
-**Enforced:** `lint` boundary and import rules (planned).
+**Enforced:** `lint` boundary and import rules.
 
 ## 4. Patterns
 
-- **Repositories own all Prisma access.** Services never import Prisma or Express. **Enforced:** `lint` restricted imports (planned).
+- **Repositories own all Prisma access.** Services never import Prisma or Express. **Enforced:** `lint` restricted imports.
 - **One typed error shape** on each side: an `AppError` on the server and another in the web.
 - **Factory functions** are used, not classes or containers. A unit receives only its real dependencies.
 - **Pure mappers** sit at the boundaries. A database row becomes a response through a pure function.
@@ -37,7 +37,7 @@ Simplicity over cleverness · maintainability first · explicit over magic · de
 
 ## 5. TypeScript
 
-Strict mode everywhere. Prefer inference. Use `satisfies` rather than annotations for literals, and discriminated unions for variants and states. Never use `any`: use `unknown` and narrow it at the boundary. **Enforced:** `typecheck` and `lint` (planned).
+Strict mode everywhere. Prefer inference. Use `satisfies` rather than annotations for literals, and discriminated unions for variants and states. Never use `any`: use `unknown` and narrow it at the boundary. **Enforced:** `typecheck` and `lint`.
 
 ## 6. Security, performance, accessibility
 
@@ -76,7 +76,7 @@ Masaha, the owner's other project, is a reference. Reuse from it is **copy and o
 | Copy keys | dot.separated camelCase | `projects.filter.all` |
 | Shared schemas and their types | `<action><Resource>Schema`, `<Action><Resource>Request` | `createProjectSchema` |
 
-Concepts are named with the [glossary](../product/glossary.md)'s terms. **Enforced:** `lint` naming rules where one exists (planned); otherwise review only.
+Concepts are named with the [glossary](../product/glossary.md)'s terms. **Enforced:** `lint` naming rules where one exists (type names are PascalCase); otherwise review only.
 
 ## 10. Comments
 

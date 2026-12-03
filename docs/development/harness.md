@@ -37,31 +37,31 @@ Every non-negotiable rule in the documents names its enforcement: one of the sen
 
 | Sensor | Checks | Status |
 |---|---|---|
-| Hooks H1–H5 | See [§5](#5-hooks) | planned: when the project tooling is added |
-| `lint` | Zone and design-system boundaries, import rules and cycles, no `any`, naming where a rule exists | planned: when the CI workflow is added |
-| `format:check` | Prettier formatting | planned: when the CI workflow is added |
-| `typecheck` | TypeScript in every workspace, including the catalogue shape | planned: when the CI workflow is added |
-| `test:unit`, `test:component`, `test:api`, `test:e2e` | The lanes of [testing](testing.md) | planned: when the CI workflow is added |
-| `check:classes` | Logical properties only ([frontend §8](../frontend/architecture.md#8-the-design-system-layer)) | planned: when the CI workflow is added |
-| `check:links` | Every relative link, image path, and anchor in Markdown ([documentation §8](../architecture/documentation.md#8-links)) | planned: when the CI workflow is added; links are checked by hand until then |
-| `check:conflicts` | Merge-conflict markers anywhere in the repository | planned: when the CI workflow is added |
-| `build` | A production build of every workspace | planned: when the CI workflow is added |
-| `db:migrate` | The migrations apply from scratch, with no drift from the schema ([backend §6](../backend/conventions.md#6-data-conventions)) | planned: when the CI workflow is added |
-| `budget` | The public site's initial JavaScript is at most 150 KB gzip ([frontend §9](../frontend/architecture.md#9-performance)) | planned: when the CI workflow is added |
-| `audit` | `npm audit` fails on high or critical vulnerabilities ([security §9](../backend/security.md#9-dependencies-and-backups)) | planned: when the CI workflow is added |
-| `lighthouse` | A lab performance report; not blocking until the release check | planned: when the CI workflow is added |
-| Weekly workflow | Firefox and WebKit, Lighthouse, a full audit, and a full CodeQL scan | planned: when the CI workflow is added |
-| Package `exports` | No deep imports into the [shared package](../architecture/shared-package.md) | planned: when the project tooling is added |
-| `.gitattributes` | LF line endings in the repository | planned: when the project tooling is added |
-| CodeQL; secret scanning with push protection | Code security; leaked keys and credentials ([security §6](../backend/security.md#6-secrets-and-logs)) | planned: when the repository settings are configured |
-| Dependabot | Vulnerable and outdated dependencies | planned: its file when the project tooling is added, its alerts when the repository settings are configured |
+| Hooks H1–H5 | See [§5](#5-hooks) | **active**; H5 once set up in local settings |
+| `lint` | Zone and design-system boundaries (every file in a zone), the API’s layers (every module file named for its layer), import rules for static and dynamic imports, cycles, no `any`, naming where a rule exists; any warning fails it | **active** |
+| `format:check` | Prettier formatting, for everything but Markdown | **active** |
+| `typecheck` | TypeScript in every workspace | **active**; the catalogue shape planned: when the catalogues are added |
+| `test:unit`, `test:component`, `test:api`, `test:e2e` | The lanes of [testing](testing.md); `test:unit` also fails when a test file matches no lane | **active** |
+| `check:classes` | Logical properties only, in Tailwind classes, CSS properties, and camel-case inline style keys ([frontend §8](../frontend/architecture.md#8-the-design-system-layer)) | **active** |
+| `check:links` | Every relative link, image path, and anchor in Markdown, and every document path cited in any other text file of the repository: code, configuration, workflows, and dotfiles ([documentation §8](../architecture/documentation.md#8-links)) | **active** |
+| `check:conflicts` | Merge-conflict markers anywhere in the repository | **active** |
+| `build` | A production build of every workspace | **active** |
+| `db:migrate` | The migrations apply from scratch, with no drift from the schema ([backend §6](../backend/conventions.md#6-data-conventions)) | **active** |
+| `budget` | The public site's initial JavaScript is at most 150 KB gzip ([frontend §9](../frontend/architecture.md#9-performance)) | **active** |
+| `audit` | `npm audit` fails on high or critical vulnerabilities ([security §9](../backend/security.md#9-dependencies-and-backups)) | **active** |
+| `lighthouse` | A lab performance report; not blocking until the release check | **active** |
+| Weekly workflow | Firefox and WebKit, Lighthouse, and a full audit | **active** |
+| Package `exports` | No deep imports into the [shared package](../architecture/shared-package.md) | **active** |
+| `.gitattributes` | LF line endings in the repository | **active** |
+| CodeQL, with its weekly full scan; secret scanning with push protection | Code security; leaked keys and credentials ([security §6](../backend/security.md#6-secrets-and-logs)) | planned: when the repository settings are configured |
+| Dependabot | Vulnerable and outdated dependencies | its file **active**; its alerts planned: when the repository settings are configured |
 | Branch protection on `main` | Pull requests only, with the required checks passing | planned: when the repository settings are configured |
 | Post-deploy smoke test | `/health`, both home pages, `lang`, `dir`, and the share tags ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md#deployment-cd)) | planned: when deployment is connected |
 | Worker self-check | The prompt's checks and the [Definition of Done](workflow.md#6-definition-of-done) | **active** |
 | Supervisor review | Each stop, against the prompt and the rules | **active** |
 | Owner review | Decisions, and the word to commit and to merge | **active** |
 
-The commands that run each sensor will be in `docs/development/setup.md`, a [deferred document](../README.md#deferred-documents).
+The CI jobs run on every pull request, but they block merging only once branch protection requires them. The commands that run each sensor, and what CI runs, are in [setup](setup.md#6-checks).
 
 ## 5. Hooks
 
@@ -69,13 +69,13 @@ These are Claude Code hooks. Each one inspects an agent's tool call before it ru
 
 | # | Blocks | Response | Lives in |
 |---|---|---|---|
-| H1 | Staging everything: `git add -A`, `git add --all`, `git add .`, `git commit -a` | Deny: "Stage by path: `git add <path>`" | the committed `.claude/settings.json` |
-| H2 | Any forced push (`--force`, `-f`, `--force-with-lease`, a `+` refspec), and any push to `main` | Deny: "Add a new commit, then push your branch and open a pull request" | the committed `.claude/settings.json` |
-| H3 | A commit message, a pull-request body, or an issue body with a tool's `Co-Authored-By` trailer or a "Generated with" line | Deny: "Remove the attribution line ([workflow §4](workflow.md#4-branches-and-commits))" | the committed `.claude/settings.json` |
-| H4 | `gh pr merge`, and enabling auto-merge | **Ask**: the human confirms, which gives the owner's word | the committed `.claude/settings.json` |
+| H1 | Staging or committing everything: `git add` or `git stage` with `-A`, `--all`, `-u`, `.`, or a path that names the repository’s root; `git commit -a`, or `git commit` with such a path | Deny: "Stage by path: `git add <path>`" | the committed `.claude/settings.json` |
+| H2 | Any forced push (`--force`, `-f`, `--force-with-lease`, a `+` refspec, `--mirror`), a push of every branch (`--all`), and any push to `main`, `HEAD` and `@` included while `main` is checked out | Deny: "Add a new commit, then push your branch and open a pull request" | the committed `.claude/settings.json` |
+| H3 | A commit, merge, tag, or note message, or a pull-request, review, issue, or `gh api` body, with a tool's `Co-Authored-By` trailer or a "Generated with" line | Deny: "Remove the attribution line ([workflow §4](workflow.md#4-branches-and-commits))" | the committed `.claude/settings.json` |
+| H4 | `gh pr merge`, enabling auto-merge, and a merge or a move of `main` through `gh api` | **Ask**: the human confirms, which gives the owner's word | the committed `.claude/settings.json` |
 | H5 | Writes under the Masaha folder, and `git` commands run there | Deny: "Masaha is a read-only reference: copy into this repository instead" | the local, untracked `.claude/settings.local.json`, because the path is specific to one machine |
 
-All five are **planned**, and will be implemented when the project tooling is added ([§4](#4-sensors)). H3 checks a line in the agent's own tool call. It is not the CI commit-message linting that [ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md) rejects.
+The hooks are scripts in `.claude/hooks/`, run by Node through `run.mjs`: `guardShell.ts` runs H1–H4, and `guardReadOnlyFolder.ts` runs H5 with the folder as its argument. One parser reads Bash and PowerShell lines alike, so a rule sees every command of a line, whatever its quoting or chaining: a subshell, a substitution, a group, a command after a keyword or a wrapper such as `env` or `xargs`, and a script handed to `bash -c` or `pwsh -Command`. A hook that cannot read a call asks the human; a hook that cannot load or run at all blocks the call, because `run.mjs` exits with code 2. Neither lets a call through in silence. Git aliases and abbreviated long options are not resolved. Their unit and process tests run in `test:unit`. The `attribution` setting in `.claude/settings.json`, set to empty strings, keeps Claude Code from adding its own lines: it is H3's guide, and H3 is its sensor. H5 is exact for the tools that write files, and best-effort for shell commands, which it judges by their write commands and redirections, and which it does not follow through relative paths; [setup §9](setup.md#9-hook-h5-locally) shows how to set it up. H3 checks a line in the agent's own tool call. It is not the CI commit-message linting that [ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md) rejects.
 
 ## 6. Rules for sensors
 

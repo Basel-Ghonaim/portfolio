@@ -22,7 +22,7 @@ Only what exists is created: there are no empty folders, and a layer a module do
 
 ## 2. Layers
 
-Inside a module, each layer calls only the one below it. **Enforced:** `lint` (planned), and review.
+Inside a module, each layer calls only the one below it. Each layer's files are named for it, so the rule can recognise them: `<module>Routes.ts`, `<module>Controller.ts`, `<module>Service.ts` (or a `service/` folder, §3), and `<module>Repository.ts`. A module's pure rules are in `<module>Rules.ts` and its shared types in `<module>Types.ts`: every layer may import them, and they import only each other and the shared package. Every other file of a module is its `index.ts` or a test. **Enforced:** `lint`, and review.
 
 | Layer | Owns | Never |
 |---|---|---|
@@ -38,7 +38,7 @@ Inside a module, each layer calls only the one below it. **Enforced:** `lint` (p
 - **One module, one capability.** A module owns its tables, and only it writes to them.
 - **One public entry.** `index.ts` exports the service factory, the routers, and the public types. It never exports a repository or a mapper.
 - **At most two routers:** a public one under `/api/v1/…`, and an admin one under `/api/v1/admin/…` behind the session guard ([security §3](security.md#3-authorization)).
-- **The module graph is acyclic.** An operation that spans modules belongs to one module, which calls the others' public services and owns the transaction. **Enforced:** `lint` cycles (planned).
+- **The module graph is acyclic.** An operation that spans modules belongs to one module, which calls the others' public services and owns the transaction. **Enforced:** `lint` cycles.
 - **Ports only for external infrastructure:** the media store, GitHub's identity, and the clock. A port that only one module needs lives in that module, and the composition root wires every port.
 - **The platform knows no domain.** `shared/` holds no concept of projects, categories, or any other capability.
 - **Growth.** A service that grows becomes a folder inside its module, with one file per use case. It never becomes a new module.
@@ -83,7 +83,7 @@ The entities themselves will be owned by `docs/architecture/data-model.md`, a [d
 - **only projects are soft-deleted**, through `archivedAt` ([D5-04](../product/decisions/05-content-and-publishing.md)). Every other item is deleted outright, after confirmation ([D5-08](../product/decisions/05-content-and-publishing.md));
 - indexes are added only for queries that actually run.
 
-Migrations are committed with the schema and never drift from it. Production applies them on deployment ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md)). **Enforced:** `db:migrate` (planned), and review.
+Migrations are committed with the schema and never drift from it. Production applies them on deployment ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md)). **Enforced:** `db:migrate`, and review.
 
 ## 7. Transactions and pure rules
 
@@ -95,7 +95,8 @@ Migrations are committed with the schema and never drift from it. Production app
 ## 8. Environments and ports
 
 - **One composition root** serves both environments. The long-running local server and the online Vercel function differ only in their entry and their ports. **Review only.**
-- **The environment is validated once, at start.** If it is invalid, the local server stops, and online every request answers `server` (500). Either way, the log names the variables, never their values. **Enforced:** `test:unit` (planned).
+- **The environment is validated once, at start.** If it is invalid, the local server stops, and online every request answers `server` (500). Either way, the log names the variables, never their values. **Enforced:** `test:unit` for the validation and its message; the online answer is planned, when the deployment entry is added.
+- **The local server listens on the loopback** (`HOST`, `127.0.0.1` by default), as the local database does. **Review only.**
 - **Every provider setting is an environment variable** ([ADR 0003](../architecture/adr/0003-hosting-database-and-media.md)). `.env.example` lists the names, never the values. **Review only.**
 - **No work runs after a response is sent:** a function may be frozen as soon as it answers. **Review only.**
 

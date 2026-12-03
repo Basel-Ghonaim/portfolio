@@ -52,7 +52,7 @@ Public routes read only published data. Drafts, archived projects, and unpublish
 ## 6. Secrets and logs
 
 - **Secrets live only in environment variables:** the host's settings online, and an untracked `.env` file locally. They never appear in code, the repository, logs, frontend output, or error messages ([D10-08](../product/decisions/10-security-and-operations.md)). They are never put in a variable the browser build can read. **Enforced:** secret scanning with push protection (planned), and review.
-- **Logs redact** the `cookie`, `authorization`, and `set-cookie` headers, and any field named like a secret, a token, or a password. Request bodies are **never logged**. **Enforced:** `test:unit` (planned).
+- **Logs redact** the `cookie`, `authorization`, and `set-cookie` headers, and any field named like a secret, a token, or a password. Request bodies are **never logged**. **Enforced:** `test:unit` for the error handler, which logs no body and no error's own fields; the request log's redaction is planned, when it is added.
 
 ## 7. HTTP hardening
 
@@ -68,5 +68,5 @@ Visitors see a simple message in their language, and the dashboard shows a simpl
 
 ## 9. Dependencies and backups
 
-- `npm audit` blocks high and critical vulnerabilities, and Dependabot and CodeQL watch the rest ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md)). **Enforced:** `audit` and CodeQL (planned).
+- `npm audit` blocks high and critical vulnerabilities, and Dependabot and CodeQL watch the rest ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md)). **Enforced:** `audit`, and CodeQL (planned).
 - **Backups never go into this public repository.** Their secrets live only in the private backups repository, whose database user is read-only ([ADR 0006](../architecture/adr/0006-backups.md)). The restore procedure will be `docs/operations/backup-restore.md`, a [deferred document](../README.md#deferred-documents). **Review only.**

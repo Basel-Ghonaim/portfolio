@@ -21,6 +21,7 @@ This is the map of the portfolio's documentation: every document, what it owns, 
 - [harness.md](development/harness.md): the guides and sensors that steer agents, the hooks, and the steering loop. Read it when your task adds or changes a rule, a check, a hook, or a skill.
 - [engineering-principles.md](development/engineering-principles.md): the code-design rules and the naming conventions. Read it when your task changes code.
 - [testing.md](development/testing.md): where each behaviour is proven. Read it when your task changes code or its tests.
+- [setup.md](development/setup.md): install, the environment, the local database, the commands and their sensors, and what CI runs. Read it when you install, run, or check the project, or change a script or the CI.
 
 ## `backend/` and `api/`: the server
 
@@ -47,7 +48,6 @@ These documents are not written yet, because what they describe does not exist y
 
 | Document | Written when | Linked from, once written |
 |---|---|---|
-| `docs/development/setup.md`: install, commands, the local database, environment variables, and what CI runs | the project tooling, scripts, and CI workflow are added | `CLAUDE.md`, this map, the workflow, the harness |
 | `docs/architecture/data-model.md`: entities, relations, derived values, and constraints (the Prisma schema owns the fields) | the first database models are added | this map, the backend conventions, the system overview |
 | The design-system documents, under `docs/frontend/design-system/`: tokens, themes, typography, components, and icons | the design-system layer is copied into `apps/web` | this map, the frontend architecture |
 | Endpoints and domain error codes, in [api-contract.md](api/api-contract.md) §5–6 | each endpoint or code is built | this map, the API contract |

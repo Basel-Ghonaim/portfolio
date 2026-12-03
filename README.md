@@ -60,7 +60,7 @@ Start from the [documentation map](docs/README.md), which lists every document, 
 
 ## How it is built
 
-One developer works with AI agents, steered by a documented harness. It consists of the rules in `docs/`, a short [`CLAUDE.md`](CLAUDE.md), project skills, and automated checks (planned) ([harness](docs/development/harness.md)).
+One developer works with AI agents, steered by a documented harness. It consists of the rules in `docs/`, a short [`CLAUDE.md`](CLAUDE.md), project skills, hooks, and automated checks that run locally and on every pull request ([harness](docs/development/harness.md), [setup](docs/development/setup.md)).
 
 ## Rights
 

@@ -15,7 +15,7 @@ These are the rules of `apps/web`: its zones, its two page groups, how public pa
 | `features/` | One folder per capability: a fact and the operations on it | shared |
 | `shared/` | The platform: the design-system layer, the transport, errors, localisation, preferences, and small helpers | shared |
 
-Imports go one way only: `app → pages → features → shared`. Siblings never import each other, whether feature to feature or page group to page group. Imports use path aliases (`@app`, `@pages`, `@features`, `@shared`) and `index.ts` entries only. **Enforced:** `lint` boundaries (planned).
+Imports go one way only: `app → pages → features → shared`. Siblings never import each other, whether feature to feature or page group to page group. Imports use path aliases (`@app`, `@pages`, `@features`, `@shared`) and `index.ts` entries only. **Enforced:** `lint` boundaries.
 
 ## 2. Page groups
 
@@ -24,7 +24,7 @@ Imports go one way only: `app → pages → features → shared`. Siblings never
 | `site` | `/en/…` and `/ar/…` ([D6-06](../product/decisions/06-languages-and-urls.md)) | Visitors |
 | `dashboard` | `/admin/…` | The owner, signed in |
 
-The site never imports dashboard code. The dashboard loads as a separate chunk, only when `/admin` is opened, so visitors never download it ([ADR 0002](../architecture/adr/0002-application-shape-and-rendering.md)). **Enforced:** `budget` and `lint` (planned).
+The site never imports dashboard code. The dashboard loads as a separate chunk, only when `/admin` is opened, so visitors never download it ([ADR 0002](../architecture/adr/0002-application-shape-and-rendering.md)). **Enforced:** `budget` and `lint`.
 
 ## 3. Rendering
 
@@ -97,11 +97,11 @@ Every asynchronous view shows clear loading, empty, success, and error states ([
 
 ## 8. The design-system layer
 
-The layer lives in `apps/web/src/shared/design-system/`. It exports to the rest of the app and never imports from it ([ADR 0002](../architecture/adr/0002-application-shape-and-rendering.md)). **Enforced:** `lint` (planned).
+The layer lives in `apps/web/src/shared/design-system/`. It exports to the rest of the app and never imports from it ([ADR 0002](../architecture/adr/0002-application-shape-and-rendering.md)). **Enforced:** `lint`.
 
 Its tokens, components, and icons will be described in the design-system documents, which are [deferred](../README.md#deferred-documents). Until those exist, these rules hold:
 - **Semantic tokens only:** no raw colour, font, or arbitrary value outside the layer.
-- **Logical properties only.** Use `ms-4`, `ps-2`, and `text-start`, never physical ones such as `ml-4` or `text-left`, so every screen works in RTL and LTR. **Enforced:** `check:classes` (planned).
+- **Logical properties only.** Use `ms-4`, `ps-2`, and `text-start`, never physical ones such as `ml-4` or `text-left`, so every screen works in RTL and LTR. **Enforced:** `check:classes`.
 - **Components hold no text.** Every word arrives as a prop ([localisation §4](localisation.md#4-catalogues)).
 - **Icons go through one wrapper.** Decorative icons are hidden from screen readers. An icon-only button has an accessible name in both languages. Directional icons are mirrored in Arabic; logos and the play icon are not.
 - **Brand logos** are the brands' official SVGs, added as components and used according to each brand's guidelines ([ADR 0007](../architecture/adr/0007-supporting-libraries.md)).
@@ -113,7 +113,7 @@ Its tokens, components, and icons will be described in the design-system documen
 
 ## 9. Performance
 
-- The public site's initial JavaScript is at most **150 KB gzip** ([ADR 0002](../architecture/adr/0002-application-shape-and-rendering.md)). **Enforced:** `budget` (planned).
+- The public site's initial JavaScript is at most **150 KB gzip** ([ADR 0002](../architecture/adr/0002-application-shape-and-rendering.md)). **Enforced:** `budget`.
 - The dashboard, and the libraries only the dashboard uses, never reach the site's first download (§2).
 - The analytics script loads after the page and does not count toward the budget ([ADR 0005](../architecture/adr/0005-analytics.md)).
 - The performance targets are those of [D11-01](../product/decisions/11-quality-and-acceptance.md). `lighthouse` reports them on every pull request, without blocking.
