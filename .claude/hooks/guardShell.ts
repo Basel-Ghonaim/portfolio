@@ -51,6 +51,9 @@ export function decideShell(input: HookInput, context: Context): Verdict | undef
   return verdicts.find((verdict) => verdict.decision === 'deny') ?? verdicts[0];
 }
 
-if (import.meta.main) {
+/** The hook's entry, which `run.mjs` calls. */
+export function main(): void {
   runHook((input) => decideShell(input, localContext(input.cwd ?? process.cwd())));
 }
+
+if (import.meta.main) main();

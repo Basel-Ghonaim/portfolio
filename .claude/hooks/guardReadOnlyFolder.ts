@@ -108,8 +108,9 @@ export function decideReadOnly(input: HookInput, folder: string): Verdict | unde
   return inFolder && writes ? { decision: 'deny', reason: REASON } : undefined;
 }
 
-if (import.meta.main) {
-  const folder = process.argv[2];
+/** The hook's entry, which `run.mjs` calls with the folder as its first argument. */
+export function main(args: string[]): void {
+  const [folder] = args;
   runHook((input) => {
     if (folder === undefined || folder === '') {
       throw new Error(
@@ -119,3 +120,6 @@ if (import.meta.main) {
     return decideReadOnly(input, folder);
   });
 }
+
+// Run directly, as a local settings file written before `run.mjs` existed runs it.
+if (import.meta.main) main(process.argv.slice(2));

@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guardShell.ts\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/run.mjs\" guardShell"
           }
         ]
       }
