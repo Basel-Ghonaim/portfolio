@@ -123,7 +123,7 @@ function apiDependencies({ guardRoot }) {
   return {
     default: 'allow',
     // A module's own files are checked too, for the layer rule (L5), and packages too, for the rule
-    // and type files (M-4).
+    // and type files.
     checkInternals: true,
     checkAllOrigins: true,
     message:
@@ -164,7 +164,7 @@ function apiDependencies({ guardRoot }) {
           index + 1 < LAYERS.length ? `the ${LAYERS[index + 1]} layer below it` : 'no other layer'
         }, plus its module’s pure rule files and types. Move the call into the right layer (docs/backend/conventions.md §2).`,
       })),
-      // M-4: a rule or type file stays pure. It imports its own module's rule and type files and
+      // A rule or type file stays pure. It imports its own module's rule and type files and
       // the shared package, and nothing else: no layer, no other module, and no other package.
       {
         from: { file: { categories: PURE } },
@@ -388,7 +388,7 @@ export function appImports() {
   ];
 }
 
-// M-5: the restricted-import rules read import declarations only, so a dynamic import() of the same
+// The restricted-import rules read import declarations only, so a dynamic import() of the same
 // targets is refused by its syntax. A selector's regex cannot hold a slash: `[^\w.]` and `.` stand
 // for one.
 const dynamicImport = (pattern, message) => ({
@@ -413,7 +413,7 @@ const DYNAMIC_PRISMA = dynamicImport(
   PRISMA_PATTERN.message,
 );
 const DYNAMIC_EXPRESS = dynamicImport(String.raw`/^express$/`, EXPRESS_PATTERN.message);
-// M-4: a module file named for no layer, and for neither rules nor types, escapes the layer rule.
+// A module file named for no layer, and for neither rules nor types, escapes the layer rule.
 const UNNAMED_MODULE_FILE = {
   selector: 'Program',
   message:
@@ -421,7 +421,7 @@ const UNNAMED_MODULE_FILE = {
 };
 const restrictSyntax = (selectors) => ['error', ...selectors];
 
-/** M-4 and M-5: dynamic imports, by the same rules as L6 and L9, and module files named for no layer. */
+/** Dynamic imports, by the same rules as L6 and L9, and module files named for no layer. */
 export function importExpressions() {
   const api = [...DYNAMIC_SHARED, DYNAMIC_WEB];
   return [

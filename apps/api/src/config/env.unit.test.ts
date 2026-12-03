@@ -24,7 +24,7 @@ describe('loadEnv', () => {
     });
   });
 
-  // The server used to listen on every interface (review finding L-4).
+  // The server used to listen on every interface.
   it('listens on the loopback unless HOST says otherwise', () => {
     expect(loadEnv({ DATABASE_URL }).HOST).toBe('127.0.0.1');
     expect(loadEnv({ DATABASE_URL, HOST: '0.0.0.0' }).HOST).toBe('0.0.0.0');

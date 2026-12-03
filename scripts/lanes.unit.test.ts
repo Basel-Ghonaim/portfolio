@@ -82,7 +82,7 @@ describe('the test lanes', () => {
   });
 
   // The web's unit lane used to include only its scripts/, so a unit test in its src/ (the catalogue
-  // parity test, the token contrast test) would never have run (review finding H-5).
+  // parity test, the token contrast test) would never have run.
   it.each([
     'apps/web/src/shared/i18n/catalogues.unit.test.ts',
     'apps/web/scripts/checkBudget.unit.test.ts',

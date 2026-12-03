@@ -35,7 +35,7 @@ describe('H1 stageByPath', () => {
     expect(decisionOf(line)).toBe('deny');
   });
 
-  // Each line used to pass (review finding M-2).
+  // Each line used to pass.
   it.each([
     ['git stage -A', 'C:/repo'],
     ['git stage .', 'C:/repo'],

@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { errorHandler } from './errorHandler.ts';
 
-// The error handler never logs a request body, which security §6 forbids (review finding H-4), and
-// answers a client's malformed or oversized body as the client's error (review finding M-6).
+// The error handler never logs a request body, which security §6 forbids, and
+// answers a client's malformed or oversized body as the client's error.
 
 const SECRET = 'hunter2-secret';
 const BODY = `{"password":"${SECRET}"`;

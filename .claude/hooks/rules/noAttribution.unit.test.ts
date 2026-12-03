@@ -35,7 +35,7 @@ describe('H3 noAttribution', () => {
     ['a pull request edit', `gh pr edit 3 --body '${GENERATED}'`],
     ['an issue comment', `gh issue comment 4 --body "${GENERATED}"`],
     ['a bot trailer', 'git commit -m "x" -m "Co-Authored-By: renovate[bot] <bot@example.com>"'],
-    // Each line used to pass (review finding M-3).
+    // Each line used to pass.
     ['a body through gh api', `gh api repos/o/r/pulls -f title=x -f body="${GENERATED}"`],
     ['a body file through gh api', 'gh api repos/o/r/issues -F body=@body.md'],
     ['a review', `gh pr review 3 --comment --body "${GENERATED}"`],

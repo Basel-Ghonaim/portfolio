@@ -32,7 +32,7 @@ describe('H2 noForcePush', () => {
     "cd 'app' && git push -f",
     'Set-Location app; git push -f',
     '& git.exe push --force',
-    // Each line used to pass from a task branch (review finding H-2).
+    // Each line used to pass from a task branch.
     'git push --mirror',
     'git push --all origin',
     'git push origin --branches',
@@ -44,7 +44,7 @@ describe('H2 noForcePush', () => {
     'git push',
     'git push origin',
     'git push -u origin',
-    // Each line used to pass on main (review finding H-2).
+    // Each line used to pass on main.
     'git push origin HEAD',
     'git push -u origin HEAD',
     'git push origin @',

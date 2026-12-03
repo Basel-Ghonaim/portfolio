@@ -95,8 +95,7 @@ describe('the page', () => {
   });
 });
 
-// The JSON parser's errors used to answer `server` (500) (review finding M-6), and to log the body
-// (review finding H-4).
+// The JSON parser's errors used to answer `server` (500), and to log the body.
 describe('a body the server cannot read', () => {
   const warnings: string[] = [];
   beforeEach(() => {

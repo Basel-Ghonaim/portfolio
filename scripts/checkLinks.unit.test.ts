@@ -164,8 +164,7 @@ describe('slugOf', () => {
   });
 });
 
-// Citations in root-level files, .github/, YAML, JSON, and dotfiles used to go unchecked (review
-// finding M-7).
+// Citations in root-level files, .github/, YAML, JSON, and dotfiles used to go unchecked.
 describe('citesDocuments', () => {
   it.each([
     'eslint.config.js',

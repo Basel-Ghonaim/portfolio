@@ -88,7 +88,7 @@ describe('guardReadOnlyFolder, as a process', () => {
 });
 
 // A hook that cannot load used to exit 1, which Claude Code treats as a non-blocking error, so the
-// call ran (review finding L-1).
+// call ran.
 describe('run.mjs, when a hook cannot run', () => {
   it('blocks with exit 2 when a rule module does not load', () => {
     const copy = join(scratch, 'hooks');

@@ -127,7 +127,7 @@ describe('the Prisma and Express rule', () => {
 });
 
 // A module file with no layer used to be checked by no layer policy, so it could relay a layer skip,
-// and the pure rule files could import anything (review finding M-4).
+// and the pure rule files could import anything.
 describe('module files with no layer', () => {
   it('refuses a module file named for no layer', async () => {
     const problems = await problemsOf(
@@ -161,7 +161,7 @@ describe('module files with no layer', () => {
   });
 });
 
-// A dynamic import() used to pass the Prisma and Express rule (review finding M-5).
+// A dynamic import() used to pass the Prisma and Express rule.
 describe('dynamic imports in the API', () => {
   it.each([
     ['Prisma, in a service', `${MODULE}/otherService.ts`, '@prisma/client', 'Call a repository'],

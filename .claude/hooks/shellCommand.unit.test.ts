@@ -104,7 +104,7 @@ describe('parseCommandLine', () => {
     expect(parseCommandLine('GIT_EDITOR=true git rebase', '/repo')[0]?.program).toBe('git');
   });
 
-  // Each line used to hide its git command from every rule (review finding H-1).
+  // Each line used to hide its git command from every rule.
   it.each([
     '(git push -f)',
     '(cd sub && git push --force)',

@@ -84,8 +84,7 @@ describe('the apps’ import rule', () => {
   });
 });
 
-// A file directly under src/ is neither core nor a capability, and used to be checked by no rule
-// (review finding H-3).
+// A file directly under src/ is neither core nor a capability, and used to be checked by no rule.
 describe('files outside the shared package’s folders', () => {
   it('refuses a file directly under src/', async () => {
     const problems = await problemsOf('packages/shared/src/probe.ts', importing('node:fs'));

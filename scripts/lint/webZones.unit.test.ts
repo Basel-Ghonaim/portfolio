@@ -67,8 +67,7 @@ describe('the cycle rule', () => {
   });
 });
 
-// A file outside the five zones used to be checked by no rule, so it could relay any import
-// (review finding H-3).
+// A file outside the five zones used to be checked by no rule, so it could relay any import.
 describe('files outside the zones', () => {
   it.each([
     ['a file in a folder no zone names', 'lib/probe.ts', '@pages/dashboard'],
@@ -103,7 +102,7 @@ describe('files outside the zones', () => {
   });
 });
 
-// A dynamic import() used to pass the import rules (review finding M-5).
+// A dynamic import() used to pass the import rules.
 describe('dynamic imports', () => {
   it.each([
     ['the API', 'app/probe.ts', '@portfolio/api', 'never import each other'],

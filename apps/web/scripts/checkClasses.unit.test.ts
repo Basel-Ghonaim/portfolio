@@ -116,8 +116,7 @@ describe('logicalFormOf', () => {
   });
 });
 
-// Named spacing utilities, physical CSS properties, and inline style keys used to pass (review finding
-// M-8).
+// Named spacing utilities, physical CSS properties, and inline style keys used to pass.
 describe('named spacing utilities', () => {
   it.each([
     ['ml-sm', 'ms-sm'],

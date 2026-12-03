@@ -23,7 +23,7 @@ describe('H4 askBeforeMerge', () => {
     "cd 'app' && gh pr merge 3",
     'gh api graphql -f query="mutation { enablePullRequestAutoMerge(input: {}) { clientMutationId } }"',
     'gh api -X PUT repos/owner/name/pulls/3/merge',
-    // Each line used to pass (review finding M-1).
+    // Each line used to pass.
     'gh api graphql -f query=\'mutation { mergePullRequest(input:{pullRequestId:"x"}) { clientMutationId } }\'',
     'gh pr -R owner/repo merge 3',
     'gh -R owner/repo pr merge 3',
