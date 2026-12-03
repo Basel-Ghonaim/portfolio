@@ -47,6 +47,13 @@ describe('loadEnv', () => {
     expect(failureOf({})).toContain('DATABASE_URL must be a postgres:// or postgresql:// URL');
   });
 
+  // Online there is no apps/api/.env: the message also points at the host's settings.
+  it('says where to set the variables, locally and online', () => {
+    const message = failureOf({});
+    expect(message).toContain('apps/api/.env locally');
+    expect(message).toContain("the host's environment settings online");
+  });
+
   it('names every invalid variable, and never shows a value', () => {
     const message = failureOf({
       DATABASE_URL: 'mysql://admin:s3cr3t-value@db.example.com/app',

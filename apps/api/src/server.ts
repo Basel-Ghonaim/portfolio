@@ -22,6 +22,7 @@ const app = createApp({
   checkDatabase: () => isDatabaseUp(db),
   // The web app's build, beside this app: apps/web/dist, from src/ and dist/ alike.
   webRoot: resolve(import.meta.dirname, '../../web/dist'),
+  serveAssets: true,
 });
 
 // On the loopback by default, as the local database is (docs/development/setup.md).
