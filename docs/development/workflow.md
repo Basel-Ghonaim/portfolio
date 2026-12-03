@@ -57,6 +57,7 @@ Read what the task needs: never the whole set, and never less than the essential
   ## Deferred documents: any this pull request writes
   ```
   **Review only.**
+- **Assignee and labels:** every pull request is assigned to the owner (`gh pr create --assignee @me`). It carries one type label (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`, or `ci`) and one or more area labels (`area:web`, `area:api`, `area:shared`, `area:docs`, `area:ci`). A label that does not exist yet is created with `gh label create`, with a short description and a colour. **Review only.**
 - **Merging:** always a merge commit, only when the required checks pass, and only on the owner's word. The supervising session or the owner merges; a worker never does, and auto-merge is never enabled. The branch is deleted after the merge. **Enforced:** hook H4 asks the human, and branch protection (planned).
 - **Issues** are created only when the owner asks for one. **Review only.**
 
