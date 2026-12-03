@@ -56,7 +56,7 @@ Every non-negotiable rule in the documents names its enforcement: one of the sen
 | CodeQL, with its weekly full scan; secret scanning with push protection | Code security; leaked keys and credentials ([security §6](../backend/security.md#6-secrets-and-logs)) | planned: when the repository settings are configured |
 | Dependabot | Vulnerable and outdated dependencies | its file **active**; its alerts planned: when the repository settings are configured |
 | Branch protection on `main` | Pull requests only, with the required checks passing | planned: when the repository settings are configured |
-| Post-deploy smoke test | `/health`, both home pages, `lang`, `dir`, and the share tags ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md#deployment-cd)) | planned: when deployment is connected |
+| Post-deploy smoke test | `/health`, both home pages, `lang`, `dir`, and the share tags, after each production deployment ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md#deployment-cd); [deployment](deployment.md)) | **active** for `/health`, both home pages, `lang`, and `dir`; the share tags planned: when the server first injects them |
 | Worker self-check | The prompt's checks and the [Definition of Done](workflow.md#6-definition-of-done) | **active** |
 | Supervisor review | Each stop, against the prompt and the rules | **active** |
 | Owner review | Decisions, and the word to commit and to merge | **active** |

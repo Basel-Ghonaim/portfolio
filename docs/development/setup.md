@@ -68,6 +68,7 @@ Each command runs one sensor of [harness §4](harness.md#4-sensors), and CI runs
 | `npm run budget` | `budget` | `npm run build` |
 | `npm run audit` | `audit` | |
 | `npm run lighthouse` | `lighthouse`, with reports in `.lighthouseci/` | `npm run build`, Chrome, and `DATABASE_URL` |
+| `npm run smoke -- <base URL>` | The post-deploy smoke test ([deployment](deployment.md)) | A deployed or local server, such as `npm start` |
 
 **`npm run audit` and a user-level `allow-scripts`.** If your own `~/.npmrc` sets `allow-scripts`, npm 11 passes it to the inner `npm audit` as a flag and refuses it with `EALLOWSCRIPTS`. Run `npm audit --audit-level=high` directly instead. CI has no user configuration, so it is not affected.
 
