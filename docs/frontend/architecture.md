@@ -100,7 +100,7 @@ Every asynchronous view shows clear loading, empty, success, and error states ([
 The layer lives in `apps/web/src/shared/design-system/`. It exports to the rest of the app and never imports from it ([ADR 0002](../architecture/adr/0002-application-shape-and-rendering.md)). **Enforced:** `lint`.
 
 Its tokens and themes are described in [tokens](design-system/tokens.md), and its font and text styles in [typography](design-system/typography.md). The components and icons documents are [deferred](../README.md#deferred-documents); until they exist, these rules hold:
-- **Semantic tokens only:** no raw colour, font, or arbitrary value outside the layer.
+- **Semantic tokens only:** no raw colour, font, or arbitrary value outside the layer ([tokens §6](design-system/tokens.md#6-how-tailwind-consumes-the-tokens)). **Enforced:** `check:classes`; the choice of role, review only.
 - **Logical properties only.** Use `ms-4`, `ps-2`, and `text-start`, never physical ones such as `ml-4` or `text-left`, so every screen works in RTL and LTR. **Enforced:** `check:classes`.
 - **Components hold no text.** Every word arrives as a prop ([localisation §4](localisation.md#4-catalogues)).
 - **Icons go through one wrapper.** Decorative icons are hidden from screen readers. An icon-only button has an accessible name in both languages. Directional icons are mirrored in Arabic; logos and the play icon are not.
