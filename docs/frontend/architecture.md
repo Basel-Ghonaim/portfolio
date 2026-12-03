@@ -34,7 +34,7 @@ For every public URL, the server sends the application HTML with these injected 
 - a preload hint for the cover image, on project pages;
 - the page's initial public data, embedded, so the page renders without another request.
 
-The inline pre-paint script sets only the theme: the stored choice, otherwise the device's setting ([D3-11](../product/decisions/03-public-structure.md)). **Enforced:** the post-deploy smoke test for `lang` and `dir`; the share tags in it, and `test:e2e`, planned.
+The inline pre-paint script sets only the theme: the stored choice, otherwise the device's setting ([D3-11](../product/decisions/03-public-structure.md); [tokens §3](design-system/tokens.md#3-themes)). **Enforced:** `test:unit` and `test:e2e`, in both directions. For the injected HTML, **enforced:** the post-deploy smoke test for `lang` and `dir`; the share tags in it, and `test:e2e`, planned.
 
 **Search readiness** ([D1-05](../product/decisions/01-goals-and-audience.md)):
 - `noindex` applies to `/admin`, including the owner's Preview, and to preview deployments.
