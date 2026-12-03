@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkLinks, slugOf } from './checkLinks.ts';
+import { checkLinks, citesDocuments, slugOf } from './checkLinks.ts';
 
 // Every ancestor folder of each path is an entry too, as the walk of the repository gives them.
 const entriesOf = (paths: string[]) => {
@@ -161,5 +161,37 @@ describe('slugOf', () => {
     ['1. Numbered', '1-numbered'],
   ])('slugs %s as %s', (heading, slug) => {
     expect(slugOf(heading)).toBe(slug);
+  });
+});
+
+// Citations in root-level files, .github/, YAML, JSON, and dotfiles used to go unchecked (review
+// finding M-7).
+describe('citesDocuments', () => {
+  it.each([
+    'eslint.config.js',
+    'vitest.config.ts',
+    'e2e/placeholder.e2e.ts',
+    '.github/workflows/ci.yml',
+    '.github/dependabot.yml',
+    'docker-compose.yml',
+    'package.json',
+    'lighthouserc.json',
+    '.gitignore',
+    '.gitattributes',
+    '.prettierignore',
+    'apps/api/.env.example',
+    'apps/api/prisma/schema.prisma',
+    '.claude/hooks/run.mjs',
+  ])('reads %s', (path) => {
+    expect(citesDocuments(path)).toBe(true);
+  });
+
+  it.each([
+    'docs/a.md',
+    'apps/web/public/icon.png',
+    'scripts/checkLinks.ts',
+    'scripts/checkLinks.unit.test.ts',
+  ])('does not read %s', (path) => {
+    expect(citesDocuments(path)).toBe(false);
   });
 });

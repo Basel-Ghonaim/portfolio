@@ -180,53 +180,68 @@ const NOT_ENTRIES = new Set([
   'test-results',
   '.lighthouseci',
 ]);
-// Folders whose files may cite a document path, and this check's own files, whose examples are not
-// citations.
-const SOURCE_ROOTS = ['apps/', 'packages/', 'scripts/', '.claude/'];
+// The text files that may cite a document path: code, configuration, and dotfiles, anywhere in the
+// repository. This check's own files are left out, since their examples are not citations.
 const SOURCE_EXTENSIONS = new Set([
   '.ts',
   '.tsx',
+  '.mts',
+  '.cts',
   '.js',
+  '.jsx',
   '.mjs',
   '.cjs',
   '.css',
   '.sql',
   '.prisma',
   '.html',
+  '.yml',
+  '.yaml',
+  '.json',
+  '.toml',
+  '.example',
 ]);
 const NOT_SOURCES = ['scripts/checkLinks'];
 
+/** Whether a file is read for document citations: a text file other than Markdown, or a dotfile. */
+export function citesDocuments(path: string): boolean {
+  if (NOT_SOURCES.some((part) => path.startsWith(part))) return false;
+  const name = posix.basename(path);
+  return SOURCE_EXTENSIONS.has(extname(name)) || (name.startsWith('.') && extname(name) === '');
+}
+
 const FIX = "point the link at an existing file and heading; anchors use GitHub's heading slugs";
 
-function walk(root: string, folder = ''): string[] {
-  return readdirSync(join(root, folder), { withFileTypes: true }).flatMap((entry) => {
-    if (NOT_ENTRIES.has(entry.name)) return [];
+/** Every file and folder under `root`, and the files alone. */
+function walk(
+  root: string,
+  folder = '',
+  found = { entries: [] as string[], files: [] as string[] },
+) {
+  for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
+    if (NOT_ENTRIES.has(entry.name)) continue;
     const path = folder === '' ? entry.name : `${folder}/${entry.name}`;
-    return entry.isDirectory() ? [path, ...walk(root, path)] : [path];
-  });
+    found.entries.push(path);
+    if (entry.isDirectory()) walk(root, path, found);
+    else found.files.push(path);
+  }
+  return found;
 }
 
 function main() {
   // The repository's root, from this script's place in it, whatever directory it runs from.
   const root = join(import.meta.dirname, '..');
-  const paths = walk(root);
+  const { entries, files } = walk(root);
   const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
   const markdown = Object.fromEntries(
-    paths.filter((path) => path.endsWith('.md')).map((path) => [path, read(path)]),
+    files.filter((path) => path.endsWith('.md')).map((path) => [path, read(path)]),
   );
   const sources = Object.fromEntries(
-    paths
-      .filter(
-        (path) =>
-          SOURCE_ROOTS.some((prefix) => path.startsWith(prefix)) &&
-          SOURCE_EXTENSIONS.has(extname(path)) &&
-          !NOT_SOURCES.some((part) => path.includes(part)),
-      )
-      .map((path) => [path, read(path)]),
+    files.filter((path) => citesDocuments(path)).map((path) => [path, read(path)]),
   );
 
-  const { problems, links } = checkLinks({ markdown, sources, entries: new Set(paths) });
+  const { problems, links } = checkLinks({ markdown, sources, entries: new Set(entries) });
   for (const problem of problems) {
     console.error(
       `${problem.file}:${String(problem.line)}  ${problem.link}  (${problem.reason})  →  ${FIX}`,
