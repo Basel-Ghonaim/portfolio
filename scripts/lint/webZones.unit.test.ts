@@ -66,3 +66,58 @@ describe('the cycle rule', () => {
     expect(problems).toEqual([expect.stringMatching(/^import-x\/no-cycle: /)]);
   });
 });
+
+// A file outside the five zones used to be checked by no rule, so it could relay any import
+// (review finding H-3).
+describe('files outside the zones', () => {
+  it.each([
+    ['a file in a folder no zone names', 'lib/probe.ts', '@pages/dashboard'],
+    ['a file at the root of src', 'probe.ts', '@features/projects/projectCard.ts'],
+  ])('refuses %s', async (_case, file, source) => {
+    const problems = await problemsOf(`apps/web/src/${file}`, importing(source));
+    expect(problems).toContainEqual(expect.stringMatching(/^boundaries\/no-unknown-files: /));
+  });
+
+  it.each([
+    ['the site, through a relay folder', 'pages/site/probe.ts', '../../lib/helper.ts'],
+    [
+      'the design-system layer, through a relay folder',
+      'shared/design-system/probe.ts',
+      '../../lib/index.ts',
+    ],
+  ])('refuses %s', async (_case, file, source) => {
+    const problems = await problemsOf(`apps/web/src/${file}`, importing(source));
+    expect(problems).toContainEqual(
+      expect.stringMatching(/^boundaries\/no-unknown-dependencies: /),
+    );
+  });
+
+  it('lets a test, and only a test, import the test support', async () => {
+    const setup = '../../test/setup.ts';
+    expect(
+      await problemsOf('apps/web/src/pages/site/probe.component.test.tsx', importing(setup)),
+    ).toEqual([]);
+    expect(await problemsOf('apps/web/src/pages/site/probe.ts', importing(setup))).toEqual([
+      expect.stringContaining('boundaries/dependencies: page → test-support'),
+    ]);
+  });
+});
+
+// A dynamic import() used to pass the import rules (review finding M-5).
+describe('dynamic imports', () => {
+  it.each([
+    ['the API', 'app/probe.ts', '@portfolio/api', 'never import each other'],
+    [
+      'another workspace by relative path',
+      'app/probe.ts',
+      '../../../api/src/app.ts',
+      'Never reach into another workspace',
+    ],
+    ['the shared package’s root', 'app/probe.ts', '@portfolio/shared', 'no root barrel'],
+  ])('refuses %s', async (_case, file, source, fix) => {
+    const code = `export const probe = import('${source}');\n`;
+    expect(await problemsOf(`apps/web/src/${file}`, code)).toContainEqual(
+      expect.stringMatching(new RegExp(`^no-restricted-syntax: .*${fix}`)),
+    );
+  });
+});

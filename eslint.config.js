@@ -24,21 +24,36 @@ const typescriptResolver = (project) => ({
 /** The web zones a zone may import, each only through its index.ts. */
 const zoneEntries = (types) => [{ element: { type: types, fileInternalPath: 'index.ts' } }];
 
+// Every source a workspace may hold, so no file escapes the rules by its extension.
+const SOURCES = '{ts,tsx,mts,cts,js,jsx,mjs,cjs}';
+
+// A file in no element, and an import of one, are errors: a folder outside the zones would
+// otherwise relay any import past the rules.
+const NO_UNKNOWN = {
+  'boundaries/no-unknown-files': 'error',
+  'boundaries/no-unknown-dependencies': 'error',
+};
+
 /**
  * L1–L3: the web's zones (docs/frontend/architecture.md §1, §2, §8). Imports go one way (app →
  * pages → features → shared), never to a sibling (so the site never imports the dashboard), and only
- * through an index.ts. No policy lets the design-system layer import any other zone.
+ * through an index.ts. No policy lets the design-system layer import any other zone. Every file
+ * belongs to a zone, or to the tests' support in src/test/, which only tests import.
  */
 export function webZones(root) {
   return [
     {
-      files: ['apps/web/src/**/*.{ts,tsx}'],
+      files: [`apps/web/src/**/*.${SOURCES}`],
       plugins: { boundaries },
       settings: {
         'import/resolver': typescriptResolver(`${root}/apps/web/tsconfig.app.json`),
         'boundaries/root-path': root,
         // Re-exports and lazy imports count too, so a barrel cannot route around the rule.
         'boundaries/dependency-nodes': ['import', 'export', 'dynamic-import'],
+        // The shared package resolves to its source, outside every zone; it is a package.
+        'boundaries/flag-as-external': {
+          customSourcePatterns: ['@portfolio/shared', '@portfolio/shared/**'],
+        },
         'boundaries/elements': [
           { type: 'app', pattern: 'apps/web/src/app' },
           { type: 'page', pattern: 'apps/web/src/pages/*', capture: ['group'] },
@@ -46,9 +61,12 @@ export function webZones(root) {
           // Before shared, whose pattern also matches it: the first matching element wins.
           { type: 'design-system', pattern: 'apps/web/src/shared/design-system' },
           { type: 'shared', pattern: 'apps/web/src/shared/*', capture: ['module'] },
+          { type: 'test-support', pattern: 'apps/web/src/test' },
         ],
+        'boundaries/files': [{ category: 'test', pattern: 'apps/web/src/**/*.test.{ts,tsx}' }],
       },
       rules: {
+        ...NO_UNKNOWN,
         'boundaries/dependencies': [
           'error',
           {
@@ -68,6 +86,10 @@ export function webZones(root) {
                 from: { element: { type: ['feature', 'shared'] } },
                 allow: { to: zoneEntries(['shared', 'design-system']) },
               },
+              {
+                from: { file: { categories: 'test' } },
+                allow: { to: { element: { type: 'test-support' } } },
+              },
             ],
           },
         ],
@@ -83,15 +105,27 @@ const LAYER_FILES = [
   { category: 'service', pattern: 'apps/api/src/modules/*/**/*Service.ts' },
   { category: 'service', pattern: 'apps/api/src/modules/*/service/**/*.ts' },
   { category: 'repository', pattern: 'apps/api/src/modules/*/**/*Repository.ts' },
+  // A module's pure rule files and its types, which every layer may import.
+  { category: 'rules', pattern: 'apps/api/src/modules/*/**/*Rules.ts' },
+  { category: 'types', pattern: 'apps/api/src/modules/*/**/*Types.ts' },
 ];
 const LAYERS = ['routes', 'controller', 'service', 'repository'];
+const PURE = ['rules', 'types'];
+// Every other file a module may hold. Any file not named for one of these is an error.
+const MODULE_FILES_NAMED = [
+  'apps/api/src/modules/*/index.ts',
+  ...LAYER_FILES.map(({ pattern }) => pattern),
+  'apps/api/src/modules/**/*.test.ts',
+];
 
 /** The API's dependency policies. The last matching policy decides. */
 function apiDependencies({ guardRoot }) {
   return {
     default: 'allow',
-    // A module's own files are checked too, for the layer rule (L5).
+    // A module's own files are checked too, for the layer rule (L5), and packages too, for the rule
+    // and type files (M-4).
     checkInternals: true,
+    checkAllOrigins: true,
     message:
       '{{ from.type }} → {{ to.type }} ({{ to.internalPath }}) is not allowed. A module reaches another only through its index.ts, shared/, db and config import no module, db and config are entered through their index.ts, and only the root imports app.ts or server.ts (docs/backend/conventions.md §1, §3).',
     policies: [
@@ -130,9 +164,37 @@ function apiDependencies({ guardRoot }) {
           index + 1 < LAYERS.length ? `the ${LAYERS[index + 1]} layer below it` : 'no other layer'
         }, plus its module’s pure rule files and types. Move the call into the right layer (docs/backend/conventions.md §2).`,
       })),
+      // M-4: a rule or type file stays pure. It imports its own module's rule and type files and
+      // the shared package, and nothing else: no layer, no other module, and no other package.
+      {
+        from: { file: { categories: PURE } },
+        disallow: {
+          to: { element: { type: ['module', 'platform', 'infrastructure', 'generated', 'root'] } },
+        },
+        message: PURE_MESSAGE,
+      },
+      {
+        from: { file: { categories: PURE } },
+        disallow: { to: { module: { origin: ['external', 'core'] } } },
+        message: PURE_MESSAGE,
+      },
+      {
+        from: { file: { categories: PURE } },
+        allow: {
+          to: { file: { categories: PURE } },
+          dependency: { relationship: { to: 'internal' } },
+        },
+      },
+      {
+        from: { file: { categories: PURE } },
+        allow: { to: { module: { source: ['@portfolio/shared', '@portfolio/shared/**'] } } },
+      },
     ],
   };
 }
+
+const PURE_MESSAGE =
+  'A rule or type file imports only its module’s other rule and type files, and @portfolio/shared. Keep it pure: move the call into a service (docs/backend/conventions.md §2).';
 
 // L6: only repositories and src/db reach Prisma and pg (docs/development/engineering-principles.md
 // §4), and services and repositories never import Express (docs/backend/conventions.md §2).
@@ -160,6 +222,11 @@ export function apiLayers(root) {
         'import/resolver': typescriptResolver(`${root}/apps/api/tsconfig.json`),
         'boundaries/root-path': root,
         'boundaries/dependency-nodes': ['import', 'export', 'dynamic-import'],
+        // The shared package is a package wherever it resolves, so the rule and type files' policy
+        // matches it by name.
+        'boundaries/flag-as-external': {
+          customSourcePatterns: ['@portfolio/shared', '@portfolio/shared/**'],
+        },
         'boundaries/elements': [
           { type: 'module', pattern: 'apps/api/src/modules/*', capture: ['module'] },
           { type: 'platform', pattern: 'apps/api/src/shared/*' },
@@ -240,7 +307,7 @@ function sharedDependencies({ guardPackages }) {
 export function sharedPackage(root) {
   return [
     {
-      files: ['packages/shared/src/**/*.ts'],
+      files: [`packages/shared/src/**/*.${SOURCES}`],
       plugins: { boundaries },
       settings: {
         'import/resolver': typescriptResolver(`${root}/packages/shared/tsconfig.json`),
@@ -255,7 +322,10 @@ export function sharedPackage(root) {
           { type: 'capability', pattern: 'packages/shared/src/*', capture: ['capability'] },
         ],
       },
-      rules: { 'boundaries/dependencies': ['error', sharedDependencies({ guardPackages: true })] },
+      rules: {
+        ...NO_UNKNOWN,
+        'boundaries/dependencies': ['error', sharedDependencies({ guardPackages: true })],
+      },
     },
     {
       // Tests import their runner: core's tests may import packages.
@@ -318,6 +388,79 @@ export function appImports() {
   ];
 }
 
+// M-5: the restricted-import rules read import declarations only, so a dynamic import() of the same
+// targets is refused by its syntax. A selector's regex cannot hold a slash: `[^\w.]` and `.` stand
+// for one.
+const dynamicImport = (pattern, message) => ({
+  selector: `ImportExpression[source.value=${pattern}]`,
+  message,
+});
+const DYNAMIC_SHARED = [
+  dynamicImport(String.raw`/^@portfolio.shared$/`, SHARED_SUBPATHS.paths[0].message),
+  dynamicImport(
+    String.raw`/^@portfolio.shared.[\w-]+[^\w-]./`,
+    SHARED_SUBPATHS.patterns[0].message,
+  ),
+  dynamicImport(
+    String.raw`/^(\.\.[^\w.])+(packages|apps)([^\w]|$)|^(\.\.[^\w.])+(web|api)[^\w.]src([^\w]|$)/`,
+    SHARED_SUBPATHS.patterns[1].message,
+  ),
+];
+const DYNAMIC_WEB = dynamicImport(String.raw`/^@portfolio.web$/`, otherApp('').message);
+const DYNAMIC_API = dynamicImport(String.raw`/^@portfolio.api$/`, otherApp('').message);
+const DYNAMIC_PRISMA = dynamicImport(
+  String.raw`/^@prisma.|^pg$|generated.prisma|(^|[^\w])db.prisma(\.ts)?$/`,
+  PRISMA_PATTERN.message,
+);
+const DYNAMIC_EXPRESS = dynamicImport(String.raw`/^express$/`, EXPRESS_PATTERN.message);
+// M-4: a module file named for no layer, and for neither rules nor types, escapes the layer rule.
+const UNNAMED_MODULE_FILE = {
+  selector: 'Program',
+  message:
+    'Name each module file for its layer (<module>Routes.ts, <module>Controller.ts, <module>Service.ts or a service/ folder, <module>Repository.ts) or as pure <module>Rules.ts or <module>Types.ts, so the layer rule can check it (docs/backend/conventions.md §2).',
+};
+const restrictSyntax = (selectors) => ['error', ...selectors];
+
+/** M-4 and M-5: dynamic imports, by the same rules as L6 and L9, and module files named for no layer. */
+export function importExpressions() {
+  const api = [...DYNAMIC_SHARED, DYNAMIC_WEB];
+  return [
+    {
+      files: [`apps/web/**/*.${SOURCES}`],
+      rules: { 'no-restricted-syntax': restrictSyntax([...DYNAMIC_SHARED, DYNAMIC_API]) },
+    },
+    {
+      files: [`apps/api/**/*.${SOURCES}`],
+      rules: { 'no-restricted-syntax': restrictSyntax(api) },
+    },
+    {
+      files: [`apps/api/src/**/*.${SOURCES}`],
+      rules: { 'no-restricted-syntax': restrictSyntax([...api, DYNAMIC_PRISMA]) },
+    },
+    {
+      files: ['apps/api/src/modules/*/**/*Service.ts', 'apps/api/src/modules/*/service/**/*.ts'],
+      rules: {
+        'no-restricted-syntax': restrictSyntax([...api, DYNAMIC_PRISMA, DYNAMIC_EXPRESS]),
+      },
+    },
+    {
+      files: ['apps/api/src/modules/*/**/*Repository.ts'],
+      rules: { 'no-restricted-syntax': restrictSyntax([...api, DYNAMIC_EXPRESS]) },
+    },
+    {
+      files: [`apps/api/src/db/**/*.${SOURCES}`],
+      rules: { 'no-restricted-syntax': restrictSyntax(api) },
+    },
+    {
+      files: [`apps/api/src/modules/**/*.${SOURCES}`],
+      ignores: MODULE_FILES_NAMED,
+      rules: {
+        'no-restricted-syntax': restrictSyntax([...api, DYNAMIC_PRISMA, UNNAMED_MODULE_FILE]),
+      },
+    },
+  ];
+}
+
 /** L7: no import cycle in any workspace's source (docs/backend/conventions.md §3). */
 export function noCycles(root) {
   return [
@@ -352,6 +495,7 @@ export function architectureRules(root) {
     ...apiLayers(root),
     ...sharedPackage(root),
     ...appImports(),
+    ...importExpressions(),
     ...noCycles(root),
   ];
 }
@@ -369,6 +513,8 @@ export default defineConfig([
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {
+    // A directive that silences no problem is an error, so a stale one cannot hide a later one.
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },

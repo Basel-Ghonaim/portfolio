@@ -13,7 +13,7 @@ describe('the module rule', () => {
   it.each([
     [
       'a file past another module’s index.ts',
-      `${MODULE}/probe.ts`,
+      `${MODULE}/probeController.ts`,
       '../contact/contactService.ts',
       'module → module (contactService.ts)',
     ],
@@ -26,11 +26,16 @@ describe('the module rule', () => {
     ['db → a module', 'db/probe.ts', '../modules/projects/index.ts', 'infrastructure → module'],
     [
       'a file past config’s index.ts',
-      `${MODULE}/probe.ts`,
+      `${MODULE}/probeController.ts`,
       '../../config/env.ts',
       'module → infrastructure (env.ts)',
     ],
-    ['the root, from a module', `${MODULE}/probe.ts`, '../../app.ts', 'module → root (app.ts)'],
+    [
+      'the root, from a module',
+      `${MODULE}/probeController.ts`,
+      '../../app.ts',
+      'module → root (app.ts)',
+    ],
     ['the root, from shared/', 'shared/http/probe.ts', '../../app.ts', 'platform → root (app.ts)'],
   ])('refuses %s', async (_case, file, source, verdict) => {
     const problems = await problemsOf(`apps/api/src/${file}`, importing(source));
@@ -39,9 +44,9 @@ describe('the module rule', () => {
   });
 
   it.each([
-    ['another module’s index.ts', `${MODULE}/probe.ts`, '../contact/index.ts'],
+    ['another module’s index.ts', `${MODULE}/probeController.ts`, '../contact/index.ts'],
     ['a module, from the root', 'probe.ts', './modules/projects/index.ts'],
-    ['db’s index.ts, from a module', `${MODULE}/probe.ts`, '../../db/index.ts'],
+    ['db’s index.ts, from a module', `${MODULE}/probeController.ts`, '../../db/index.ts'],
     ['the root, from a test', `${MODULE}/probe.unit.test.ts`, '../../app.ts'],
   ])('allows %s', async (_case, file, source) => {
     expect(await problemsOf(`apps/api/src/${file}`, importing(source))).toEqual([]);
@@ -118,5 +123,65 @@ describe('the Prisma and Express rule', () => {
     ['Express, in a controller', `${MODULE}/otherController.ts`, 'express'],
   ])('allows %s', async (_case, file, source) => {
     expect(await problemsOf(`apps/api/src/${file}`, importing(source))).toEqual([]);
+  });
+});
+
+// A module file with no layer used to be checked by no layer policy, so it could relay a layer skip,
+// and the pure rule files could import anything (review finding M-4).
+describe('module files with no layer', () => {
+  it('refuses a module file named for no layer', async () => {
+    const problems = await problemsOf(
+      `apps/api/src/${MODULE}/projectsHelpers.ts`,
+      importing('./projectsRepository.ts'),
+    );
+    expect(problems).toContainEqual(
+      expect.stringMatching(/^no-restricted-syntax: .*Name each module file for its layer/),
+    );
+  });
+
+  it.each([
+    ['a repository', 'otherRules.ts', './projectsRepository.ts'],
+    ['a service', 'otherTypes.ts', './projectsService.ts'],
+    ['Express', 'otherRules.ts', 'express'],
+    ['zod', 'otherRules.ts', 'zod'],
+    ['another module', 'otherRules.ts', '../contact/index.ts'],
+  ])('refuses a rule or type file importing %s', async (_case, file, source) => {
+    const problems = await problemsOf(`apps/api/src/${MODULE}/${file}`, importing(source));
+    expect(problems).toContainEqual(
+      expect.stringMatching(/^boundaries\/dependencies: A rule or type file imports only/),
+    );
+  });
+
+  it.each([
+    ['its module’s types', 'otherRules.ts', './projectsTypes.ts'],
+    ['its module’s rules', 'otherTypes.ts', './projectsRules.ts'],
+    ['the shared package', 'otherRules.ts', '@portfolio/shared/core'],
+  ])('allows a rule or type file importing %s', async (_case, file, source) => {
+    expect(await problemsOf(`apps/api/src/${MODULE}/${file}`, importing(source))).toEqual([]);
+  });
+});
+
+// A dynamic import() used to pass the Prisma and Express rule (review finding M-5).
+describe('dynamic imports in the API', () => {
+  it.each([
+    ['Prisma, in a service', `${MODULE}/otherService.ts`, '@prisma/client', 'Call a repository'],
+    ['Express, in a service', `${MODULE}/otherService.ts`, 'express', 'Keep HTTP'],
+    [
+      'the generated client, in a controller',
+      `${MODULE}/otherController.ts`,
+      '../../generated/prisma/client.ts',
+      'Call a repository',
+    ],
+    ['the web, in the API', 'probe.ts', '@portfolio/web', 'never import each other'],
+  ])('refuses %s', async (_case, file, source, fix) => {
+    const code = `export const probe = import('${source}');\n`;
+    expect(await problemsOf(`apps/api/src/${file}`, code)).toContainEqual(
+      expect.stringMatching(new RegExp(`^no-restricted-syntax: .*${fix}`)),
+    );
+  });
+
+  it('allows Prisma in a repository, dynamically', async () => {
+    const code = "export const probe = import('@prisma/client');\n";
+    expect(await problemsOf(`apps/api/src/${MODULE}/otherRepository.ts`, code)).toEqual([]);
   });
 });

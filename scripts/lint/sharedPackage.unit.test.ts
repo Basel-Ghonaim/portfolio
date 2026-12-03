@@ -83,3 +83,12 @@ describe('the apps’ import rule', () => {
     expect(await problemsOf(`apps/${file}`, importing('@portfolio/shared/core'))).toEqual([]);
   });
 });
+
+// A file directly under src/ is neither core nor a capability, and used to be checked by no rule
+// (review finding H-3).
+describe('files outside the shared package’s folders', () => {
+  it('refuses a file directly under src/', async () => {
+    const problems = await problemsOf('packages/shared/src/probe.ts', importing('node:fs'));
+    expect(problems).toContainEqual(expect.stringMatching(/^boundaries\/no-unknown-files: /));
+  });
+});
