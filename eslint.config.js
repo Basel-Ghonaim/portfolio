@@ -382,7 +382,7 @@ export default defineConfig([
   },
   {
     // Plain JS config files sit outside every tsconfig, so they get syntax-only linting.
-    files: ['**/*.js'],
+    files: ['**/*.{js,mjs,cjs}'],
     extends: [tseslint.configs.disableTypeChecked],
   },
   {
