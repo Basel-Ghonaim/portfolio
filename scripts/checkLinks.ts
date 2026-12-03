@@ -49,10 +49,25 @@ function maskFences(text: string): string {
 const maskInlineCode = (text: string) =>
   text.replace(/(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g, (span) => blank(span));
 
+/**
+ * `text` without its HTML tags, in a single pass: a `<` and everything up to the next `>` go, and a
+ * `<` with no `>` after it goes alone, so no `<` is left to open a tag.
+ */
+export function stripTags(text: string): string {
+  let result = '';
+  let index = 0;
+  while (index < text.length) {
+    const open = text.indexOf('<', index);
+    if (open === -1) return result + text.slice(index);
+    result += text.slice(index, open);
+    const close = text.indexOf('>', open + 1);
+    index = close === -1 ? open + 1 : close + 1;
+  }
+  return result;
+}
+
 export function slugOf(heading: string): string {
-  return heading
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, '')
+  return stripTags(heading.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1'))
     .replace(/[`*]/g, '')
     .replace(/(^|[^\p{L}\p{N}])_(.+?)_(?![\p{L}\p{N}])/gu, '$1$2')
     .toLowerCase()

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkLinks, citesDocuments, slugOf } from './checkLinks.ts';
+import { checkLinks, citesDocuments, slugOf, stripTags } from './checkLinks.ts';
 
 // Every ancestor folder of each path is an entry too, as the walk of the repository gives them.
 const entriesOf = (paths: string[]) => {
@@ -161,6 +161,20 @@ describe('slugOf', () => {
     ['1. Numbered', '1-numbered'],
   ])('slugs %s as %s', (heading, slug) => {
     expect(slugOf(heading)).toBe(slug);
+  });
+});
+
+describe('stripTags', () => {
+  it('removes whole tags', () => {
+    expect(stripTags('<b>Bold</b> and <a href="x">link</a>')).toBe('Bold and link');
+  });
+
+  // A single replacement of `<[^>]+>` left an unclosed `<script` in place (CodeQL's
+  // js/incomplete-multi-character-sanitization), and an empty `<>` too.
+  it('leaves no `<` behind, even from an unclosed or an empty tag', () => {
+    expect(stripTags('Use <script and more')).toBe('Use script and more');
+    expect(stripTags('a<>b')).toBe('ab');
+    expect(stripTags('<scr<b>ipt>alert(1)')).not.toContain('<');
   });
 });
 
