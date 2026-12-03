@@ -9,6 +9,8 @@ export type Context = {
   cwd: string;
   /** The branch checked out in `directory`, or undefined if it cannot be read. */
   currentBranch: (directory: string) => string | undefined;
+  /** The root of the repository that holds `directory`, or undefined outside one. */
+  repositoryRoot: (directory: string) => string | undefined;
   /** A file's text, or undefined if it cannot be read. */
   readFile: (path: string) => string | undefined;
 };

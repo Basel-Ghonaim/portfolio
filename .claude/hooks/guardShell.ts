@@ -15,18 +15,22 @@ import { parseCommandLine } from './shellCommand.ts';
 
 const SHELL_RULES = [stageByPath, noForcePush, noAttribution, askBeforeMerge];
 
+/** One line of git's output, run in `directory`, or undefined if git fails there. */
+function gitLine(directory: string, args: string[]): string | undefined {
+  try {
+    return execFileSync('git', ['-C', directory, ...args], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return undefined;
+  }
+}
+
 export const localContext = (cwd: string): Context => ({
   cwd,
-  currentBranch: (directory) => {
-    try {
-      return execFileSync('git', ['-C', directory, 'branch', '--show-current'], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim();
-    } catch {
-      return undefined;
-    }
-  },
+  currentBranch: (directory) => gitLine(directory, ['branch', '--show-current']),
+  repositoryRoot: (directory) => gitLine(directory, ['rev-parse', '--show-toplevel']),
   readFile: (path) => {
     try {
       return readFileSync(path, 'utf8');

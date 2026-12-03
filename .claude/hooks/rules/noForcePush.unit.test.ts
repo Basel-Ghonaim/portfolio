@@ -7,6 +7,7 @@ import type { Context } from './rule.ts';
 const contextOn = (branch: string): Context => ({
   cwd: 'C:/repo',
   currentBranch: () => branch,
+  repositoryRoot: () => 'C:/repo',
   readFile: () => undefined,
 });
 const decisionOf = (line: string, branch = 'feat/x') => {
@@ -31,21 +32,31 @@ describe('H2 noForcePush', () => {
     "cd 'app' && git push -f",
     'Set-Location app; git push -f',
     '& git.exe push --force',
+    // Each line used to pass from a task branch (review finding H-2).
+    'git push --mirror',
+    'git push --all origin',
+    'git push origin --branches',
   ])('denies %s', (line) => {
     expect(decisionOf(line)).toBe('deny');
   });
 
-  it.each(['git push', 'git push origin', 'git push -u origin'])(
-    'denies %s while main is checked out',
-    (line) => {
-      expect(decisionOf(line, 'main')).toBe('deny');
-    },
-  );
+  it.each([
+    'git push',
+    'git push origin',
+    'git push -u origin',
+    // Each line used to pass on main (review finding H-2).
+    'git push origin HEAD',
+    'git push -u origin HEAD',
+    'git push origin @',
+  ])('denies %s while main is checked out', (line) => {
+    expect(decisionOf(line, 'main')).toBe('deny');
+  });
 
   it.each([
     'git push',
     'git push -u origin feat/x',
-    'git push origin HEAD',
+    'git push -u origin HEAD',
+    'git push origin @',
     'git push origin feat/main-menu',
     'git commit -m "never use --force"',
     "git commit -m 'git push --force is banned'",

@@ -7,6 +7,8 @@ const REASON =
   'H2: this forces a push, or pushes to main. Add a new commit, then push your branch and open a pull request (docs/development/workflow.md §4).';
 
 const FORCE = /^--(force|force-with-lease|force-if-includes)(=|$)/;
+// Options that push every branch, main included; --mirror also forces.
+const EVERY_BRANCH = new Set(['--mirror', '--all', '--branches']);
 const PUSH_OPTIONS_WITH_VALUE = new Set([
   '-o',
   '--push-option',
@@ -15,11 +17,7 @@ const PUSH_OPTIONS_WITH_VALUE = new Set([
   '--exec',
 ]);
 
-/** Whether a refspec's destination is main. */
-const targetsMain = (refspec: string) => {
-  const destination = refspec.includes(':') ? refspec.slice(refspec.lastIndexOf(':') + 1) : refspec;
-  return destination === 'main' || destination === 'refs/heads/main';
-};
+const isMain = (ref: string) => ref === 'main' || ref === 'refs/heads/main';
 
 export const noForcePush: Rule = ({ commands }, context) => {
   for (const command of commands) {
@@ -29,21 +27,31 @@ export const noForcePush: Rule = ({ commands }, context) => {
     const positional: string[] = [];
     for (let index = 0; index < call.args.length; index += 1) {
       const arg = call.args[index] ?? '';
-      if (FORCE.test(arg) || /^-[A-Za-z]*f[A-Za-z]*$/.test(arg)) {
+      if (FORCE.test(arg) || EVERY_BRANCH.has(arg) || /^-[A-Za-z]*f[A-Za-z]*$/.test(arg)) {
         return { decision: 'deny', reason: REASON };
       }
       if (PUSH_OPTIONS_WITH_VALUE.has(arg)) index += 1;
       else if (!arg.startsWith('-')) positional.push(arg);
     }
 
+    const directory = absolutePath(context.cwd, call.directory ?? '.');
+    const currentBranch = () => context.currentBranch(directory);
     const [, ...refspecs] = positional;
-    if (refspecs.some((refspec) => refspec.startsWith('+') || targetsMain(refspec))) {
+
+    // A bare `git push`, or `git push <remote>`, pushes the current branch.
+    if (refspecs.length === 0 && currentBranch() === 'main') {
       return { decision: 'deny', reason: REASON };
     }
-    // A bare `git push`, or `git push <remote>`, pushes the current branch.
-    if (refspecs.length === 0) {
-      const directory = absolutePath(context.cwd, call.directory ?? '.');
-      if (context.currentBranch(directory) === 'main') return { decision: 'deny', reason: REASON };
+    for (const refspec of refspecs) {
+      if (refspec.startsWith('+')) return { decision: 'deny', reason: REASON };
+      const colon = refspec.lastIndexOf(':');
+      if (colon !== -1) {
+        if (isMain(refspec.slice(colon + 1))) return { decision: 'deny', reason: REASON };
+        continue;
+      }
+      // With no `:`, the source names the destination too: HEAD and @ are the current branch.
+      const source = refspec === 'HEAD' || refspec === '@' ? currentBranch() : refspec;
+      if (source !== undefined && isMain(source)) return { decision: 'deny', reason: REASON };
     }
   }
   return undefined;

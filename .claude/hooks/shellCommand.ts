@@ -280,12 +280,20 @@ export function gitCall(command: Command): GitCall | undefined {
   return undefined;
 }
 
-/** A gh command's two subcommands, such as ["pr", "merge"], and its other arguments. */
+/**
+ * A gh command's two subcommands, such as ["pr", "merge"], and its other arguments. The repository
+ * option (`-R`, `--repo`) may come anywhere, so its value is never taken for a subcommand.
+ */
 export function ghCall(
   command: Command,
 ): { area: string; action: string; args: string[] } | undefined {
   if (command.program !== 'gh') return undefined;
-  const words = command.args.filter((arg) => !arg.startsWith('-'));
+  const words: string[] = [];
+  for (let index = 0; index < command.args.length; index += 1) {
+    const arg = command.args[index] ?? '';
+    if (arg === '-R' || arg === '--repo') index += 1;
+    else if (!arg.startsWith('-')) words.push(arg);
+  }
   const [area = '', action = ''] = words;
   return { area, action, args: command.args };
 }
