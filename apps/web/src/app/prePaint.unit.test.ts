@@ -20,7 +20,18 @@ type Browser = {
   prefersDark?: boolean;
 };
 
-const script = /<script>([\s\S]*?)<\/script>/.exec(indexHtml)?.[1];
+/**
+ * The body of the first inline classic script in our own index.html, found by its exact tags. This
+ * reads a file we write; it filters no untrusted HTML.
+ */
+function inlineScriptOf(html: string): string | undefined {
+  const open = '<script>';
+  const start = html.indexOf(open);
+  const end = html.indexOf('</script>', start);
+  return start === -1 || end === -1 ? undefined : html.slice(start + open.length, end);
+}
+
+const script = inlineScriptOf(indexHtml);
 
 // The server stamps lang and dir before the script runs; the script must leave both alone.
 const SERVED = [
