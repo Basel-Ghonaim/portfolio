@@ -4,7 +4,8 @@ import tailwindCss from './tailwind.css?raw';
 
 // Reduced motion (docs/frontend/design-system/tokens.md): under prefers-reduced-motion: reduce, the
 // duration tokens are zero, so every transition bound to them stops, and a guard in the base layer
-// stops what the tokens do not reach (keyframe animations and smooth scrolling).
+// stops what the tokens do not reach (keyframe animations, a transition given its own duration or
+// delay, and smooth scrolling).
 
 const REDUCED_MOTION = /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{/g;
 
@@ -67,13 +68,15 @@ describe('reduced motion', () => {
     expect(css).toMatch(/--default-transition-timing-function:\s*var\(--easing-standard\);/);
   });
 
-  it('guards keyframe animations and smooth scrolling in the base layer', () => {
+  it('guards animations, transitions, and smooth scrolling in the base layer', () => {
     const guard = reducedMotionBlocks(tailwindCss).map((block) =>
       declarations(block, '*, ::before, ::after'),
     );
     expect(guard.map((rule) => Object.fromEntries(rule))).toContainEqual({
       'animation-duration': '0.01ms !important',
       'animation-iteration-count': '1 !important',
+      'transition-duration': '0.01ms !important',
+      'transition-delay': '0s !important',
       'scroll-behavior': 'auto !important',
     });
   });

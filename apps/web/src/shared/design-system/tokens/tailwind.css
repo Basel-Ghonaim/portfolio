@@ -134,8 +134,10 @@
 
   /*
    * Reduced motion for what the duration tokens do not reach: keyframe animations carry their own
-   * durations, and smooth scrolling has none. 0.01ms rather than 0 keeps animationend firing, which
-   * code that waits for an exit animation to finish relies on. motion.unit.test.ts holds this guard.
+   * durations, a transition can be given its own duration or delay (duration-300, or a stylesheet's
+   * transition), and smooth scrolling has none. 0.01ms rather than 0 keeps animationend and
+   * transitionend firing, which code that waits for an exit to finish relies on.
+   * motion.unit.test.ts holds this guard.
    */
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -143,6 +145,8 @@
     ::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
       scroll-behavior: auto !important;
     }
   }
