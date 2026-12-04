@@ -113,6 +113,27 @@ function storedByTheApp(choose: () => void): Record<string, string> {
   return browser.stored();
 }
 
+describe('the pre-paint script runs before the first paint', () => {
+  // A classic inline script in <head> runs before the body is parsed, and ahead of the
+  // render-blocking stylesheet, so the first paint already has the theme
+  // (docs/frontend/design-system/tokens.md §3, §6).
+  const at = {
+    script: indexHtml.indexOf('<script>'),
+    headEnd: indexHtml.indexOf('</head>'),
+    stylesheet: indexHtml.indexOf('<link rel="stylesheet"'),
+  };
+
+  it('sits inside <head>', () => {
+    expect(at.script).toBeGreaterThan(indexHtml.indexOf('<head>'));
+    expect(at.script).toBeLessThan(at.headEnd);
+  });
+
+  it('comes before the stylesheet link', () => {
+    expect(at.stylesheet).toBeGreaterThan(-1);
+    expect(at.script).toBeLessThan(at.stylesheet);
+  });
+});
+
 describe('the pre-paint script agrees with the app', () => {
   it('lists exactly the themes the design-system layer defines', () => {
     const listed = /const THEMES = (\[[^\]]*\]);/.exec(script ?? '')?.[1];
