@@ -34,7 +34,7 @@ There are no chart roles, since analytics are viewed in the analytics tool ([D9-
 
 - **WCAG 2.2 AA** ([D11-02](../../product/decisions/11-quality-and-acceptance.md)): text at least **4.5:1** on its ground; a non-text boundary or focus indicator at least **3:1**. Every pair is checked in both themes, and a translucent token is measured over its ground.
 - **Fills must be seen.** A hover, a selected tint, or a loading block that cannot be told from its ground is a defect, so these fills have a minimum difference, though WCAG sets none.
-- **The allowed pairs are one table,** in the [contrast test](../../../apps/web/src/shared/design-system/tokens/semantic.unit.test.ts). With no component yet, it holds every pair this document allows. **A component that uses a pair not in the table adds it in the same pull request.**
+- **The allowed pairs are one table,** in the [contrast test](../../../apps/web/src/shared/design-system/tokens/semantic.unit.test.ts). With no component yet, it holds every pair this document allows, except `accent` on `background`, pending the identity. **A component that uses a pair not in the table adds it in the same pull request.**
 
 **Enforced:** `test:unit`. Real contrast, in both themes and directions, is checked by axe in `test:e2e` ([testing §5](../../development/testing.md#5-accessibility)).
 
@@ -58,6 +58,6 @@ There are no chart roles, since analytics are viewed in the analytics tool ([D9-
 
 - **Every colour primitive is temporary:** starting values that keep the structure working and tested. The portfolio's own colour identity, approved by the owner, replaces them before launch.
 - **The identity changes primitives, not roles.** The semantic mapping and the names stay; the `brand-*` ramp, which resolves `accent`, has a neutral name for this reason.
-- **The contrast test holds every new value** to §4, so an identity that fails a pair is caught before merge. **Enforced:** `test:unit`.
+- **The contrast test holds every new value** to §4, so an identity that fails a pair in the table is caught before merge. **Enforced:** `test:unit`.
 
 The primitive and semantic files open with a comment that says so and links here.

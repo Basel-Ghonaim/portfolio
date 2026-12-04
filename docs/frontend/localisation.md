@@ -45,11 +45,9 @@ The mechanism lives in `shared/localisation` and knows no catalogue. The catalog
 
 ## 7. Mixed direction
 
-- English inside an Arabic page, such as a case study, technology names, or experience, is set as its own block with `lang="en" dir="ltr"`, through one utility, `LanguageBlock` ([D6-05](../product/decisions/06-languages-and-urls.md)).
-- A value inserted into a line, such as a name or a number, is isolated with `isolate`, so it cannot reorder the text around it.
-- Email addresses, phone numbers, and URLs are always left to right.
-
-**Enforced:** `test:component` and `test:unit`.
+- English inside an Arabic page, such as a case study, technology names, or experience, is set as its own block with `lang="en" dir="ltr"`, through one utility, `LanguageBlock` ([D6-05](../product/decisions/06-languages-and-urls.md)). **Enforced:** `test:component`.
+- A value inserted into a line, such as a name or a number, is isolated with `isolate`, so it cannot reorder the text around it. **Enforced:** `test:unit`.
+- Email addresses, phone numbers, and URLs are always left to right. **Enforced:** `test:component` (planned).
 
 ## 8. The dashboard
 
