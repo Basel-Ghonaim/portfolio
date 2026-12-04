@@ -4,6 +4,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Paints the theme before the first paint (docs/frontend/architecture.md §3): the stored
+      // choice, else the device's setting. The server sets lang and dir; this never touches them.
+      ((window, document) => {
+        const THEMES = ['light', 'dark'];
+        let stored = null;
+        try {
+          stored = window.localStorage.getItem('portfolio.theme');
+        } catch {}
+        document.documentElement.dataset.theme = THEMES.includes(stored)
+          ? stored
+          : window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+      })(window, document);
+    </script>
+    <link rel="stylesheet" href="/src/shared/design-system/tokens/tailwind.css" />
   </head>
   <body>
     <div id="root"></div>

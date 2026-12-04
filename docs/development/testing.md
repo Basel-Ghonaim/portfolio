@@ -61,7 +61,7 @@ A file's suffix names its lane, and each lane's script runs only its own files. 
 - both themes define the same tokens, and the contrast test covers every colour pair in use: 4.5:1 for text, and 3:1 for UI components and focus indicators;
 - the pre-paint script sets the stored theme, or else the device's, in both directions.
 
-**Enforced:** these tests, in their lanes (planned).
+**Enforced:** the catalogue parity, in `typecheck` and `test:unit`; the themes and the contrast test, and the pre-paint script, in `test:unit` and `test:e2e`; the 401 test, planned.
 
 There is no numeric coverage target: critical flows come first ([ADR 0008](../architecture/adr/0008-testing-and-ci-cd.md)).
 

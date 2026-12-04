@@ -73,7 +73,7 @@ The Neon integrations for Vercel are not used: a branch per preview would reach 
 `scripts/deploy/smoke.ts` checks a deployed address: `/health` answers 200 with `{"status":"ok"}`, and `/en` and `/ar` are HTML whose `<html>` carries the page's `lang` and `dir`. It fails when the function cannot start, when the database does not answer, and when the CDN serves the raw template. A network error or a 5xx is retried once, after 10 seconds, so a cold start is not a false alarm.
 
 - **By hand:** `npm run smoke -- <base URL>`, against a preview, production, or `npm start`.
-- **After each production deployment:** the `Smoke` workflow, on Vercel's `repository_dispatch` (`vercel.deployment.success`). It checks `PRODUCTION_URL`, a repository variable; previews show as skipped runs. It can also be started by hand, with an optional address.
+- **After each production deployment:** the `Smoke` workflow, on Vercel's `repository_dispatch` (`vercel.deployment.success`). It checks `PRODUCTION_URL`, a repository variable; previews show as skipped runs. It can also be started by hand, with an optional address. It needs Vercel's `repository_dispatch` events turned on: Vercel → the project's Settings → Git → `repository_dispatch` Events: on.
 - **On failure,** the workflow opens the issue "Post-deploy smoke test failed", assigned to the owner, or comments on it if it is open. A run that Vercel triggers emails nobody, and an assigned issue does. The owner closes the issue once the smoke test passes again.
 
 ## 7. The free-plan limits

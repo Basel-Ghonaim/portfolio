@@ -1,0 +1,129 @@
+/*
+ * TEMPORARY COLOUR VALUES. These are starting values that keep the structure working and tested.
+ * The portfolio's own colour identity replaces them before launch, mainly by changing the
+ * primitives here; the semantic mapping stays (docs/frontend/design-system/tokens.md#7-temporary-values).
+ */
+
+/*
+ * The semantic tier: roles with a meaning, and each theme one complete resolution of the same keys
+ * (docs/frontend/design-system/tokens.md). The names follow shadcn/ui, plus the status roles. Only
+ * primitives are bound here. semantic.unit.test.ts holds the key parity between the themes and every
+ * contrast pair the tokens document allows.
+ */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --background: var(--neutral-50);
+  --foreground: var(--neutral-900);
+  --card: var(--white);
+  --card-foreground: var(--neutral-900);
+  --popover: var(--white);
+  --popover-foreground: var(--neutral-900);
+  --muted: var(--neutral-100);
+  --muted-foreground: var(--neutral-600);
+  --border: var(--neutral-200);
+  --input: var(--neutral-500);
+  --ring: var(--neutral-900);
+
+  --primary: var(--neutral-900);
+  --primary-foreground: var(--white);
+  /* The primary fill and the text share a colour, so its hover mixes toward the page instead. */
+  --primary-hover: color-mix(in oklab, var(--neutral-900), var(--neutral-50) 18%);
+  --secondary: var(--neutral-100);
+  --secondary-foreground: var(--neutral-900);
+  /* Selected: a tint of the brand ramp. Hover has a neutral fill of its own, never the tint. */
+  --accent: var(--brand-100);
+  --accent-foreground: var(--neutral-900);
+  --hover: var(--neutral-200);
+  --hover-foreground: var(--neutral-900);
+  /* The hover of a control on a muted track, where an opaque fill would disappear: a dark wash. */
+  --hover-on-muted: color-mix(in oklab, var(--neutral-900) 10%, transparent);
+  --destructive: var(--red-600);
+  --destructive-foreground: var(--white);
+  --destructive-subtle: var(--red-50);
+  --destructive-subtle-foreground: var(--red-800);
+
+  --success: var(--green-600);
+  --success-foreground: var(--white);
+  --success-subtle: var(--green-50);
+  --success-subtle-foreground: var(--green-800);
+  --warning: var(--amber-500);
+  --warning-foreground: var(--amber-950);
+  --warning-subtle: var(--amber-50);
+  --warning-subtle-foreground: var(--amber-800);
+  --info: var(--blue-600);
+  --info-foreground: var(--white);
+  --info-subtle: var(--blue-50);
+  --info-subtle-foreground: var(--blue-800);
+
+  --elevation-raised: var(--shadow-scale-raised);
+  --elevation-floating: var(--shadow-scale-floating);
+  --elevation-overlay: var(--shadow-scale-overlay);
+
+  /* The same value as --border in this theme only: the two mean different things. */
+  --card-border: var(--neutral-200);
+
+  /* A loading placeholder, at the hover fill's step: the same value, another meaning. */
+  --skeleton: var(--neutral-200);
+
+  /* Dims the page behind a dialog or the mobile menu sheet. */
+  --overlay-scrim: color-mix(in oklab, var(--neutral-950) 50%, transparent);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --background: var(--neutral-950);
+  --foreground: var(--neutral-50);
+  --card: var(--neutral-900);
+  --card-foreground: var(--neutral-50);
+  --popover: var(--neutral-900);
+  --popover-foreground: var(--neutral-50);
+  --muted: var(--neutral-800);
+  --muted-foreground: var(--neutral-400);
+  --border: var(--neutral-800);
+  --input: var(--neutral-500);
+  --ring: var(--neutral-50);
+
+  --primary: var(--neutral-50);
+  --primary-foreground: var(--neutral-950);
+  --primary-hover: color-mix(in oklab, var(--neutral-50), var(--neutral-950) 18%);
+  --secondary: var(--neutral-800);
+  --secondary-foreground: var(--neutral-100);
+  /* brand-900 alone barely shows on a dark card, so it is lifted 30% toward brand-800. */
+  --accent: color-mix(in oklab, var(--brand-800) 30%, var(--brand-900));
+  --accent-foreground: var(--neutral-50);
+  /* The same value as --muted in this theme only, as --card-border and --border are in light. */
+  --hover: var(--neutral-800);
+  --hover-foreground: var(--neutral-50);
+  --hover-on-muted: color-mix(in oklab, var(--neutral-50) 8%, transparent);
+  --destructive: var(--red-400);
+  --destructive-foreground: var(--red-950);
+  --destructive-subtle: var(--red-950);
+  --destructive-subtle-foreground: var(--red-200);
+
+  --success: var(--green-400);
+  --success-foreground: var(--green-950);
+  --success-subtle: var(--green-950);
+  --success-subtle-foreground: var(--green-200);
+  --warning: var(--amber-400);
+  --warning-foreground: var(--amber-950);
+  --warning-subtle: var(--amber-950);
+  --warning-subtle-foreground: var(--amber-200);
+  --info: var(--blue-400);
+  --info-foreground: var(--blue-950);
+  --info-subtle: var(--blue-950);
+  --info-subtle-foreground: var(--blue-200);
+
+  /* A dark card casts no shadow; --card-border draws its edge instead. */
+  --elevation-raised: var(--shadow-scale-none);
+  --elevation-floating: var(--shadow-scale-floating-dark);
+  --elevation-overlay: var(--shadow-scale-overlay-dark);
+
+  --card-border: var(--neutral-700);
+
+  --skeleton: var(--neutral-800);
+
+  /* Stronger than light's: the page is already dark, so a lighter scrim barely shows. */
+  --overlay-scrim: color-mix(in oklab, var(--neutral-950) 70%, transparent);
+}

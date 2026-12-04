@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_LANGUAGE, LANGUAGES, directionOf, isLanguage } from './languages.ts';
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGES,
+  directionOf,
+  isLanguage,
+  languageOfPath,
+} from './languages.ts';
 
 describe('languages', () => {
   it('has English and Arabic, with English as the fallback', () => {
@@ -21,5 +27,20 @@ describe('languages', () => {
     ['', false],
   ])('knows whether %j is a language', (value, expected) => {
     expect(isLanguage(value)).toBe(expected);
+  });
+
+  it.each([
+    ['/ar', 'ar'],
+    ['/ar/', 'ar'],
+    ['/ar/projects/x', 'ar'],
+    ['/', 'en'],
+    ['', 'en'],
+    ['/en', 'en'],
+    ['/en/projects', 'en'],
+    ['/admin', 'en'],
+    ['/arabic', 'en'],
+    ['/AR', 'en'],
+  ])('reads the path %j as %s', (path, language) => {
+    expect(languageOfPath(path)).toBe(language);
   });
 });
