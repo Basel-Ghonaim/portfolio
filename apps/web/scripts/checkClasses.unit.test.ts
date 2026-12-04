@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest';
+import { join } from 'node:path';
 import {
   ARBITRARY_VALUE_FIX,
+  NAMED_COLOURS,
   RAW_COLOUR_FIX,
   RAW_FONT_FIX,
+  TOKEN_OVERRIDE_FIX,
   findArbitraryValueClasses,
   findPhysicalClasses,
   findPhysicalProperties,
   findRawColours,
   findRawFontFamilies,
+  findTokenOverrides,
   isInDesignSystemLayer,
   logicalFormOf,
+  readTokenNames,
+  tokenNamesFrom,
+  valueRulesApplyTo,
 } from './checkClasses.ts';
 
 const classesIn = (source: string) => findPhysicalClasses(source).map((hit) => hit.className);
@@ -216,6 +223,9 @@ describe('findArbitraryValueClasses', () => {
     'grid-cols-[1fr_2fr]',
     '-mt-[3px]',
     'bg-card/[.5]',
+    'bg-card/(--alpha)',
+    'text-muted-foreground/[.7]',
+    'shadow/[.5]',
     '[mask-type:alpha]',
     '[--gap:4px]',
   ])('flags %s', (className) => {
@@ -259,6 +269,8 @@ describe('findArbitraryValueClasses', () => {
     "const url = 'https://example.test/a-(b)';",
     '[data-theme="dark"] a:not([href]) { color: inherit; }',
     '// write text-[13px] as text-body',
+    "const p = 'projects/[slug]';",
+    'const n = total/(count+1);',
   ])('does not flag code that is not a class: %s', (source) => {
     expect(arbitraryIn(source)).toEqual([]);
   });
@@ -327,7 +339,10 @@ describe('findRawColours, in CSS', () => {
   it('reads a declaration that spans lines', () => {
     expect(
       findRawColours('.a {\n  background:\n    linear-gradient(#fff, red);\n}', 'css'),
-    ).toEqual([{ line: 3, column: 21, className: '#fff', fix: RAW_COLOUR_FIX }]);
+    ).toEqual([
+      { line: 3, column: 21, className: '#fff', fix: RAW_COLOUR_FIX },
+      { line: 3, column: 27, className: 'red', fix: RAW_COLOUR_FIX },
+    ]);
   });
 
   it('names a semantic colour role in its fix', () => {
@@ -409,6 +424,234 @@ describe('findRawFontFamilies', () => {
 
   it('names the typography document in its fix', () => {
     expect(RAW_FONT_FIX).toContain('docs/frontend/design-system/typography.md');
+  });
+});
+
+// Named colours, colour functions in any letter case, and a colour as any whole string used to pass.
+describe('NAMED_COLOURS', () => {
+  it('holds the 148 named colours of CSS Color 4, without the keywords that are allowed', () => {
+    expect(NAMED_COLOURS.size).toBe(148);
+    for (const name of ['red', 'rebeccapurple', 'lightgoldenrodyellow', 'grey', 'gray']) {
+      expect(NAMED_COLOURS.has(name)).toBe(true);
+    }
+    for (const keyword of ['transparent', 'currentcolor', 'inherit']) {
+      expect(NAMED_COLOURS.has(keyword)).toBe(false);
+    }
+  });
+});
+
+describe('findRawColours, named colours and letter case in CSS', () => {
+  it.each([
+    ['.a { color: red; }', ['red']],
+    ['.a { color: RebeccaPurple; }', ['RebeccaPurple']],
+    ['.a { border: 1px solid Black; }', ['Black']],
+    ['.a { background-image: linear-gradient(red, blue); }', ['red', 'blue']],
+    ['.a { background: radial-gradient(circle, white 10%, #000); }', ['white', '#000']],
+    ['.a { background: conic-gradient(from 90deg, gold, rgb(0 0 0)); }', ['gold', 'rgb(0 0 0)']],
+    ['.a { background: repeating-linear-gradient(navy 0 2px, transparent 2px 4px); }', ['navy']],
+    ['.a { color: RGB(0 0 0); }', ['RGB(0 0 0)']],
+    ['.a { color: Hsl(0 0% 0%); }', ['Hsl(0 0% 0%)']],
+    ['.a { color: OKLCH(0.5 0.1 200); }', ['OKLCH(0.5 0.1 200)']],
+    ['.a { --c: red; color: var(--c); }', ['red']],
+    ['.a { box-shadow: 0 1px 2px black !important; }', ['black']],
+    ['.a { color: color-mix(in oklab, red, blue); }', ['color-mix(in oklab, red, blue)']],
+  ])('flags %s', (source, colours) => {
+    expect(coloursIn(source, 'css')).toEqual(colours);
+  });
+
+  it.each([
+    '.a { color: var(--muted-foreground); }',
+    '.red-500 { color: inherit; }',
+    '.bordered { border: 1px solid transparent; }',
+    '.a { color: currentColor; fill: currentcolor; }',
+    ".a { content: 'red'; }",
+    '.a { mask: url(red.svg); }',
+    '.a { transition: color 150ms; white-space: nowrap; }',
+    '.a { inline-size: calc(tan(45deg) * 1rem); }',
+    '.a { animation-name: tan; grid-area: red; }',
+    '.a { color: var(--red); }',
+    '.white { gap: 0; }',
+  ])('does not flag %s', (source) => {
+    expect(coloursIn(source, 'css')).toEqual([]);
+  });
+});
+
+describe('findRawColours, any whole string in script', () => {
+  it.each([
+    ["<p style={{ color: 'red' }} />", ['red']],
+    ["{ backgroundColor: 'rebeccapurple' }", ['rebeccapurple']],
+    ['<path fill="#ff0000" stroke="#00FF00" />', ['#ff0000', '#00FF00']],
+    ['<Icon color="#fff" />', ['#fff']],
+    ["const brand = '#ff0000'; <p style={{ color: brand }} />", ['#ff0000']],
+    ["<p style={{ color: 'RGB(0 0 0)' }} />", ['RGB(0 0 0)']],
+    ["<svg fill={'White'} />", ['White']],
+    ['const shade = `Hsl(0 0% 0%)`;', ['Hsl(0 0% 0%)']],
+    ["const colours = ['navy', 'gold'];", ['navy', 'gold']],
+  ])('flags %s', (source, colours) => {
+    expect(coloursIn(source, 'script')).toEqual(colours);
+  });
+
+  it.each([
+    "const label = 'Red alert';",
+    "t('colour.red');",
+    "cn('text-red-500');",
+    "const kind = 'bordered';",
+    '<a href="#add">Add</a>',
+    "{ to: '#bad' }",
+    "document.querySelector('#fab');",
+    'const grey = value;',
+    '<p title="It\'s red" />',
+  ])('does not flag %s', (source) => {
+    expect(coloursIn(source, 'script')).toEqual([]);
+  });
+
+  it('reports the place of a JSX attribute colour', () => {
+    expect(findRawColours('<svg>\n  <path fill="#ff0000" />\n</svg>', 'script')).toEqual([
+      { line: 2, column: 15, className: '#ff0000', fix: RAW_COLOUR_FIX },
+    ]);
+  });
+});
+
+// The font shorthand and a custom property holding a family used to pass.
+describe('findRawFontFamilies, the font shorthand and custom properties', () => {
+  it.each([
+    ['.a { font: 15px serif; }', ['font: 15px serif']],
+    ['.a { font: 600 1rem/1.5 "Inter", sans-serif; }', ['font: 600 1rem/1.5 "Inter", sans-serif']],
+    ['.a { font: caption; }', ['font: caption']],
+    ['.a { --f: serif; font-family: var(--f); }', ['--f: serif']],
+    ['.a { --f: Arial; font-family: var(--f); }', ['--f: Arial']],
+    ['.a { --f: Arial; font: 1rem var(--f); }', ['--f: Arial']],
+    ['.a { --stack: "Inter", sans-serif; }', ['--stack: "Inter", sans-serif']],
+  ])('flags %s in CSS', (source, expected) => {
+    expect(fontsIn(source, 'css')).toEqual(expected);
+  });
+
+  it.each([
+    ["<p style={{ font: '15px serif' }} />", ["font: '15px serif'"]],
+    ["<p style={{ '--f': 'monospace' }} />", ["'--f': 'monospace'"]],
+  ])('flags %s in script', (source, expected) => {
+    expect(fontsIn(source, 'script')).toEqual(expected);
+  });
+
+  it.each([
+    '.a { font: inherit; }',
+    '.a { font: revert-layer; }',
+    '.a { font: var(--text-body); }',
+    '.a { font: 600 1rem/1.5 var(--font-en); }',
+    '.a { --gap: 1rem; font-family: var(--font-en); }',
+    '.a { --f: var(--font-en); font-family: var(--f); }',
+    '.a { --f: inherit; font-family: var(--f); }',
+    '.a { --serif-ratio: 2; }',
+  ])('does not flag %s in CSS', (source) => {
+    expect(fontsIn(source, 'css')).toEqual([]);
+  });
+
+  it.each([
+    "<p style={{ font: 'inherit' }} />",
+    "<p style={{ font: 'var(--text-body)' }} />",
+    "<p style={{ '--gap': '1rem' }} />",
+  ])('does not flag %s in script', (source) => {
+    expect(fontsIn(source, 'script')).toEqual([]);
+  });
+});
+
+// A role redefined, or a primitive used, outside the layer used to pass.
+const TOKEN_NAMES = {
+  primitives: new Set(['neutral-300', 'neutral-600', 'brand-500', 'white']),
+  roles: new Set(['background', 'card', 'muted-foreground']),
+};
+const overridesIn = (source: string, kind: 'css' | 'script') =>
+  findTokenOverrides(source, kind, TOKEN_NAMES).map((hit) => hit.className);
+
+describe('findTokenOverrides', () => {
+  it.each([
+    [
+      "[data-theme='dark'] { --muted-foreground: var(--neutral-600); }",
+      ['--muted-foreground', 'var(--neutral-600)'],
+    ],
+    ['.x { color: var(--neutral-300); }', ['var(--neutral-300)']],
+    ['.x { --brand-500: #000; }', ['--brand-500']],
+    ['.x { background: color-mix(in oklab, var(--card), var(--white) 10%); }', ['var(--white)']],
+  ])('flags %s in CSS', (source, expected) => {
+    expect(overridesIn(source, 'css')).toEqual(expected);
+  });
+
+  it.each([
+    ["<p style={{ color: 'var(--brand-500)' }} />", ['var(--brand-500)']],
+    [
+      "<p style={{ '--muted-foreground': 'var(--neutral-300)' }} />",
+      ['--muted-foreground', 'var(--neutral-300)'],
+    ],
+    ['const s = { "--card": value };', ['--card']],
+    ["element.style.setProperty('--background', value);", ['--background']],
+  ])('flags %s in script', (source, expected) => {
+    expect(overridesIn(source, 'script')).toEqual(expected);
+  });
+
+  it.each([
+    '.x { color: var(--muted-foreground); }',
+    '.x { --gap: 1rem; color: var(--card); }',
+    '.x { color: var(--neutral-3000); --card-x: 0; }',
+    '/* --card: var(--white); */',
+  ])('does not flag %s in CSS', (source) => {
+    expect(overridesIn(source, 'css')).toEqual([]);
+  });
+
+  it.each([
+    "<p style={{ color: 'var(--muted-foreground)' }} />",
+    "<p style={{ '--gap': '1rem' }} />",
+    "const card = { background: 'none' };",
+    "// style={{ '--card': 'var(--white)' }}",
+  ])('does not flag %s in script', (source) => {
+    expect(overridesIn(source, 'script')).toEqual([]);
+  });
+
+  it('reports the line, the column, and the fix of each hit', () => {
+    expect(findTokenOverrides('.x {\n  color: var(--neutral-300);\n}', 'css', TOKEN_NAMES)).toEqual(
+      [{ line: 2, column: 10, className: 'var(--neutral-300)', fix: TOKEN_OVERRIDE_FIX }],
+    );
+  });
+
+  it("names a role's utility and the tokens document in its fix", () => {
+    expect(TOKEN_OVERRIDE_FIX).toContain('text-muted-foreground');
+    expect(TOKEN_OVERRIDE_FIX).toContain('docs/frontend/design-system/tokens.md');
+  });
+});
+
+describe('tokenNamesFrom and readTokenNames', () => {
+  it('reads the primitives and the roles from the custom properties each file declares', () => {
+    const names = tokenNamesFrom(
+      ':root {\n  --neutral-50: #fff; /* --not-this: 0; */\n  --z-modal: 300;\n}',
+      "[data-theme='light'] {\n  color-scheme: light;\n  --card: var(--neutral-50);\n}",
+    );
+    expect([...names.primitives]).toEqual(['neutral-50', 'z-modal']);
+    expect([...names.roles]).toEqual(['card']);
+  });
+
+  it('reads the real token files', () => {
+    const names = readTokenNames(join(import.meta.dirname, '..'));
+    expect(names.primitives.has('neutral-600')).toBe(true);
+    expect(names.primitives.has('muted-foreground')).toBe(false);
+    expect(names.roles.has('muted-foreground')).toBe(true);
+    expect(names.roles.has('elevation-raised')).toBe(true);
+  });
+});
+
+// Style assertions in tests were read as raw values.
+describe('valueRulesApplyTo', () => {
+  it.each(['src/pages/site/Probe.tsx', 'src/shared/localisation/format.ts', 'src/app/x.css'])(
+    'applies the value rules to %s',
+    (file) => {
+      expect(valueRulesApplyTo(file)).toBe(true);
+    },
+  );
+
+  it.each([
+    'src/pages/site/PlaceholderPage.component.test.tsx',
+    'src/shared/copy/catalogues.unit.test.ts',
+    'src/shared/design-system/tokens/semantic.css',
+  ])('does not apply the value rules to %s', (file) => {
+    expect(valueRulesApplyTo(file)).toBe(false);
   });
 });
 

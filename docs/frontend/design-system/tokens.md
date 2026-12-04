@@ -8,7 +8,7 @@ This document owns the design-system layer's tokens: the tiers, the colour roles
 - **Semantic:** the roles of §2, resolved once per theme. Only the semantic file binds a primitive; everything else uses roles.
 - **Component:** a value that belongs to one component, such as a control's height. Only that component binds it, and it arrives in the component's pull request. None exists yet, and the components and icons documents are [deferred](../../README.md#deferred-documents).
 
-No primitive has a Tailwind utility (§6), so code outside the layer cannot reach one. A primitive's name never equals a Tailwind theme name (`--radius-scale-md`, not `--radius-md`), so a mapping cannot point at itself. **Review only.**
+Outside the layer, code uses roles only: no primitive has a Tailwind utility (§6), and no file may use `var()` on a primitive or redefine a role or a primitive. **Enforced:** `check:classes`. A primitive's name never equals a Tailwind theme name (`--radius-scale-md`, not `--radius-md`), so a mapping cannot point at itself.
 
 ## 2. Colour roles
 
