@@ -17,17 +17,29 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * The resets remove Tailwind's defaults, so bg-blue-500, text-sm, and shadow-md do not exist.
+ * The resets remove every Tailwind default that would bypass the tokens, so bg-blue-500, text-sm,
+ * shadow-md, font-serif, font-bold, leading-tight, ease-in, and animate-spin do not exist. A text
+ * style carries its own weight and line height, and the [lang] rules of typography.css set the
+ * family. Tailwind keeps its spacing, breakpoints, container widths, perspectives, and aspect
+ * ratios, which hold no colour, type, shadow, or motion. tailwind.unit.test.ts holds this.
  * inline makes each utility hold the token's var() itself, so it resolves against the theme of the
  * element it sits in.
  */
 @theme inline {
   --color-*: initial;
   --text-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --blur-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -51,7 +51,7 @@ There are no chart roles, since analytics are viewed in the analytics tool ([D9-
 ## 6. How Tailwind consumes the tokens
 
 - **One stylesheet entry** in the tokens folder imports Tailwind and the token files; `index.html` links it right after the pre-paint script. Spacing and breakpoints are Tailwind's defaults, and Tailwind adds no JavaScript.
-- **Tailwind's defaults are reset** for colour, text size, radius, and shadow, so `bg-blue-500`, `text-sm`, and `shadow-md` do not exist. `@theme inline` then maps the tokens: `bg-card`, `text-card-foreground`, `border-input`, `rounded-md`, `shadow-raised`, `text-body`. `inline` makes each utility resolve against the theme of the element it sits in.
+- **Tailwind's defaults are reset** wherever they would bypass the tokens (colour, type, radius, shadow, blur, motion), so `bg-blue-500`, `font-serif`, and `ease-in` do not exist. **Enforced:** `test:unit`. `@theme inline` then maps the tokens: `bg-card`, `rounded-md`, `text-body`. `inline` makes each utility resolve against the theme of the element it sits in.
 - **Outside the layer, no value bypasses the tokens:** no arbitrary value (`text-[13px]`, `bg-(--card)`), no raw colour, no raw font family. An arbitrary variant, such as `data-[state=open]:`, is allowed, since it chooses when a utility applies. A value no token covers is added to the layer. **Enforced:** `check:classes`; the choice of role, review only.
 
 ## 7. Temporary values
@@ -59,5 +59,3 @@ There are no chart roles, since analytics are viewed in the analytics tool ([D9-
 - **Every colour primitive is temporary:** starting values that keep the structure working and tested. The portfolio's own colour identity, approved by the owner, replaces them before launch.
 - **The identity changes primitives, not roles.** The semantic mapping and the names stay; the `brand-*` ramp, which resolves `accent`, has a neutral name for this reason.
 - **The contrast test holds every new value** to §4, so an identity that fails a pair in the table is caught before merge. **Enforced:** `test:unit`.
-
-The primitive and semantic files open with a comment that says so and links here.
