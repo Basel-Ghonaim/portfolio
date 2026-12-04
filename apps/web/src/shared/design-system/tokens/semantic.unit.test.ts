@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import primitivesCss from './primitives.css?raw';
 import semanticCss from './semantic.css?raw';
+import tailwindCss from './tailwind.css?raw';
 import { THEMES, type Theme } from './themes';
+import typographyCss from './typography.css?raw';
 
 // Every role of docs/frontend/design-system/tokens.md, and the tokens semantic.css resolves per theme
 // besides them.
@@ -163,6 +165,26 @@ const primitives = customProperties(primitivesCss, ':root');
 const themes = Object.fromEntries(
   THEMES.map((theme) => [theme, customProperties(semanticCss, `[data-theme='${theme}']`)]),
 ) as Record<Theme, Map<string, string>>;
+
+const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+/** Every custom property a var() in `css` refers to, outside comments. */
+const references = (css: string): string[] =>
+  Array.from(withoutComments(css).matchAll(/var\(\s*--([\w-]+)/g), ([, name = '']) => name);
+
+/**
+ * Each `--name: value` of tailwind.css's @theme block, in order and with repeats, as a line. The
+ * namespace resets (`--color-*: initial`) are left out.
+ */
+const themeMappings = Array.from(
+  (/@theme\s+inline\s*\{([^{}]*)\}/.exec(withoutComments(tailwindCss))?.[1] ?? '').matchAll(
+    /--([\w*-]+)\s*:\s*([^;]+);/g,
+  ),
+  ([, name = '', value = '']) => ({
+    name,
+    line: `--${name}: ${value.replace(/\s+/g, ' ').trim()}`,
+  }),
+).filter(({ name }) => !name.endsWith('*'));
 
 // ── Colour maths. sRGB channels and alpha in 0–1; OKLab as Björn Ottosson defines it (the CSS
 // Color 4 space); color-mix as CSS Color 5 defines it, interpolating premultiplied.
@@ -420,6 +442,41 @@ describe('theme key parity', () => {
       expect(translucent.sort()).toEqual(Object.keys(GROUNDS).sort());
     },
   );
+});
+
+// A name that resolves to nothing makes its utility draw nothing, with every contrast check green:
+// those measure semantic.css, not the utilities a component uses.
+describe('token resolution', () => {
+  it('binds only primitives in semantic.css', () => {
+    expect(references(semanticCss).filter((name) => !primitives.has(name))).toEqual([]);
+  });
+
+  it('refers in tailwind.css only to tokens the token files define in every theme', () => {
+    const typography = customProperties(typographyCss, ':root');
+    const defined = (name: string) =>
+      primitives.has(name) ||
+      typography.has(name) ||
+      THEMES.every((theme) => themes[theme].has(name));
+    expect(references(tailwindCss).filter((name) => !defined(name))).toEqual([]);
+  });
+
+  it('maps each role exactly once, onto itself, and no other colour', () => {
+    const colours = themeMappings.filter(({ name }) => name.startsWith('color-'));
+    expect(colours.map(({ line }) => line).sort()).toEqual(
+      ROLES.map((role) => `--color-${role}: var(--${role})`).sort(),
+    );
+  });
+
+  it('maps each elevation exactly once, onto itself, and no other shadow', () => {
+    const shadows = themeMappings.filter(({ name }) => name.startsWith('shadow-'));
+    const elevations = THEMED_TOKENS.filter((token) => token.startsWith('elevation-'));
+    expect(elevations.length).toBeGreaterThan(0);
+    expect(shadows.map(({ line }) => line).sort()).toEqual(
+      elevations
+        .map((token) => `--shadow-${token.slice('elevation-'.length)}: var(--${token})`)
+        .sort(),
+    );
+  });
 });
 
 describe('the palette', () => {
