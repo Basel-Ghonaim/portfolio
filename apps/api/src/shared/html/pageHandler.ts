@@ -1,6 +1,7 @@
+import { languageOfPath } from '@portfolio/shared/core';
 import type { RequestHandler } from 'express';
 
-import { languageOfPath, renderPage } from './renderPage.ts';
+import { renderPage } from './renderPage.ts';
 
 /**
  * Serves the application page for every GET outside /api (docs/frontend/architecture.md §3), in the

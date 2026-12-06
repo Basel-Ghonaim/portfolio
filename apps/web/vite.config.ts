@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
@@ -6,7 +7,8 @@ import { defineConfig } from 'vitest/config';
 const API_ORIGIN = 'http://127.0.0.1:3400';
 
 export default defineConfig({
-  plugins: [react()],
+  // Tailwind builds the design-system layer's stylesheet (docs/frontend/design-system/tokens.md).
+  plugins: [react(), tailwindcss()],
   // The zone aliases (@app, @pages, @features, @shared) are defined in tsconfig.app.json.
   // @portfolio/shared is read from its source, so it need not be built first. Vite resolves for the
   // browser (the dev server, the build, the component lane) and as a server (the unit lane), and a
@@ -34,6 +36,11 @@ export default defineConfig({
           name: 'unit',
           environment: 'node',
           include: ['src/**/*.unit.test.ts', 'scripts/**/*.unit.test.ts'],
+          // Vitest empties every CSS import, ?raw included, unless the file is listed here. The token
+          // tests read the token files, and Tailwind's own stylesheet, as text.
+          css: {
+            include: [/\/design-system\/tokens\/[^/?]+\.css\b/, /\/tailwindcss\/index\.css\b/],
+          },
         },
       },
       {

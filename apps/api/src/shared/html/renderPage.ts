@@ -1,13 +1,8 @@
-import { DEFAULT_LANGUAGE, directionOf } from '@portfolio/shared/core';
+import { directionOf } from '@portfolio/shared/core';
 import type { Language } from '@portfolio/shared/core';
 
 // The tag that opens a line, so a comment that mentions it is left alone.
 const HTML_START_TAG = /^(\s*)<html\b[^>]*>/im;
-
-/** The page's language, from its path prefix: `/ar` or `/ar/…` is Arabic; anything else English. */
-export function languageOfPath(path: string): Language {
-  return /^\/ar(?:\/|$)/.test(path) ? 'ar' : DEFAULT_LANGUAGE;
-}
 
 /**
  * The built page for `language`: `lang` and `dir` on `<html>`, so the first paint has the right

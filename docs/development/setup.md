@@ -61,7 +61,7 @@ Each command runs one sensor of [harness §4](harness.md#4-sensors), and CI runs
 | `npm run test:component` | `test:component` | |
 | `npm run test:api` | `test:api` | The database, and `TEST_DATABASE_URL` |
 | `npm run test:e2e` | `test:e2e`, in Chromium | `npm run build`, `npx playwright install chromium`, and `DATABASE_URL` |
-| `npm run check:classes` | `check:classes`: classes, CSS properties, and inline style keys | |
+| `npm run check:classes` | `check:classes`: logical properties in classes, CSS properties, and inline style keys; no arbitrary or raw values outside the design-system layer | |
 | `npm run check:links` | `check:links` | |
 | `npm run check:conflicts` | `check:conflicts` | |
 | `npm run build` | `build` | |

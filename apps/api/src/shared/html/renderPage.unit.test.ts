@@ -1,24 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { languageOfPath, renderPage } from './renderPage.ts';
+import { renderPage } from './renderPage.ts';
 
 const TEMPLATE = '<!doctype html>\n<html>\n  <head>\n    <title>x</title>\n  </head>\n</html>\n';
-
-describe('languageOfPath', () => {
-  it.each([
-    ['/ar', 'ar'],
-    ['/ar/', 'ar'],
-    ['/ar/projects/x', 'ar'],
-    ['/', 'en'],
-    ['/en', 'en'],
-    ['/en/projects', 'en'],
-    ['/admin', 'en'],
-    ['/arabic', 'en'],
-    ['/AR', 'en'],
-  ])('reads %s as %s', (path, language) => {
-    expect(languageOfPath(path)).toBe(language);
-  });
-});
 
 describe('renderPage', () => {
   it('sets Arabic right to left on <html>', () => {

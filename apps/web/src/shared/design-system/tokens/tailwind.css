@@ -1,0 +1,161 @@
+/*
+ * The design-system layer's stylesheet entry, linked from index.html so that it blocks first paint
+ * (docs/frontend/design-system/tokens.md). It loads Tailwind, the font, and the token files, and makes
+ * the semantic tokens the only colours, text styles, radii, and shadows that utilities offer. Only
+ * apps/web/src is scanned for classes.
+ */
+@import 'tailwindcss' source('../../..');
+@import './fonts.css';
+@import './primitives.css';
+@import './semantic.css';
+@import './typography.css';
+
+/* Class strings in tests only exercise code, so they must not add rules to the site's stylesheet. */
+@source not '../../../**/*.test.{ts,tsx}';
+
+/* The theme is the data-theme attribute on <html>, set before first paint, not a media query. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * The resets remove every Tailwind default that would bypass the tokens, so bg-blue-500, text-sm,
+ * shadow-md, font-serif, font-bold, leading-tight, ease-in, and animate-spin do not exist. A text
+ * style carries its own weight and line height, and the [lang] rules of typography.css set the
+ * family. Tailwind keeps its spacing, breakpoints, container widths, perspectives, and aspect
+ * ratios, which hold no colour, type, shadow, or motion. tailwind.unit.test.ts holds this.
+ * inline makes each utility hold the token's var() itself, so it resolves against the theme of the
+ * element it sits in.
+ */
+@theme inline {
+  --color-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --leading-*: initial;
+  --tracking-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --blur-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-hover: var(--hover);
+  --color-hover-foreground: var(--hover-foreground);
+  --color-hover-on-muted: var(--hover-on-muted);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-subtle-foreground: var(--destructive-subtle-foreground);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-subtle-foreground: var(--success-subtle-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-subtle-foreground: var(--warning-subtle-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-subtle-foreground: var(--info-subtle-foreground);
+
+  --text-display: var(--type-display-size);
+  --text-display--line-height: var(--type-display-line-height);
+  --text-display--font-weight: var(--type-display-weight);
+  --text-heading-1: var(--type-heading-1-size);
+  --text-heading-1--line-height: var(--type-heading-1-line-height);
+  --text-heading-1--font-weight: var(--type-heading-1-weight);
+  --text-heading-2: var(--type-heading-2-size);
+  --text-heading-2--line-height: var(--type-heading-2-line-height);
+  --text-heading-2--font-weight: var(--type-heading-2-weight);
+  --text-heading-3: var(--type-heading-3-size);
+  --text-heading-3--line-height: var(--type-heading-3-line-height);
+  --text-heading-3--font-weight: var(--type-heading-3-weight);
+  --text-body: var(--type-body-size);
+  --text-body--line-height: var(--type-body-line-height);
+  --text-body--font-weight: var(--type-body-weight);
+  --text-body-sm: var(--type-body-sm-size);
+  --text-body-sm--line-height: var(--type-body-sm-line-height);
+  --text-body-sm--font-weight: var(--type-body-sm-weight);
+  --text-label: var(--type-label-size);
+  --text-label--line-height: var(--type-label-line-height);
+  --text-label--font-weight: var(--type-label-weight);
+  --text-caption: var(--type-caption-size);
+  --text-caption--line-height: var(--type-caption-line-height);
+  --text-caption--font-weight: var(--type-caption-weight);
+
+  --radius-sm: var(--radius-scale-sm);
+  --radius-md: var(--radius-scale-md);
+  --radius-lg: var(--radius-scale-lg);
+  --radius-xl: var(--radius-scale-xl);
+
+  --shadow-raised: var(--elevation-raised);
+  --shadow-floating: var(--elevation-floating);
+  --shadow-overlay: var(--elevation-overlay);
+
+  /* transition-* utilities take the motion tokens, which reduced motion sets to zero. */
+  --default-transition-duration: var(--duration-short);
+  --default-transition-timing-function: var(--easing-standard);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--border);
+  }
+
+  body {
+    @apply bg-background text-foreground text-body;
+  }
+
+  /*
+   * Reduced motion for what the duration tokens do not reach: keyframe animations carry their own
+   * durations, a transition can be given its own duration or delay (duration-300, or a stylesheet's
+   * transition), and smooth scrolling has none. 0.01ms rather than 0 keeps animationend and
+   * transitionend firing, which code that waits for an exit to finish relies on.
+   * motion.unit.test.ts holds this guard.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+ * The sticky layer, for a bar that stays on top of the page as it scrolls. The layer's own
+ * components bind the other layers with z-(--z-…); outside the layer, this is the one way to name it.
+ */
+@utility z-sticky {
+  z-index: var(--z-sticky);
+}

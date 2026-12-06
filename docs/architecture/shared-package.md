@@ -33,6 +33,7 @@ packages/shared/src/
 - **Bilingual completeness** ([D5-10](../product/decisions/05-content-and-publishing.md), [D6-04](../product/decisions/06-languages-and-urls.md)) decides which fields of an item are bilingual and which of them are missing. It is one function, so the dashboard's list of missing fields and the server's refusal always agree.
 - **Field-error codes:** the mapping from Zod's issues to the codes of [API contract §4](../api/api-contract.md#4-field-error-codes) lives in `core`. The dashboard's forms and the server therefore name a failed rule the same way.
 - **Domain error codes** form one list in `core`, which both apps read.
+- **A page's language from its path:** `languageOfPath` in `core`, so the server that sets `lang` and `dir` and the web that renders the page read the same language ([localisation §3](../frontend/localisation.md#3-choosing-the-language)).
 
 ## 5. Adding a capability
 
