@@ -98,7 +98,7 @@ export function fieldsOf(draft: Draft): WorkFields | null {
 export function changesIn(work: Work, fields: WorkFields): Partial<WorkFields> {
   return Object.fromEntries(
     Object.entries(fields).filter(([name, value]) => work[name as keyof WorkFields] !== value),
-  ) as Partial<WorkFields>;
+  );
 }
 
 const FIELD_OF: Record<string, FormField> = {

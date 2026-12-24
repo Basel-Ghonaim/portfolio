@@ -161,6 +161,12 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
       return;
     }
 
+    if (work && Object.keys(changesIn(work, fields)).length === 0) {
+      dropDraft();
+      route.leaveNow();
+      return;
+    }
+
     setSaveStep('sending');
     const answer = await (work ? updateWork(work.id, changesIn(work, fields)) : createWork(fields));
     if (answer.ok) {
