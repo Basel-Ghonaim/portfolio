@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-11-12
+**Amended:** 2026-12-24. The session is a signed cookie, not a database row, so the database keeps one table; there is no password to guess, so sign-in attempts are not counted. The rules in force are in [security](../../backend/security.md).
 
 ## Context
 

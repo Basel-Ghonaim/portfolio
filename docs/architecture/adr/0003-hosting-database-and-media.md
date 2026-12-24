@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-11-12
+**Amended:** 2026-12-24. Cloudinary holds the works' videos and covers. The CV and the layers video are files of the site itself. References below to the PRD and its decisions are history.
 
 ## Context
 

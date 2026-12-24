@@ -1,6 +1,6 @@
 // Runs one hook entry for Claude Code, and blocks the tool call when the hook cannot run: a syntax
-// error, a missing module, or anything else thrown while it loads or decides
-// (docs/development/harness.md §5). Exit code 2 is the one that blocks a PreToolUse call; any other
+// error, a missing module, or anything else thrown while it loads or decides.
+// Exit code 2 is the one that blocks a PreToolUse call; any other
 // failure would let the call through. Plain JavaScript that imports only Node itself, so it loads
 // even when the hook it runs does not.
 

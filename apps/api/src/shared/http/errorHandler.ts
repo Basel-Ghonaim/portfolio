@@ -4,12 +4,11 @@ import type { ErrorRequestHandler } from 'express';
 import { errorEnvelope } from './envelope.ts';
 import { requestIdOf } from './requestId.ts';
 
-// The last handler (docs/backend/conventions.md §5). A request body is never logged
+// The last handler. A request body is never logged
 // (docs/backend/security.md §6): an error's own properties, such as a parse error's `body`, never
 // reach the log, nor does the message of a body error, which quotes the body.
 
-// The JSON parser's errors: the client's mistake, answered with its own type
-// (docs/api/api-contract.md §3).
+// The JSON parser's errors: the client's mistake, answered with its own type.
 const BODY_ERRORS: Record<string, { status: number; type: ErrorType; message: string }> = {
   'entity.parse.failed': {
     status: 400,

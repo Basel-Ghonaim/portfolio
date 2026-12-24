@@ -1,14 +1,14 @@
 import { compile } from 'tailwindcss';
 import tailwindIndexCss from 'tailwindcss/index.css?raw';
 import { describe, expect, it } from 'vitest';
+import componentsCss from './components.css?raw';
 import fontsCss from './fonts.css?raw';
 import primitivesCss from './primitives.css?raw';
 import semanticCss from './semantic.css?raw';
 import tailwindCss from './tailwind.css?raw';
 import typographyCss from './typography.css?raw';
 
-// The utilities Tailwind offers are the tokens' and nothing else (docs/frontend/design-system/tokens.md
-// §6): the real stylesheet entry is compiled with the installed Tailwind, as the build compiles it,
+// The utilities Tailwind offers are the tokens' and nothing else: the real stylesheet entry is compiled with the installed Tailwind, as the build compiles it,
 // and each class is built on its own.
 
 const STYLESHEETS: Record<string, string> = {
@@ -16,6 +16,7 @@ const STYLESHEETS: Record<string, string> = {
   './fonts.css': fontsCss,
   './primitives.css': primitivesCss,
   './semantic.css': semanticCss,
+  './components.css': componentsCss,
   './typography.css': typographyCss,
 };
 
@@ -63,7 +64,7 @@ describe('the Tailwind theme', () => {
     'tracking-wide',
     // Motion takes the motion tokens.
     'ease-in',
-    'animate-spin',
+    'animate-bounce',
     'blur-md',
     'backdrop-blur-md',
     // Colours, text sizes, and shadows come from the tokens.
@@ -79,6 +80,7 @@ describe('the Tailwind theme', () => {
 
   it.each([
     ['bg-card', 'background-color: var(--card)'],
+    ['bg-main-action', 'background-color: var(--main-action)'],
     ['text-muted-foreground', 'color: var(--muted-foreground)'],
     ['border-input', 'border-color: var(--input)'],
     ['text-body', 'font-size: var(--type-body-size)'],

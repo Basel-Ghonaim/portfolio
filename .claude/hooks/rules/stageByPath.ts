@@ -1,10 +1,10 @@
 import { absolutePath, gitCall } from '../shellCommand.ts';
 import type { Context, Rule } from './rule.ts';
 
-// H1: never stage everything (docs/development/workflow.md §4).
+// H1: never stage everything.
 
 const REASON =
-  'H1: this stages or commits everything. Stage by path: `git add <path>`, then check `git status` (docs/development/workflow.md §4).';
+  'H1: this stages or commits everything. Stage by path: `git add <path>`, then check `git status`.';
 
 // `git stage` is git's own name for `git add`.
 const ADD = new Set(['add', 'stage']);

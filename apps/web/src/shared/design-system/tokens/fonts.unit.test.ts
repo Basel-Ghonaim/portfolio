@@ -3,7 +3,7 @@ import packageJson from '@fontsource/ibm-plex-sans-arabic/package.json?raw';
 import unicodeJson from '@fontsource/ibm-plex-sans-arabic/unicode.json?raw';
 import fontsCss from './fonts.css?raw';
 
-// The font decisions (docs/frontend/design-system/typography.md), held on fonts.css: one family,
+// The font decisions, held on fonts.css: one family,
 // self-hosted from its package, nine woff2 faces (weights 400, 500, 600 × subsets arabic, latin,
 // latin-ext), each limited to its subset's characters and swapped in when it arrives.
 

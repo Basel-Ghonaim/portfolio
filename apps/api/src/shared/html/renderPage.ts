@@ -1,20 +1,17 @@
-import { directionOf } from '@portfolio/shared/core';
-import type { Language } from '@portfolio/shared/core';
-
-// The tag that opens a line, so a comment that mentions it is left alone.
-const HTML_START_TAG = /^(\s*)<html\b[^>]*>/im;
+import type { PublicWork } from '@portfolio/shared/works';
 
 /**
- * The built page for `language`: `lang` and `dir` on `<html>`, so the first paint has the right
- * direction (docs/frontend/localisation.md §3), and `noindex` while the site is a placeholder.
+ * The public page with its works inside, so the browser draws them without another request. Every `<`
+ * in the data is escaped, so no text in it can close the script element (docs/backend/security.md).
  */
-export function renderPage(template: string, { language }: { language: Language }): string {
-  if (!HTML_START_TAG.test(template) || !template.includes('</head>')) {
-    throw new Error(
-      'The page template has no <html> start tag or no </head>: rebuild the web app (npm run build).',
-    );
+export function renderPage(template: string, works: PublicWork[]): string {
+  if (!template.includes('</head>')) {
+    throw new Error('The page template has no </head>: rebuild the web app (npm run build).');
   }
-  return template
-    .replace(HTML_START_TAG, `$1<html lang="${language}" dir="${directionOf(language)}">`)
-    .replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>');
+  const data = JSON.stringify(works).replaceAll('<', String.raw`\u003c`);
+  // A function, so a `$` in the data is never read as a replacement pattern.
+  return template.replace(
+    '</head>',
+    () => `  <script id="works-data" type="application/json">${data}</script>\n  </head>`,
+  );
 }

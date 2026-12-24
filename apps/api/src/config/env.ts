@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// The environment, validated once at start (docs/backend/conventions.md §8). An invalid value is
+// The environment, validated once at start. An invalid value is
 // named with its rule, never shown: a variable may hold a secret.
 
 const VARIABLE_RULES = {

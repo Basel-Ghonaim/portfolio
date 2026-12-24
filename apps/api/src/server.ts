@@ -3,9 +3,9 @@ import { resolve } from 'node:path';
 import { createApp } from './app.ts';
 import { loadEnv } from './config/index.ts';
 import type { Env } from './config/index.ts';
-import { createPrismaClient, isDatabaseUp } from './db/index.ts';
+import { createPrismaClient } from './db/index.ts';
 
-// The long-running local server (docs/backend/conventions.md §1). It starts even when the database
+// The long-running local server. It starts even when the database
 // is down: /health reports that.
 
 let env: Env;
@@ -19,7 +19,7 @@ try {
 const db = createPrismaClient(env.DATABASE_URL);
 
 const app = createApp({
-  checkDatabase: () => isDatabaseUp(db),
+  db,
   // The web app's build, beside this app: apps/web/dist, from src/ and dist/ alike.
   webRoot: resolve(import.meta.dirname, '../../web/dist'),
   serveAssets: true,

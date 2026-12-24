@@ -1,11 +1,9 @@
 import { absolutePath, ghCall, gitCall, optionValues } from '../shellCommand.ts';
 import type { Context, Rule } from './rule.ts';
 
-// H3: no tool attribution in a commit, a tag, a note, a pull request, a review, or an issue
-// (docs/development/workflow.md §4).
+// H3: no tool attribution in a commit, a tag, a note, a pull request, a review, or an issue.
 
-const REASON =
-  'H3: the message carries a tool attribution line. Remove the attribution line (docs/development/workflow.md §4).';
+const REASON = 'H3: the message carries a tool attribution line. Remove the attribution line.';
 
 const TOOLS = String.raw`claude|anthropic|copilot|openai|gpt|codex|cursor|gemini`;
 // A Co-Authored-By trailer (with `:`, or `=` as `--trailer` takes it) naming a tool or a bot, and

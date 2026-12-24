@@ -14,7 +14,7 @@ export default defineConfig({
     resolve: { conditions: ['@portfolio/source', 'module', 'node', 'development|production'] },
   },
   test: {
-    // One project per test lane (docs/development/testing.md); the file suffix picks the lane.
+    // One project per test lane; the file suffix picks the lane.
     projects: [
       {
         extends: true,

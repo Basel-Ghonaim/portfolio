@@ -10,7 +10,7 @@ import type { Context, Verdict } from './rules/rule.ts';
 import { stageByPath } from './rules/stageByPath.ts';
 import { parseCommandLine } from './shellCommand.ts';
 
-// Hooks H1–H4, for the Bash and PowerShell tools (docs/development/harness.md §5). Every rule sees
+// Hooks H1–H4, for the Bash and PowerShell tools. Every rule sees
 // the whole line; the most restrictive verdict wins: deny, then ask.
 
 const SHELL_RULES = [stageByPath, noForcePush, noAttribution, askBeforeMerge];

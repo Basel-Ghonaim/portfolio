@@ -3,7 +3,7 @@ import { join, matchesGlob, posix } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-// Every test file runs in a lane (docs/development/testing.md §2). A test that no Vitest project
+// Every test file runs in a lane. A test that no Vitest project
 // includes would never run, and its lane would stay green. This reads the lanes from the real Vitest
 // configurations, so a new folder or suffix fails here until a lane includes it.
 

@@ -7,7 +7,7 @@ import { defineConfig } from 'vitest/config';
 const API_ORIGIN = 'http://127.0.0.1:3400';
 
 export default defineConfig({
-  // Tailwind builds the design-system layer's stylesheet (docs/frontend/design-system/tokens.md).
+  // Tailwind builds the design-system layer's stylesheet.
   plugins: [react(), tailwindcss()],
   // The zone aliases (@app, @pages, @features, @shared) are defined in tsconfig.app.json.
   // @portfolio/shared is read from its source, so it need not be built first. Vite resolves for the
@@ -28,7 +28,7 @@ export default defineConfig({
     proxy: { '/api': API_ORIGIN, '/health': API_ORIGIN },
   },
   test: {
-    // One project per test lane (docs/development/testing.md); the file suffix picks the lane.
+    // One project per test lane; the file suffix picks the lane.
     projects: [
       {
         extends: true,

@@ -1,5 +1,5 @@
-// The database schema: the source of truth for every entity and field. It has no models yet; the
-// first one arrives with its migration. The connection URL lives in prisma.config.ts.
+// The database schema: the source of truth for every field. The connection URL lives in
+// prisma.config.ts.
 
 generator client {
   provider            = "prisma-client"
@@ -10,4 +10,33 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+/// The same values as SECTORS in @portfolio/shared/works.
+enum Sector {
+  restaurant
+  education
+  store
+  company
+}
+
+/// One video the owner made (docs/product.md). The text lengths are WORK_LIMITS.
+model Work {
+  id          Int      @id @default(autoincrement())
+  title       String   @db.VarChar(80)
+  client      String?  @db.VarChar(60)
+  sector      Sector
+  description String?  @db.VarChar(200)
+  videoUrl    String   @map("video_url")
+  coverUrl    String   @map("cover_url")
+  /// The video's size in pixels.
+  width       Int
+  height      Int
+  /// The lowest is shown first.
+  position    Int
+  visible     Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("works")
 }

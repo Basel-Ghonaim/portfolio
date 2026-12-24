@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 
-// check:classes: physical directions break RTL, so each must be written in its logical form
-// (docs/frontend/architecture.md §8): in Tailwind classes, in CSS properties, and in inline style
+// check:classes: physical directions break RTL, so each must be written in its logical form:
+// in Tailwind classes, in CSS properties, and in inline style
 // keys. For the classes: ml/mr → ms/me, pl/pr → ps/pe, left/right → start/end, text-left/right →
 // text-start/end, border-l/r → border-s/e, rounded-l/r/tl/tr/bl/br → rounded-s/e/ss/se/es/ee,
 // scroll-ml/mr/pl/pr → scroll-ms/me/ps/pe, float/clear-left/right → -start/end. Utilities with no
@@ -140,7 +140,7 @@ export function findPhysicalProperties(source: string, kind: 'css' | 'script'): 
   );
 }
 
-// The rules below keep every value on the tokens (docs/frontend/architecture.md §8): outside the
+// The rules below keep every value on the tokens: outside the
 // design-system layer, no arbitrary-value utility, no raw colour, no raw font family, and no role
 // redefined or primitive used. The layer itself binds the tokens to their values this way, so these
 // rules skip it. They skip tests too, as Tailwind's `@source not` does: a test's class strings and
@@ -149,13 +149,12 @@ const DESIGN_SYSTEM_LAYER = 'src/shared/design-system/';
 const TEST_FILE = /\.test\.tsx?$/;
 
 export const ARBITRARY_VALUE_FIX =
-  'use a token utility (bg-card, text-body, p-4); a value no token covers is added to the design-system layer (docs/frontend/design-system/tokens.md)';
+  'use a token utility (bg-card, text-body, p-4); a value no token covers is added to the design-system layer';
 export const RAW_COLOUR_FIX =
-  'use a semantic colour role (text-foreground, bg-muted); a colour no role covers is added to the design-system layer (docs/frontend/design-system/tokens.md)';
-export const RAW_FONT_FIX =
-  "use the layer's font stacks through lang (docs/frontend/design-system/typography.md)";
+  'use a semantic colour role (text-foreground, bg-muted); a colour no role covers is added to the design-system layer';
+export const RAW_FONT_FIX = "use the layer's font stacks through lang";
 export const TOKEN_OVERRIDE_FIX =
-  "use the role's utility (text-muted-foreground); a role is defined and a primitive used only in the design-system layer (docs/frontend/design-system/tokens.md)";
+  "use the role's utility (text-muted-foreground); a role is defined and a primitive used only in the design-system layer";
 
 /** Whether `file`, a path from the app's root such as src/pages/x.tsx, is in the layer. */
 export function isInDesignSystemLayer(file: string): boolean {
@@ -543,7 +542,7 @@ function main() {
   const report = (file: string, hit: ClassHit, advice: string) => {
     hits += 1;
     console.error(
-      `${file}:${String(hit.line)}:${String(hit.column)}  ${hit.className}  →  ${advice} (docs/frontend/architecture.md §8)`,
+      `${file}:${String(hit.line)}:${String(hit.column)}  ${hit.className}  →  ${advice}`,
     );
   };
 
@@ -566,7 +565,7 @@ function main() {
 
   if (hits > 0) {
     console.error(
-      `\n${String(hits)} physical direction(s), arbitrary value(s), raw colour(s), raw font family(ies), or role(s) or primitive(s) used outside the layer. Use logical properties and semantic tokens only, so every screen works in RTL and LTR and every value comes from the design-system layer (docs/frontend/architecture.md §8).`,
+      `\n${String(hits)} physical direction(s), arbitrary value(s), raw colour(s), raw font family(ies), or role(s) or primitive(s) used outside the layer. Use logical properties and semantic tokens only, so every screen works in RTL and LTR and every value comes from the design-system layer.`,
     );
     process.exitCode = 1;
   } else {

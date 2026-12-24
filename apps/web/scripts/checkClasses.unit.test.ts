@@ -283,7 +283,7 @@ describe('findArbitraryValueClasses', () => {
 
   it('names a token utility and the tokens document in its fix', () => {
     expect(ARBITRARY_VALUE_FIX).toContain('bg-card');
-    expect(ARBITRARY_VALUE_FIX).toContain('docs/frontend/design-system/tokens.md');
+    expect(ARBITRARY_VALUE_FIX).toContain('design-system layer');
   });
 });
 
@@ -423,7 +423,7 @@ describe('findRawFontFamilies', () => {
   });
 
   it('names the typography document in its fix', () => {
-    expect(RAW_FONT_FIX).toContain('docs/frontend/design-system/typography.md');
+    expect(RAW_FONT_FIX).toContain('through lang');
   });
 });
 
@@ -614,7 +614,7 @@ describe('findTokenOverrides', () => {
 
   it("names a role's utility and the tokens document in its fix", () => {
     expect(TOKEN_OVERRIDE_FIX).toContain('text-muted-foreground');
-    expect(TOKEN_OVERRIDE_FIX).toContain('docs/frontend/design-system/tokens.md');
+    expect(TOKEN_OVERRIDE_FIX).toContain('design-system layer');
   });
 });
 

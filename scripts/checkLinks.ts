@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join, posix } from 'node:path';
 
 // Every relative link, image path and #anchor of the repository's Markdown files must resolve, and so
-// must each document path cited in a source file (docs/architecture/documentation.md §8). Paths are
+// must each document path cited in a source file. Paths are
 // compared with the real entries of the repository, case included, so a link that only a
 // case-insensitive disk resolves (Windows) fails here as it would on GitHub. External links are not
 // checked. A heading is an anchor by GitHub's slug: inline markup dropped, lowercased, anything but
@@ -264,7 +264,7 @@ function main() {
   }
   if (problems.length > 0) {
     console.error(
-      `\n${String(problems.length)} broken link(s) of ${String(links)} checked. Every relative link and anchor must resolve (docs/architecture/documentation.md §8).`,
+      `\n${String(problems.length)} broken link(s) of ${String(links)} checked. Every relative link and anchor must resolve.`,
     );
     process.exitCode = 1;
   } else {

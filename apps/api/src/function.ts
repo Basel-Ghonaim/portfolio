@@ -6,10 +6,10 @@ import express from 'express';
 import { createApp } from './app.ts';
 import { loadEnv } from './config/index.ts';
 import type { Env } from './config/index.ts';
-import { createPrismaClient, isDatabaseUp } from './db/index.ts';
+import { createPrismaClient } from './db/index.ts';
 import { errorEnvelope, requestId, requestIdOf } from './shared/http/index.ts';
 
-// The entry on Vercel, one function (docs/backend/conventions.md §1; docs/development/deployment.md):
+// The entry on Vercel, one function (docs/development/deployment.md):
 // the same app as server.ts builds, with no listen, no signal handler, and no work after a response.
 // The CDN serves the assets, so the app serves only the pages. The environment is validated once per
 // instance, when Vercel loads this module; the database is checked by /health, never at load.
@@ -42,11 +42,7 @@ export function createFunctionHandler(source: Record<string, string | undefined>
   }
   // The pooled connection: one client per instance, reused across its requests.
   const db = createPrismaClient(env.DATABASE_URL);
-  return createApp({
-    checkDatabase: () => isDatabaseUp(db),
-    webRoot: WEB_ROOT,
-    serveAssets: false,
-  });
+  return createApp({ db, webRoot: WEB_ROOT, serveAssets: false });
 }
 
 export default createFunctionHandler(process.env);

@@ -5,7 +5,7 @@ import { posix } from 'node:path';
 // several lines, a here-document, a subshell `( … )` or group `{ …; }`, a substitution `$( … )` or
 // `` `…` ``, a command after a keyword (`then`, `do`, `!`) or a wrapper (`env`, `xargs`, `sudo`), or
 // a script handed to another shell (`bash -c "…"`, `pwsh -Command "…"`). It is not a shell: it reads
-// quoting well enough to find each command's program and arguments (docs/development/harness.md §5).
+// quoting well enough to find each command's program and arguments.
 
 export type Command = {
   /** The program's name: lowercase, without its folder or a .exe-style extension. */

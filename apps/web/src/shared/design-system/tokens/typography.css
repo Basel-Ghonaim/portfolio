@@ -1,5 +1,5 @@
 /*
- * Typography (docs/frontend/design-system/typography.md): one self-hosted family for both scripts,
+ * Typography: one self-hosted family for both scripts,
  * a font stack per language, and eight composite text styles, each a size, a line height, and a
  * weight used as one unit rather than a raw size ramp. The faces themselves are in fonts.css.
  */

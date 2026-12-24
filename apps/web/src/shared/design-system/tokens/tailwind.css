@@ -1,29 +1,30 @@
 /*
- * The design-system layer's stylesheet entry, linked from index.html so that it blocks first paint
- * (docs/frontend/design-system/tokens.md). It loads Tailwind, the font, and the token files, and makes
- * the semantic tokens the only colours, text styles, radii, and shadows that utilities offer. Only
- * apps/web/src is scanned for classes.
+ * The design-system layer's stylesheet entry, linked from index.html so that it blocks first paint.
+ * It loads Tailwind, the font, and the token files, and makes the semantic tokens the only colours,
+ * text styles, radii, and shadows that utilities offer. Only apps/web/src is scanned for classes.
  */
 @import 'tailwindcss' source('../../..');
 @import './fonts.css';
 @import './primitives.css';
 @import './semantic.css';
+@import './components.css';
 @import './typography.css';
 
 /* Class strings in tests only exercise code, so they must not add rules to the site's stylesheet. */
 @source not '../../../**/*.test.{ts,tsx}';
 
-/* The theme is the data-theme attribute on <html>, set before first paint, not a media query. */
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* Radix writes a component's state as data-state="…", which Tailwind's own data-checked: misses. */
+@custom-variant data-checked (&:where([data-state='checked']));
+@custom-variant data-unchecked (&:where([data-state='unchecked']));
+@custom-variant data-open (&:where([data-state='open']));
+@custom-variant data-closed (&:where([data-state='closed']));
 
 /*
  * The resets remove every Tailwind default that would bypass the tokens, so bg-blue-500, text-sm,
- * shadow-md, font-serif, font-bold, leading-tight, ease-in, and animate-spin do not exist. A text
- * style carries its own weight and line height, and the [lang] rules of typography.css set the
- * family. Tailwind keeps its spacing, breakpoints, container widths, perspectives, and aspect
+ * shadow-md, font-serif, font-bold, leading-tight, and ease-in do not exist. A text style carries its
+ * own weight and line height, and the [lang] rules of typography.css set the family. Tailwind keeps its spacing, breakpoints, container widths, perspectives, and aspect
  * ratios, which hold no colour, type, shadow, or motion. tailwind.unit.test.ts holds this.
- * inline makes each utility hold the token's var() itself, so it resolves against the theme of the
- * element it sits in.
+ * inline makes each utility hold the token's var() itself.
  */
 @theme inline {
   --color-*: initial;
@@ -56,6 +57,10 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
+  --color-main-action: var(--main-action);
+  --color-main-action-foreground: var(--main-action-foreground);
+  --color-main-action-hover: var(--main-action-hover);
+  --color-spark: var(--spark);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
@@ -118,6 +123,22 @@
   /* transition-* utilities take the motion tokens, which reduced motion sets to zero. */
   --default-transition-duration: var(--duration-short);
   --default-transition-timing-function: var(--easing-standard);
+
+  /* The two loading animations; the guard below stops them under reduced motion. */
+  --animate-spin: spin 1s linear infinite;
+  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
 }
 
 @layer base {

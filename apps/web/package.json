@@ -7,16 +7,24 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc -b",
-    "test:component": "vitest run --project component",
+    "test:component": "vitest run --project component --passWithNoTests",
     "test:unit": "vitest run --project unit",
     "check:classes": "node scripts/checkClasses.ts",
     "budget": "node scripts/checkBudget.ts"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.48.0",
     "radix-ui": "^1.8.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

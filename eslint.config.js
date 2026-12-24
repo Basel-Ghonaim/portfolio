@@ -11,7 +11,7 @@ import tseslint from 'typescript-eslint';
 
 // The repository's lint rules. Each builder below takes the repository's root, so the rule tests in
 // scripts/lint/ apply the same rules to a fixture tree that mirrors the workspaces. Every message
-// says what failed, how to fix it, and the rule's document (docs/development/harness.md §6).
+// says what failed and how to fix it.
 
 // The workspaces read @portfolio/shared from its source, as development and the typecheck do.
 const CONDITION_NAMES = ['@portfolio/source', ...defaultConditionNames];
@@ -21,8 +21,13 @@ const typescriptResolver = (project) => ({
   typescript: { project, conditionNames: CONDITION_NAMES },
 });
 
-/** The web zones a zone may import, each only through its index.ts. */
-const zoneEntries = (types) => [{ element: { type: types, fileInternalPath: 'index.ts' } }];
+/**
+ * The web zones a zone may import, each only through its entry: index.ts, or the design-system
+ * layer's dashboard.ts, which keeps the dashboard's components out of a visitor's download.
+ */
+const zoneEntries = (types) => [
+  { element: { type: types, fileInternalPath: '{index,dashboard}.ts' } },
+];
 
 // Every source a workspace may hold, so no file escapes the rules by its extension.
 const SOURCES = '{ts,tsx,mts,cts,js,jsx,mjs,cjs}';
@@ -35,7 +40,7 @@ const NO_UNKNOWN = {
 };
 
 /**
- * L1–L3: the web's zones (docs/frontend/architecture.md §1, §2, §8). Imports go one way (app →
+ * L1–L3: the web's zones. Imports go one way (app →
  * pages → features → shared), never to a sibling (so the site never imports the dashboard), and only
  * through an index.ts. No policy lets the design-system layer import any other zone. Every file
  * belongs to a zone, or to the tests' support in src/test/, which only tests import.
@@ -72,7 +77,7 @@ export function webZones(root) {
           {
             default: 'disallow',
             message:
-              '{{ from.type }} → {{ to.type }} ({{ to.internalPath }}) is not allowed. Import one way only (app → pages → features → shared), never a sibling, and only through the zone’s index.ts with its alias; the design-system layer imports nothing outside itself (docs/frontend/architecture.md §1, §2, §8).',
+              '{{ from.type }} → {{ to.type }} ({{ to.internalPath }}) is not allowed. Import one way only (app → pages → features → shared), never a sibling, and only through the zone’s index.ts with its alias; the design-system layer imports nothing outside itself.',
             policies: [
               {
                 from: { element: { type: 'app' } },
@@ -98,7 +103,7 @@ export function webZones(root) {
   ];
 }
 
-// The API's layers, by file name (docs/backend/conventions.md §2).
+// The API's layers, by file name.
 const LAYER_FILES = [
   { category: 'routes', pattern: 'apps/api/src/modules/*/**/*Routes.ts' },
   { category: 'controller', pattern: 'apps/api/src/modules/*/**/*Controller.ts' },
@@ -127,7 +132,7 @@ function apiDependencies({ guardRoot }) {
     checkInternals: true,
     checkAllOrigins: true,
     message:
-      '{{ from.type }} → {{ to.type }} ({{ to.internalPath }}) is not allowed. A module reaches another only through its index.ts, shared/, db and config import no module, db and config are entered through their index.ts, and only the root imports app.ts or server.ts (docs/backend/conventions.md §1, §3).',
+      '{{ from.type }} → {{ to.type }} ({{ to.internalPath }}) is not allowed. A module reaches another only through its index.ts, shared/, db and config import no module, db and config are entered through their index.ts, and only the root imports app.ts or server.ts.',
     policies: [
       // L4: no one reaches a module, except as allowed next.
       { disallow: { to: { element: { type: 'module' } } } },
@@ -162,7 +167,7 @@ function apiDependencies({ guardRoot }) {
         },
         message: `A ${layer} file imports only ${
           index + 1 < LAYERS.length ? `the ${LAYERS[index + 1]} layer below it` : 'no other layer'
-        }, plus its module’s pure rule files and types. Move the call into the right layer (docs/backend/conventions.md §2).`,
+        }, plus its module’s pure rule files and types. Move the call into the right layer.`,
       })),
       // A rule or type file stays pure. It imports its own module's rule and type files and
       // the shared package, and nothing else: no layer, no other module, and no other package.
@@ -194,19 +199,18 @@ function apiDependencies({ guardRoot }) {
 }
 
 const PURE_MESSAGE =
-  'A rule or type file imports only its module’s other rule and type files, and @portfolio/shared. Keep it pure: move the call into a service (docs/backend/conventions.md §2).';
+  'A rule or type file imports only its module’s other rule and type files, and @portfolio/shared. Keep it pure: move the call into a service.';
 
-// L6: only repositories and src/db reach Prisma and pg (docs/development/engineering-principles.md
-// §4), and services and repositories never import Express (docs/backend/conventions.md §2).
+// L6: only repositories and src/db reach Prisma and pg, and services and repositories never import Express.
 const PRISMA_PATTERN = {
   group: ['@prisma/*', 'pg', '**/generated/**', '**/db/prisma', '**/db/prisma.ts'],
   message:
-    'Only repositories and src/db import Prisma, pg, or the generated client. Call a repository instead (docs/development/engineering-principles.md §4).',
+    'Only repositories and src/db import Prisma, pg, or the generated client. Call a repository instead.',
 };
 const EXPRESS_PATTERN = {
   group: ['express'],
   message:
-    'A service or a repository never imports Express. Keep HTTP in the routes and controllers (docs/backend/conventions.md §2).',
+    'A service or a repository never imports Express. Keep HTTP in the routes and controllers.',
 };
 // One block of a rule replaces another's options for the files both match, so each block lists
 // every pattern its files are held to.
@@ -274,7 +278,7 @@ function sharedDependencies({ guardPackages }) {
     // Packages, its own name included, are checked only when every origin is.
     checkAllOrigins: true,
     message:
-      '{{ from.type }} → {{ to.type }} ({{ to.internalPath }}) is not allowed. Core imports no capability, and a capability imports core and other capabilities only through their index.ts (docs/architecture/shared-package.md §3, rule 3).',
+      '{{ from.type }} → {{ to.type }} ({{ to.internalPath }}) is not allowed. Core imports no capability, and a capability imports core and other capabilities only through their index.ts.',
     policies: [
       { disallow: { to: { element: { type: ['core', 'capability'] } } } },
       {
@@ -288,7 +292,7 @@ function sharedDependencies({ guardPackages }) {
               from: { element: { type: 'core' } },
               disallow: { to: { module: { origin: ['external', 'core'] } } },
               message:
-                'core → {{ dependency.source }} is not allowed. Core imports nothing but zod; move the code to a capability, or into the app that needs it (docs/architecture/shared-package.md §3, rule 3).',
+                'core → {{ dependency.source }} is not allowed. Core imports nothing but zod; move the code to a capability, or into the app that needs it.',
             },
             { from: { element: { type: 'core' } }, allow: { to: { module: { source: 'zod' } } } },
           ]
@@ -297,7 +301,7 @@ function sharedDependencies({ guardPackages }) {
       {
         disallow: { to: { module: { source: '@portfolio/shared' } } },
         message:
-          '{{ from.type }} → {{ dependency.source }} is not allowed. Inside the package, import its files by relative path, through their index.ts (docs/architecture/shared-package.md §3, rule 3).',
+          '{{ from.type }} → {{ dependency.source }} is not allowed. Inside the package, import its files by relative path, through their index.ts.',
       },
     ],
   };
@@ -335,33 +339,31 @@ export function sharedPackage(root) {
   ];
 }
 
-// L9: the apps import the shared package by capability subpath only, and never each other
-// (docs/architecture/shared-package.md §3, rule 4; docs/development/engineering-principles.md §3).
+// L9: the apps import the shared package by capability subpath only, and never each other.
 const SHARED_SUBPATHS = {
   paths: [
     {
       name: '@portfolio/shared',
       message:
-        'The shared package has no root barrel. Import a capability by its subpath, such as @portfolio/shared/core (docs/architecture/shared-package.md §3, rule 4).',
+        'The shared package has no root barrel. Import a capability by its subpath, such as @portfolio/shared/core.',
     },
   ],
   patterns: [
     {
       group: ['@portfolio/shared/*/**'],
       message:
-        'Import the shared package by capability subpath only, such as @portfolio/shared/core, never a file inside it (docs/architecture/shared-package.md §3, rule 4).',
+        'Import the shared package by capability subpath only, such as @portfolio/shared/core, never a file inside it.',
     },
     {
       regex: String.raw`^(\.\./)+(packages|apps)(/|$)|^(\.\./)+(web|api)/src(/|$)`,
       message:
-        'Never reach into another workspace by relative path. Import @portfolio/shared/<capability>; the apps never import each other (docs/development/engineering-principles.md §3).',
+        'Never reach into another workspace by relative path. Import @portfolio/shared/<capability>; the apps never import each other.',
     },
   ],
 };
 const otherApp = (name) => ({
   name,
-  message:
-    'The apps never import each other. Move what both need into @portfolio/shared (docs/development/engineering-principles.md §3).',
+  message: 'The apps never import each other. Move what both need into @portfolio/shared.',
 });
 
 /** L9: what the apps import from the other workspaces. */
@@ -417,7 +419,7 @@ const DYNAMIC_EXPRESS = dynamicImport(String.raw`/^express$/`, EXPRESS_PATTERN.m
 const UNNAMED_MODULE_FILE = {
   selector: 'Program',
   message:
-    'Name each module file for its layer (<module>Routes.ts, <module>Controller.ts, <module>Service.ts or a service/ folder, <module>Repository.ts) or as pure <module>Rules.ts or <module>Types.ts, so the layer rule can check it (docs/backend/conventions.md §2).',
+    'Name each module file for its layer (<module>Routes.ts, <module>Controller.ts, <module>Service.ts or a service/ folder, <module>Repository.ts) or as pure <module>Rules.ts or <module>Types.ts, so the layer rule can check it.',
 };
 const restrictSyntax = (selectors) => ['error', ...selectors];
 
@@ -461,7 +463,7 @@ export function importExpressions() {
   ];
 }
 
-/** L7: no import cycle in any workspace's source (docs/backend/conventions.md §3). */
+/** L7: no import cycle in any workspace's source. */
 export function noCycles(root) {
   return [
     {
@@ -520,7 +522,7 @@ export default defineConfig([
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
-      // L11: types are PascalCase (docs/development/engineering-principles.md §9).
+      // L11: types are PascalCase.
       '@typescript-eslint/naming-convention': [
         'error',
         { selector: 'typeLike', format: ['PascalCase'] },
