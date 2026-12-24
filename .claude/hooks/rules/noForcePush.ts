@@ -1,10 +1,10 @@
 import { absolutePath, gitCall } from '../shellCommand.ts';
 import type { Rule } from './rule.ts';
 
-// H2: no forced push of any kind, and no push to main (docs/development/workflow.md §4).
+// H2: no forced push of any kind, and no push to main.
 
 const REASON =
-  'H2: this forces a push, or pushes to main. Add a new commit, then push your branch and open a pull request (docs/development/workflow.md §4).';
+  'H2: this forces a push, or pushes to main. Add a new commit, then push your branch and open a pull request.';
 
 const FORCE = /^--(force|force-with-lease|force-if-includes)(=|$)/;
 // Options that push every branch, main included; --mirror also forces.

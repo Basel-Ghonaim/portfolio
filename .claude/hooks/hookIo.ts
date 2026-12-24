@@ -2,8 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import type { Verdict } from './rules/rule.ts';
 
-// What Claude Code sends a PreToolUse hook on stdin, and how the hook answers
-// (docs/development/harness.md §5).
+// What Claude Code sends a PreToolUse hook on stdin, and how the hook answers.
 
 export type HookInput = {
   tool_name?: string;

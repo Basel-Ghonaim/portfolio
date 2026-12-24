@@ -1,5 +1,4 @@
-# Every text file is stored and checked out with LF, whatever the machine's core.autocrlf
-# (docs/architecture/documentation.md §4).
+# Every text file is stored and checked out with LF, whatever the machine's core.autocrlf.
 * text=auto eol=lf
 
 # Binary files are never converted.
@@ -12,3 +11,8 @@
 *.pdf binary
 *.woff binary
 *.woff2 binary
+
+# Media and documents, never converted.
+*.mp4 binary
+*.jpg binary
+*.pdf binary

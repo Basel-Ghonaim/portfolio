@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-10-25
+**Amended:** 2026-12-24. The stack stands. The product is now the one in [product.md](../../product.md); references below to the PRD, its decisions, and local tests are history.
 
 ## Context
 

@@ -3,7 +3,7 @@ import type { HookInput } from './hookIo.ts';
 import type { Verdict } from './rules/rule.ts';
 import { absolutePath, gitCall, parseCommandLine } from './shellCommand.ts';
 
-// H5: a folder is a read-only reference (docs/development/harness.md §5). The folder arrives as the
+// H5: a folder is a read-only reference. The folder arrives as the
 // first argument, from the local, untracked settings, so no machine's path is committed. The write
 // tools are checked exactly; shell commands are checked by their write verbs and operators, which is
 // best-effort. Reading in the folder stays allowed.

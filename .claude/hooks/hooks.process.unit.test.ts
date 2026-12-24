@@ -6,8 +6,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 
 // The wiring: each entry runs as Claude Code runs it, through run.mjs, as a Node process that reads
-// the tool call on stdin and answers on stdout, or blocks with exit code 2
-// (docs/development/harness.md §5).
+// the tool call on stdin and answers on stdout, or blocks with exit code 2.
 
 const RUN = join(import.meta.dirname, 'run.mjs');
 const scratch = mkdtempSync(join(tmpdir(), 'hooks-'));

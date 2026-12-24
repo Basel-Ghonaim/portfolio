@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-11-12
+**Amended:** 2026-12-24. Express still serves the page with its data inside. There are two pages, `/` and `/admin`, one language, one theme, no router, and no analytics; the rest below is history.
 
 ## Context
 
