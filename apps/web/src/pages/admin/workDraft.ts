@@ -9,7 +9,7 @@ import { FIELD_ERROR_WORDS } from './words.ts';
 export type FormTarget = 'new' | number;
 
 export type Draft = {
-  /** A new video has no clip of its own, so its row shows the cover. */
+  /** A new video has no clip of its own, so the page cuts one from it. */
   video: { url: string; clipUrl: string | null; width: number; height: number } | null;
   coverUrl: string | null;
   title: string;

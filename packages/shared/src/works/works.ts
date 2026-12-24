@@ -16,7 +16,7 @@ export type WorkFields = {
   kind: Kind;
   description: string | null;
   videoUrl: string;
-  /** A light, silent clip for the work's row; null when the row shows the cover alone. */
+  /** A light, silent clip for the work's row; null when the page cuts one from the video. */
   clipUrl: string | null;
   coverUrl: string;
   /** The video's size in pixels, read from the uploaded file: a card takes its shape from it. */

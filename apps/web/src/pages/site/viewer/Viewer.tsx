@@ -117,7 +117,7 @@ function Whole({ show }: { show: Show }) {
   }
   return (
     <video
-      src={failed && show.clipUrl !== null ? show.clipUrl : show.videoUrl}
+      src={failed ? show.clipUrl : show.videoUrl}
       poster={show.coverUrl}
       aria-label={show.title}
       controls

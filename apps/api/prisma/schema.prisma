@@ -38,7 +38,7 @@ model Work {
   sector      Sector   @default(company)
   description String?  @db.VarChar(200)
   videoUrl    String   @map("video_url")
-  /// A light, silent clip for the work's row.
+  /// A light, silent clip for the work's row. Without one, the page cuts it from the video.
   clipUrl     String?  @map("clip_url")
   coverUrl    String   @map("cover_url")
   /// The video's size in pixels.

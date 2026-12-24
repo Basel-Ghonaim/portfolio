@@ -33,7 +33,7 @@ One page, for the owner's GitHub account only: add a work, edit it, reorder the 
 | `kind` | `editing`, `motion`, `people`, or `characters`: the row it is in | Required |
 | `description` | The line under the title: the field, and for whom | Optional, up to 200. Without it the client is shown |
 | `video_url`, `cover_url` | The files' addresses | Required |
-| `clip_url` | A light, silent clip that plays in the row | Optional: without it the row shows the cover. A new video clears it |
+| `clip_url` | A light, silent clip that plays in the row | Optional: without it the page cuts four seconds from the video, by its Cloudinary address. A new video clears it |
 | `width`, `height` | The video's size in pixels | Read from the uploaded file |
 | `position` | The order; the lowest is shown first | A new work is placed first |
 | `visible` | Shown to visitors or hidden | Hidden until shown |

@@ -1,5 +1,5 @@
 import { CV_URL, EMAIL } from '../contactLinks.ts';
-import { media } from '../content/media.ts';
+import { picture } from '../content/media.ts';
 import { useAside } from '../dock/aside.ts';
 import { WhatsAppLink } from '../dock/WhatsAppLink.tsx';
 
@@ -10,7 +10,7 @@ export function Closing() {
   return (
     <section id="end" aria-labelledby="end-title" className="end">
       <img
-        src={media('portrait.jpg')}
+        src={picture('portrait')}
         alt="باسل غنيم"
         width={900}
         height={900}
