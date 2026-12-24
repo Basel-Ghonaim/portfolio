@@ -41,7 +41,7 @@ describe('an invalid environment', () => {
     const misconfigured = createFunctionHandler({ DATABASE_URL: PLANTED });
     const responses = await Promise.all([
       request(misconfigured).get('/health'),
-      request(misconfigured).get('/en'),
+      request(misconfigured).get('/'),
       request(misconfigured).post('/api/v1/x').send({ name: 'x' }),
     ]);
     for (const response of responses) {

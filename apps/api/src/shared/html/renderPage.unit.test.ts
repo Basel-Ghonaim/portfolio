@@ -1,39 +1,40 @@
 import { describe, expect, it } from 'vitest';
 
+import type { PublicWork } from '@portfolio/shared/works';
+
 import { renderPage } from './renderPage.ts';
 
-const TEMPLATE = '<!doctype html>\n<html>\n  <head>\n    <title>x</title>\n  </head>\n</html>\n';
+const TEMPLATE = '<!doctype html>\n<html>\n  <head>\n  </head>\n  <body></body>\n</html>';
+
+const work = (title: string): PublicWork => ({
+  id: 1,
+  title,
+  client: null,
+  sector: 'store',
+  description: null,
+  videoUrl: '/v.mp4',
+  coverUrl: '/c.jpg',
+  width: 720,
+  height: 1280,
+});
+
+/** The works a browser would read back from the page. */
+const worksIn = (html: string): unknown =>
+  JSON.parse(/<script id="works-data"[^>]*>(.*)<\/script>/.exec(html)?.[1] ?? 'null');
 
 describe('renderPage', () => {
-  it('sets Arabic right to left on <html>', () => {
-    expect(renderPage(TEMPLATE, { language: 'ar' })).toContain('<html lang="ar" dir="rtl">');
+  it('puts the works in the page', () => {
+    expect(worksIn(renderPage(TEMPLATE, [work('إعلان')]))).toEqual([work('إعلان')]);
   });
 
-  it('sets English left to right on <html>', () => {
-    expect(renderPage(TEMPLATE, { language: 'en' })).toContain('<html lang="en" dir="ltr">');
+  it('never lets a title close the script element, or act as a replacement pattern', () => {
+    const title = "</script><script>alert(1)</script> $& $' $1";
+    const html = renderPage(TEMPLATE, [work(title)]);
+    expect(html.match(/<\/script>/g)).toHaveLength(1);
+    expect(worksIn(html)).toEqual([work(title)]);
   });
 
-  it('replaces any lang and dir the template had', () => {
-    const page = renderPage('<html lang="fr" dir="rtl"><head></head></html>', { language: 'en' });
-    expect(page).toBe(
-      '<html lang="en" dir="ltr"><head>  <meta name="robots" content="noindex" />\n  </head></html>',
-    );
-  });
-
-  it('leaves a comment that mentions the tag alone', () => {
-    const page = renderPage(`<!-- the <html> tag -->\n${TEMPLATE}`, { language: 'ar' });
-    expect(page).toContain('<!-- the <html> tag -->\n<!doctype html>\n<html lang="ar" dir="rtl">');
-  });
-
-  it('asks robots not to index the page, inside <head>', () => {
-    expect(renderPage(TEMPLATE, { language: 'en' })).toContain(
-      '<meta name="robots" content="noindex" />\n  </head>',
-    );
-  });
-
-  it('refuses a template with no </head>', () => {
-    expect(() => renderPage('<html><body></body></html>', { language: 'en' })).toThrow(
-      'rebuild the web app',
-    );
+  it('refuses a template it cannot fill', () => {
+    expect(() => renderPage('<p>', [])).toThrow('no </head>');
   });
 });
