@@ -4,9 +4,10 @@ import { resolve } from 'node:path';
 import express from 'express';
 
 import { createApp } from './app.ts';
-import { loadEnv } from './config/index.ts';
+import { adminSettings, loadEnv } from './config/index.ts';
 import type { Env } from './config/index.ts';
 import { createPrismaClient } from './db/index.ts';
+import { gitHubIdentity } from './shared/github/index.ts';
 import { errorEnvelope, requestId, requestIdOf } from './shared/http/index.ts';
 
 // The entry on Vercel, one function (docs/development/deployment.md):
@@ -42,7 +43,13 @@ export function createFunctionHandler(source: Record<string, string | undefined>
   }
   // The pooled connection: one client per instance, reused across its requests.
   const db = createPrismaClient(env.DATABASE_URL);
-  return createApp({ db, webRoot: WEB_ROOT, serveAssets: false });
+  return createApp({
+    db,
+    webRoot: WEB_ROOT,
+    serveAssets: false,
+    admin: adminSettings(env),
+    github: gitHubIdentity,
+  });
 }
 
 export default createFunctionHandler(process.env);

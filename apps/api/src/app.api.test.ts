@@ -5,6 +5,7 @@ import type { PublicWork } from '@portfolio/shared/works';
 import request from 'supertest';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { fakeGitHub, SETTINGS } from '../test/admin.ts';
 import { createApp } from './app.ts';
 import { createPrismaClient } from './db/index.ts';
 
@@ -23,8 +24,9 @@ const db = createPrismaClient(databaseUrl);
 // Nothing listens on port 1, so this client's database is unreachable: a real dependency, down.
 const unreachable = createPrismaClient('postgresql://portfolio@127.0.0.1:1/portfolio_test');
 
-const app = createApp({ db, webRoot: WEB_ROOT, serveAssets: true });
-const down = createApp({ db: unreachable, webRoot: WEB_ROOT, serveAssets: true });
+const ports = { webRoot: WEB_ROOT, serveAssets: true, admin: SETTINGS, github: fakeGitHub };
+const app = createApp({ ...ports, db });
+const down = createApp({ ...ports, db: unreachable });
 
 const row = (title: string, position: number, visible: boolean) => ({
   title,
