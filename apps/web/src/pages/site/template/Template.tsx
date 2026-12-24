@@ -28,10 +28,8 @@ export function Template() {
       drawnWidth = box.clientWidth;
       setIsDotless(drawInto(box, name || SAMPLE) && name !== '');
     };
-    // The letters are drawn as a picture, so the typeface must be here first.
     const start = () => {
-      const { fontFamily } = getComputedStyle(box);
-      document.fonts.load(`900 40px ${fontFamily}`, 'ب').then(draw, draw);
+      void typefaceOf(box).then(draw);
     };
     const typing = window.setTimeout(start, name === '' ? 0 : TYPING_MS);
     const resized = new ResizeObserver(() => {
@@ -71,6 +69,17 @@ export function Template() {
       </div>
     </section>
   );
+}
+
+/**
+ * Waits for the typeface the word will be drawn in, since a picture does not change once a typeface
+ * comes: the first of the box's own that loads. One that fails leaves its place to the next.
+ */
+async function typefaceOf(box: HTMLElement) {
+  for (const family of getComputedStyle(box).fontFamily.split(',')) {
+    const faces = await document.fonts.load(`900 40px ${family}`, 'ب').catch(() => []);
+    if (faces.length > 0) return;
+  }
 }
 
 /** Draws the word and lets its dots fly in. A word with none is given a full stop, and says so. */

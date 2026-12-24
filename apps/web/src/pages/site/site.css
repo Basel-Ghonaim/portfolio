@@ -158,6 +158,13 @@
     translate: var(--off) -50%;
   }
 
+  /* A phone too old to measure by the name's width measures by the screen's, which is close. */
+  @supports not (inline-size: 1cqi) {
+    .tag {
+      --off: calc(4.2vw + 6px);
+    }
+  }
+
   /* The dot beside the label leads to the chapter too. */
   .tag::before {
     position: absolute;
