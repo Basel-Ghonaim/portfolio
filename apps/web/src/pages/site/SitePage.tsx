@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { Kind, PublicWork } from '@portfolio/shared/works';
 import { embeddedWorks } from '@shared/works';
@@ -37,6 +37,12 @@ export function SitePage() {
       characters: showsOf(works, 'characters'),
     };
   });
+
+  // The page is drawn after it loads, so the browser has not found the section a link names.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id !== '') document.getElementById(id)?.scrollIntoView();
+  }, []);
 
   return (
     <div className="site-page">

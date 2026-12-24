@@ -133,7 +133,8 @@
 
   .tag {
     position: absolute;
-    --off: calc(4.53cqi + 6px);
+    /* From the dot's centre: its half, and a little. */
+    --off: calc(4.61cqi + 6px);
 
     translate: calc(-100% - var(--off)) -50%;
     padding-block: 10px;
@@ -149,6 +150,18 @@
 
   .tag.after {
     translate: var(--off) -50%;
+  }
+
+  /* The dot beside the label leads to the chapter too. */
+  .tag::before {
+    position: absolute;
+    inset-block: -6px;
+    inset-inline: calc(-2 * var(--off) + 4px) 0;
+    content: '';
+  }
+
+  .tag.after::before {
+    inset-inline: 0 calc(-2 * var(--off) + 4px);
   }
 
   .open .words {
@@ -926,7 +939,7 @@
     inline-size: 58vw;
     aspect-ratio: 1;
     margin-inline: auto;
-    margin-block-end: -2vw;
+    margin-block-end: 1vw;
     color: var(--site-black);
     background: var(--site-ground);
     font-weight: 700;
@@ -1103,11 +1116,11 @@
     .on-one {
       display: block;
       /* As wide as the screen, or as its height allows: letters of half the screen's height. */
-      inline-size: min(100%, 221.95vh);
+      inline-size: min(100%, 220.05vh);
     }
 
     .on-one .tag {
-      --off: calc(2.37cqi + 14px);
+      --off: calc(2.39cqi + 14px);
     }
 
     .reel {
@@ -1337,15 +1350,16 @@
     .two {
       display: grid;
       grid-template:
-        'words stage' 1fr
-        'panel stage' 1.6fr / 1fr 1fr;
+        '. stage' 1fr
+        'words stage' auto
+        'panel stage' auto
+        '. stage' 1fr / 1fr 1fr;
       gap: 0 80px;
       margin-block-start: 90px;
     }
 
     .two .sub {
       grid-area: words;
-      align-self: end;
       margin: 0;
     }
 
@@ -1374,7 +1388,7 @@
     }
 
     .now {
-      inset-block-start: -40px;
+      inset-block-start: 10px;
       font-size: 52px;
     }
 
