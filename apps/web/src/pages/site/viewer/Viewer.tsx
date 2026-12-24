@@ -56,7 +56,7 @@ export function Viewer({ children }: { children: ReactNode }) {
             <div className="bar">
               <p className="cap">
                 <b>{show.title}</b>
-                <span>{lineOf(show)}</span>
+                <span>{show.line}</span>
               </p>
               <div className="keys">
                 <button
@@ -97,8 +97,6 @@ export function Viewer({ children }: { children: ReactNode }) {
     </>
   );
 }
-
-const lineOf = ({ line, credit }: Show) => (credit === undefined ? line : `${line}. ${credit}`);
 
 const messageAbout = ({ kind, title }: Show) =>
   `مرحبا باسل، شفت ${kind === 'set' ? 'تصاميم ' : ''}«${title}» بموقعك وبدي إشي زيه.`;

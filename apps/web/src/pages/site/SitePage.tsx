@@ -97,7 +97,7 @@ export function SitePage() {
           </Chapter>
 
           <Chapter chapter={LOOK} className="deep">
-            <RowHead title="سوشيال ميديا">كل مشروع إله شكله. تصميم إسلام غنيم.</RowHead>
+            <RowHead title="سوشيال ميديا">كل مشروع إله شكله.</RowHead>
             <Row label="سوشيال ميديا" shows={DESIGNS} size="projects" />
             <RowHead title="أغلفة الريلز">أول لقطة بتنشاف.</RowHead>
             <Row label="أغلفة الريلز" shows={COVERS} size="covers" />

@@ -11,7 +11,7 @@ Arabic, right to left, and made for the phone first. Its idea: the five dots of 
 3. **Editing:** «شغّل الطبقات», one shot of an ad with a layer more at each step, then the works of kind `editing`.
 4. **Motion graphics:** the works of kind `motion`.
 5. **AI:** the works of kind `people`, then `characters`.
-6. **Visual identity:** the social media designs by project, credited to their designer, then the reels' covers. Fixed content.
+6. **Visual identity:** the social media designs by project, then the reels' covers. Fixed content.
 7. **The template:** the visitor writes a name, and its dots move as the owner's do.
 8. **The closing:** the owner's photo, WhatsApp, the CV, and the email.
 

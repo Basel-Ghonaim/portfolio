@@ -4,15 +4,12 @@ import { media } from './media.ts';
 // The last chapter's two rows. A work that may not be shown yet is not named here: the repository is
 // as public as the page.
 
-const CREDIT = 'تصميم إسلام غنيم.';
-
 /** One client's posts. The first few stand for it in the row, and a tap opens them all. */
 const project = (key: string, title: string, order: readonly number[], tall = false): Show => ({
   kind: 'set',
   key,
   title,
   line: `${String(order.length)} بوستات`,
-  credit: CREDIT,
   images: order.map((number) => media(`${key}${String(number)}.jpg`)),
   tall,
 });

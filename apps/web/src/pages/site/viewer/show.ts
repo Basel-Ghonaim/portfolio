@@ -5,8 +5,6 @@ type Named = {
   title: string;
   /** What it is and for whom, under the title. */
   line: string;
-  /** Whose work it is, when it is not the owner's. */
-  credit?: string;
 };
 
 /** Something a row shows and the viewer opens: a video, a cover, or one project's designs. */
