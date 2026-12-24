@@ -12,7 +12,15 @@ datasource db {
   provider = "postgresql"
 }
 
-/// The same values as SECTORS in @portfolio/shared/works.
+/// The same values as KINDS in @portfolio/shared/works.
+enum Kind {
+  editing
+  motion
+  people
+  characters
+}
+
+/// What a work was sorted by before its kind. Nothing reads it; a later migration drops it.
 enum Sector {
   restaurant
   education
@@ -25,9 +33,13 @@ model Work {
   id          Int      @id @default(autoincrement())
   title       String   @db.VarChar(80)
   client      String?  @db.VarChar(60)
-  sector      Sector
+  kind        Kind     @default(editing)
+  /// Unused. Its default keeps every row readable by the code that came before `kind`.
+  sector      Sector   @default(company)
   description String?  @db.VarChar(200)
   videoUrl    String   @map("video_url")
+  /// A light, silent clip for the work's row.
+  clipUrl     String?  @map("clip_url")
   coverUrl    String   @map("cover_url")
   /// The video's size in pixels.
   width       Int

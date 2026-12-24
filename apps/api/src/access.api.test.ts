@@ -36,9 +36,10 @@ const ADMIN = '/api/v1/admin';
 const WORK = {
   title: 'changed',
   client: null,
-  sector: 'store',
+  kind: 'motion',
   description: null,
   videoUrl: '/media/v.mp4',
+  clipUrl: null,
   coverUrl: '/media/c.jpg',
   width: 720,
   height: 1280,
@@ -102,7 +103,7 @@ async function call({ method, path, body }: Endpoint, headers: Record<string, st
 
 beforeEach(async () => {
   await db.work.deleteMany();
-  const row = { ...WORK, sector: 'store' as const };
+  const row = { ...WORK, kind: 'motion' as const };
   await db.work.createMany({
     data: [
       { ...row, title: 'first', position: 1 },

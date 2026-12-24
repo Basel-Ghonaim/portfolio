@@ -5,6 +5,7 @@ import componentsCss from './components.css?raw';
 import fontsCss from './fonts.css?raw';
 import primitivesCss from './primitives.css?raw';
 import semanticCss from './semantic.css?raw';
+import siteCss from './site.css?raw';
 import tailwindCss from './tailwind.css?raw';
 import typographyCss from './typography.css?raw';
 
@@ -18,6 +19,7 @@ const STYLESHEETS: Record<string, string> = {
   './semantic.css': semanticCss,
   './components.css': componentsCss,
   './typography.css': typographyCss,
+  './site.css': siteCss,
 };
 
 function compileEntry() {

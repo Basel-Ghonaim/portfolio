@@ -9,6 +9,7 @@
 @import './semantic.css';
 @import './components.css';
 @import './typography.css';
+@import './site.css';
 
 /* Class strings in tests only exercise code, so they must not add rules to the site's stylesheet. */
 @source not '../../../**/*.test.{ts,tsx}';

@@ -25,7 +25,7 @@ const badgeVariants = cva(
 
 export type BadgeProps = ComponentProps<'span'> & VariantProps<typeof badgeVariants>;
 
-/** A short label for a state or a category, such as a work's sector. */
+/** A short label for a state or a category, such as a work's kind. */
 export function Badge({ className, variant, ...props }: BadgeProps) {
   return (
     <span

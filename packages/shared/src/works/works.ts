@@ -1,10 +1,10 @@
 // A work: one video the owner made, as the database, the API, and both pages know it
 // (docs/product.md). Types and constants only, so the public page can import them for free.
 
-/** The sectors a work belongs to, in the order the public page shows them. */
-export const SECTORS = ['restaurant', 'education', 'store', 'company'] as const;
+/** The kinds a work belongs to, in the order the public page shows them. Each is a row there. */
+export const KINDS = ['editing', 'motion', 'people', 'characters'] as const;
 
-export type Sector = (typeof SECTORS)[number];
+export type Kind = (typeof KINDS)[number];
 
 /** The longest text each field holds: the dashboard's form and the server both keep to it. */
 export const WORK_LIMITS = { title: 80, client: 60, description: 200 } as const;
@@ -13,9 +13,11 @@ export const WORK_LIMITS = { title: 80, client: 60, description: 200 } as const;
 export type WorkFields = {
   title: string;
   client: string | null;
-  sector: Sector;
+  kind: Kind;
   description: string | null;
   videoUrl: string;
+  /** A light, silent clip for the work's row; null when the row shows the cover alone. */
+  clipUrl: string | null;
   coverUrl: string;
   /** The video's size in pixels, read from the uploaded file: a card takes its shape from it. */
   width: number;
@@ -38,9 +40,10 @@ export type PublicWork = Pick<
   | 'id'
   | 'title'
   | 'client'
-  | 'sector'
+  | 'kind'
   | 'description'
   | 'videoUrl'
+  | 'clipUrl'
   | 'coverUrl'
   | 'width'
   | 'height'

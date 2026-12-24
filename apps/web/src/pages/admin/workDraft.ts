@@ -1,7 +1,7 @@
 // What the form holds while it is typed: its checks, what it sends, and the copy kept in the tab.
 import type { UploadKind } from '@portfolio/shared/admin';
 import type { FieldErrorCode } from '@portfolio/shared/core';
-import { WORK_LIMITS, type Sector, type Work, type WorkFields } from '@portfolio/shared/works';
+import { WORK_LIMITS, type Kind, type Work, type WorkFields } from '@portfolio/shared/works';
 
 import { FIELD_ERROR_WORDS } from './words.ts';
 
@@ -9,17 +9,18 @@ import { FIELD_ERROR_WORDS } from './words.ts';
 export type FormTarget = 'new' | number;
 
 export type Draft = {
-  video: { url: string; width: number; height: number } | null;
+  /** A new video has no clip of its own, so its row shows the cover. */
+  video: { url: string; clipUrl: string | null; width: number; height: number } | null;
   coverUrl: string | null;
   title: string;
   client: string;
-  sector: Sector | null;
+  kind: Kind | null;
   description: string;
   visible: boolean;
 };
 
 /** The fields that can be wrong, in the form's order: the first wrong one takes the focus. */
-export const FORM_FIELDS = ['video', 'cover', 'title', 'client', 'sector', 'description'] as const;
+export const FORM_FIELDS = ['video', 'cover', 'title', 'client', 'kind', 'description'] as const;
 
 export type FormField = (typeof FORM_FIELDS)[number];
 
@@ -31,7 +32,7 @@ const EMPTY: Draft = {
   coverUrl: null,
   title: '',
   client: '',
-  sector: null,
+  kind: null,
   description: '',
   visible: false,
 };
@@ -39,11 +40,16 @@ const EMPTY: Draft = {
 export function draftOf(work: Work | undefined): Draft {
   if (work === undefined) return EMPTY;
   return {
-    video: { url: work.videoUrl, width: work.width, height: work.height },
+    video: {
+      url: work.videoUrl,
+      clipUrl: work.clipUrl,
+      width: work.width,
+      height: work.height,
+    },
     coverUrl: work.coverUrl,
     title: work.title,
     client: work.client ?? '',
-    sector: work.sector,
+    kind: work.kind,
     description: work.description ?? '',
     visible: work.visible,
   };
@@ -55,7 +61,7 @@ export function sameDraft(a: Draft, b: Draft): boolean {
     a.coverUrl === b.coverUrl &&
     a.title === b.title &&
     a.client === b.client &&
-    a.sector === b.sector &&
+    a.kind === b.kind &&
     a.description === b.description &&
     a.visible === b.visible
   );
@@ -69,7 +75,7 @@ export function problemsIn(draft: Draft, uploads: Record<UploadKind, string>): P
   if (uploads.cover === 'failed') problems.cover = 'ما انرفع الغلاف. جرّب مرة ثانية أو ألغِ رفعه.';
   else if (draft.coverUrl === null && uploads.cover !== 'sending') problems.cover = 'اختر الغلاف.';
   if (draft.title.trim() === '') problems.title = 'اكتب العنوان.';
-  if (draft.sector === null) problems.sector = 'اختر المجال.';
+  if (draft.kind === null) problems.kind = 'اختر النوع.';
   for (const field of ['title', 'client', 'description'] as const) {
     if (draft[field].trim().length > WORK_LIMITS[field]) {
       problems[field] = `النص أطول من ${String(WORK_LIMITS[field])} حرف. اختصره.`;
@@ -80,13 +86,14 @@ export function problemsIn(draft: Draft, uploads: Record<UploadKind, string>): P
 
 /** The draft as the API takes it, or null while a required part is missing. */
 export function fieldsOf(draft: Draft): WorkFields | null {
-  if (draft.video === null || draft.coverUrl === null || draft.sector === null) return null;
+  if (draft.video === null || draft.coverUrl === null || draft.kind === null) return null;
   return {
     title: draft.title.trim(),
     client: draft.client.trim() || null,
-    sector: draft.sector,
+    kind: draft.kind,
     description: draft.description.trim() || null,
     videoUrl: draft.video.url,
+    clipUrl: draft.video.clipUrl,
     coverUrl: draft.coverUrl,
     width: draft.video.width,
     height: draft.video.height,
@@ -103,12 +110,13 @@ export function changesIn(work: Work, fields: WorkFields): Partial<WorkFields> {
 
 const FIELD_OF: Record<string, FormField> = {
   videoUrl: 'video',
+  clipUrl: 'video',
   width: 'video',
   height: 'video',
   coverUrl: 'cover',
   title: 'title',
   client: 'client',
-  sector: 'sector',
+  kind: 'kind',
   description: 'description',
 };
 
@@ -128,7 +136,7 @@ export function problemsFrom(errors: Record<string, FieldErrorCode[]>): Problems
 
 // The draft is kept in the tab, so signing in again or a reload loses nothing typed. A browser that
 // refuses storage only loses that.
-const DRAFT_KEY = 'admin-draft';
+const DRAFT_KEY = 'admin-draft-2';
 
 type KeptDraft = { target: FormTarget; draft: Draft };
 

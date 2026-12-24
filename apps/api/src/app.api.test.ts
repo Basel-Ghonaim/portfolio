@@ -32,7 +32,7 @@ const row = (title: string, position: number, visible: boolean) => ({
   title,
   position,
   visible,
-  sector: 'store' as const,
+  kind: 'motion' as const,
   videoUrl: '/media/v.mp4',
   coverUrl: '/media/c.jpg',
   width: 720,
@@ -79,11 +79,12 @@ describe('the public works', () => {
     expect(Object.keys(data[0] ?? {}).sort()).toEqual(
       [
         'client',
+        'clipUrl',
         'coverUrl',
         'description',
         'height',
         'id',
-        'sector',
+        'kind',
         'title',
         'videoUrl',
         'width',

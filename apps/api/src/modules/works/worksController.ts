@@ -1,5 +1,5 @@
 import type { WorkFields, WorksOrder } from '@portfolio/shared/works';
-import { SECTORS, WORK_LIMITS } from '@portfolio/shared/works';
+import { KINDS, WORK_LIMITS } from '@portfolio/shared/works';
 import type { RequestHandler } from 'express';
 import { z } from 'zod';
 
@@ -45,9 +45,10 @@ function workSchema(cloudName: string | undefined) {
   return z.strictObject({
     title: text(WORK_LIMITS.title).min(1, 'required'),
     client: optionalText(WORK_LIMITS.client),
-    sector: z.enum(SECTORS, { error: missingOr('invalid_choice') }),
+    kind: z.enum(KINDS, { error: missingOr('invalid_choice') }),
     description: optionalText(WORK_LIMITS.description),
     videoUrl: address,
+    clipUrl: address.nullable(),
     coverUrl: address,
     width: pixels,
     height: pixels,

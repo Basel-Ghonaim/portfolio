@@ -1,14 +1,14 @@
 // The Arabic words more than one part of the dashboard says.
 import type { FieldErrorCode } from '@portfolio/shared/core';
-import type { Sector } from '@portfolio/shared/works';
+import type { Kind } from '@portfolio/shared/works';
 
 import type { Failure } from './client.ts';
 
-export const SECTOR_NAMES: Record<Sector, string> = {
-  restaurant: 'مطعم',
-  education: 'تعليم',
-  store: 'متجر',
-  company: 'شركة',
+export const KIND_NAMES: Record<Kind, string> = {
+  editing: 'مونتاج',
+  motion: 'موشن جرافيك',
+  people: 'شخصيات زي الحقيقية',
+  characters: 'شخصيات إلكترونية',
 };
 
 export const RETRY = 'جرّب مرة ثانية';
