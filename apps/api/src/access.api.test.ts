@@ -95,9 +95,8 @@ const works = () => db.work.findMany({ orderBy: { id: 'asc' } });
 /** Sends the endpoint's request with these headers. */
 async function call({ method, path, body }: Endpoint, headers: Record<string, string>) {
   const ids = (await works()).map(({ id }) => id);
-  const pending = request(app)
-    [method](path.replace(':id', String(ids[0])))
-    .set(headers);
+  const url = path.replace(':id', String(ids[0]));
+  const pending = request(app)[method](url).set(headers);
   return body ? pending.send(body(ids)) : pending;
 }
 

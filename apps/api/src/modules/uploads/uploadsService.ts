@@ -26,6 +26,7 @@ export function createUploadsService(cloudinary: AdminSettings['cloudinary']) {
       const text = Object.entries(signed)
         .map(([name, value]) => `${name}=${value}`)
         .join('&');
+      // SHA-1 is Cloudinary's rule, not a choice made here.
       const signature = createHash('sha1').update(`${text}${apiSecret}`).digest('hex');
       return {
         url: `https://api.cloudinary.com/v1_1/${cloudName}/${resource}/upload`,

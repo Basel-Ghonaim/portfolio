@@ -56,9 +56,8 @@ async function asOwner(
   body?: object,
   cookie = sessionCookie(),
 ) {
-  const pending = request(app)
-    [method](`${ADMIN}${path}`)
-    .set({ ...OWN_ORIGIN, Cookie: cookie });
+  const headers = { ...OWN_ORIGIN, Cookie: cookie };
+  const pending = request(app)[method](`${ADMIN}${path}`).set(headers);
   const response = await (body ? pending.send(body) : pending);
   const answer = response.body as { data?: unknown; error?: { type: string; errors?: unknown } };
   return { status: response.status, data: answer.data, error: answer.error };
