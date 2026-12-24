@@ -6,7 +6,7 @@ import { Works } from './works/Works.tsx';
 
 import './site.css';
 
-/** The public page: what the owner does, shown on one video, then the works, and how to reach him. */
+/** The public page: what the owner does, shown on one video, then the works, the services, and the contact. */
 export function SitePage() {
   return (
     <div className="site-page mx-auto max-w-6xl">
