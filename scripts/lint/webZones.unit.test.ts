@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { FIXTURES, importing, problemsOf } from './probe.ts';
 
-// L1–L3 (docs/frontend/architecture.md §1, §2, §8) and L7 (no cycles), on the fixture's web app.
+// L1–L3 and L7 (no cycles), on the fixture's web app.
 
 const ZONES = 'boundaries/dependencies';
 
@@ -43,7 +43,6 @@ describe('the web zone rule', () => {
   ])('refuses %s', async (_case, file, source, verdict) => {
     const problems = await problemsOf(`apps/web/src/${file}`, importing(source));
     expect(problems).toEqual([expect.stringContaining(`${ZONES}: ${verdict}`)]);
-    expect(problems[0]).toContain('docs/frontend/architecture.md');
   });
 
   it.each([

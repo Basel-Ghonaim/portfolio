@@ -2,8 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 
-// check:conflicts: no merge-conflict marker anywhere in the repository (docs/development/harness.md
-// §4). It lists the files from the repository's root, whatever directory it runs from, and includes
+// check:conflicts: no merge-conflict marker anywhere in the repository. It lists the files from the repository's root, whatever directory it runs from, and includes
 // new files that are not yet staged. A `=======` line counts only inside a conflict, so a Markdown
 // setext heading stays legal.
 
@@ -80,7 +79,7 @@ function main() {
   if (hits.length > 0) {
     const files = new Set(hits.map((hit) => hit.file)).size;
     console.error(
-      `\n${String(hits.length)} conflict marker(s) in ${String(files)} file(s). No merge-conflict marker may remain (docs/development/harness.md §4).`,
+      `\n${String(hits.length)} conflict marker(s) in ${String(files)} file(s). No merge-conflict marker may remain.`,
     );
     process.exitCode = 1;
   } else {

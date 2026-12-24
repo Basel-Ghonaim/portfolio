@@ -1,4 +1,4 @@
-# The post-deploy smoke test (docs/development/deployment.md; docs/development/harness.md §4). Vercel
+# The post-deploy smoke test (docs/development/deployment.md). Vercel
 # sends repository_dispatch after each deployment, preview and production alike; only production is
 # checked, at its production domain, never the deployment's own URL. A failure opens an issue
 # assigned to the owner, or comments on the open one: a run Vercel triggers emails nobody.

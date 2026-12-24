@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { importing, problemsOf } from './probe.ts';
 
-// L8 (docs/architecture/shared-package.md §3, rule 3) on the fixture's shared package, and L9 (rule 4,
+// L8 on the fixture's shared package, and L9 (rule 4,
 // and the apps never import each other) on the fixture's apps.
 
 const BOUNDARIES = 'boundaries/dependencies';
@@ -33,7 +33,6 @@ describe('the shared package rule', () => {
   ])('refuses %s', async (_case, file, source, verdict) => {
     const problems = await problemsOf(`packages/shared/src/${file}`, importing(source));
     expect(problems).toEqual([expect.stringContaining(`${BOUNDARIES}: ${verdict}`)]);
-    expect(problems[0]).toContain('docs/architecture/shared-package.md');
   });
 
   it.each([

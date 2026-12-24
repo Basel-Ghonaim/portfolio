@@ -1,14 +1,12 @@
-// The post-deploy smoke test (docs/development/deployment.md; docs/development/harness.md §4): run
-// as `npm run smoke -- <base URL>`. It checks that the function starts and reaches its database
-// (/health), and that both home pages go through Express, with the language and the direction on
-// <html>. A network error or a 5xx is retried once after 10 seconds, so a cold function and a waking
-// database are not a false alarm. It has no dependency, so the workflow runs it without an install.
+// The post-deploy smoke test (docs/development/deployment.md): run as `npm run smoke -- <base URL>`.
+// It checks that the function starts and reaches its database (/health), and that the public page
+// goes through Express, which puts the works in it. A network error or a 5xx is retried once after 10
+// seconds, so a cold function and a waking database are not a false alarm. It has no dependency, so
+// the workflow runs it without an install.
 
 export type Fetched = { status: number; contentType: string; body: string };
 export type Problem = { what: string; fix: string };
-type Language = 'en' | 'ar';
 
-const DIRECTION: Record<Language, 'ltr' | 'rtl'> = { en: 'ltr', ar: 'rtl' };
 const TIMEOUT_MS = 15_000;
 const RETRY_WAIT_MS = 10_000;
 
@@ -41,8 +39,8 @@ function attributeOf(tag: string, name: string): string | undefined {
   return new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, 'i').exec(tag)?.[1];
 }
 
-/** The problem with a home page, if any: HTML, with `lang` and `dir` set for `language`. */
-export function checkPage(response: Fetched, language: Language): Problem | undefined {
+/** The problem with the public page, if any: Arabic HTML, with the works the server puts in it. */
+export function checkPage(response: Fetched): Problem | undefined {
   if (response.status !== 200) {
     return { what: `answered ${String(response.status)}, not 200`, fix: PAGE_FIX };
   }
@@ -51,14 +49,13 @@ export function checkPage(response: Fetched, language: Language): Problem | unde
   }
   const tag = HTML_START_TAG.exec(response.body)?.[0];
   if (tag === undefined) return { what: 'has no <html> start tag', fix: PAGE_FIX };
-  const lang = attributeOf(tag, 'lang');
-  const dir = attributeOf(tag, 'dir');
-  if (lang === language && dir === DIRECTION[language]) return undefined;
-  const found = `lang="${lang ?? ''}" dir="${dir ?? ''}"`;
-  return {
-    what: `<html> has ${found}, not lang="${language}" dir="${DIRECTION[language]}"`,
-    fix: PAGE_FIX,
-  };
+  if (attributeOf(tag, 'lang') !== 'ar' || attributeOf(tag, 'dir') !== 'rtl') {
+    return { what: '<html> does not have lang="ar" dir="rtl"', fix: PAGE_FIX };
+  }
+  if (!response.body.includes('id="works-data"')) {
+    return { what: 'holds no works data', fix: PAGE_FIX };
+  }
+  return undefined;
 }
 
 /** Whether an attempt is worth one retry: no answer, or a server error. */
@@ -97,8 +94,7 @@ function describeFailure(error: Error): string {
 
 const CHECKS: { path: string; check: (response: Fetched) => Problem | undefined }[] = [
   { path: '/health', check: checkHealth },
-  { path: '/en', check: (response) => checkPage(response, 'en') },
-  { path: '/ar', check: (response) => checkPage(response, 'ar') },
+  { path: '/', check: checkPage },
 ];
 
 async function main() {
@@ -130,7 +126,7 @@ async function main() {
   }
   if (failed > 0) {
     console.error(
-      `\n${String(failed)} of ${String(CHECKS.length)} smoke checks failed. The deployment must answer /health and both home pages (docs/development/harness.md §4).`,
+      `\n${String(failed)} of ${String(CHECKS.length)} smoke checks failed. The deployment must answer /health and the public page.`,
     );
     process.exitCode = 1;
   } else {

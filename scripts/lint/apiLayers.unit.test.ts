@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { importing, problemsOf } from './probe.ts';
 
-// L4–L6 (docs/backend/conventions.md §1–3, docs/development/engineering-principles.md §4), on the
+// L4–L6, on the
 // fixture's API.
 
 const BOUNDARIES = 'boundaries/dependencies';
@@ -40,7 +40,6 @@ describe('the module rule', () => {
   ])('refuses %s', async (_case, file, source, verdict) => {
     const problems = await problemsOf(`apps/api/src/${file}`, importing(source));
     expect(problems).toEqual([expect.stringContaining(`${BOUNDARIES}: ${verdict}`)]);
-    expect(problems[0]).toContain('docs/backend/conventions.md');
   });
 
   it.each([
@@ -79,7 +78,6 @@ describe('the layer rule', () => {
     expect(problems).toEqual([
       expect.stringContaining(`${BOUNDARIES}: A ${layer} file imports only ${allowed}`),
     ]);
-    expect(problems[0]).toContain('docs/backend/conventions.md §2');
   });
 
   it.each([
