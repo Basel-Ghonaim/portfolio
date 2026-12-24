@@ -1,5 +1,5 @@
 /*
- * The self-hosted font (docs/frontend/design-system/typography.md): IBM Plex Sans Arabic, installed
+ * The self-hosted font: IBM Plex Sans Arabic, installed
  * from @fontsource/ibm-plex-sans-arabic (OFL-1.1, its licence in the package). Nine faces, weights
  * 400, 500, and 600 for the arabic, latin, and latin-ext subsets, woff2 only. Each unicode-range is
  * the package's own for version 5, so a page downloads only the subsets its text uses, and

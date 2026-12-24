@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import primitivesCss from './primitives.css?raw';
 import semanticCss from './semantic.css?raw';
 import tailwindCss from './tailwind.css?raw';
-import { THEMES, type Theme } from './themes';
 import typographyCss from './typography.css?raw';
 
-// Every role of docs/frontend/design-system/tokens.md, and the tokens semantic.css resolves per theme
-// besides them.
+// The site has one theme. The checks still name it, so a second one would be a line here.
+const THEMES = ['dark'] as const;
+type Theme = (typeof THEMES)[number];
+
+// Every role, and the tokens semantic.css resolves besides them.
 const ROLES = [
   'background',
   'foreground',
@@ -22,6 +24,10 @@ const ROLES = [
   'primary',
   'primary-foreground',
   'primary-hover',
+  'main-action',
+  'main-action-foreground',
+  'main-action-hover',
+  'spark',
   'secondary',
   'secondary-foreground',
   'accent',
@@ -98,7 +104,7 @@ const CONTRAST_PAIRS: Pair[] = [
     minimum: TEXT,
   })),
   ...each(
-    ['muted-foreground', 'primary', 'destructive', 'success', 'info'],
+    ['muted-foreground', 'primary', 'spark', 'destructive', 'success', 'info'],
     [...GROUND_SURFACES, 'muted'],
     TEXT,
   ),
@@ -107,6 +113,7 @@ const CONTRAST_PAIRS: Pair[] = [
   ...each(['muted-foreground'], ['hover'], TEXT),
   // A state keeps its surface's text: the primary label on its hover, a control's over the wash.
   { text: 'primary-foreground', surface: 'primary-hover', minimum: TEXT },
+  { text: 'main-action-foreground', surface: 'main-action-hover', minimum: TEXT },
   { text: 'foreground', surface: 'hover-on-muted', over: 'muted', minimum: TEXT },
   { text: 'foreground', surface: 'hover-on-muted', over: 'hover', minimum: TEXT },
 
@@ -134,8 +141,6 @@ const FILLS = [
   // A ghost control inside a hovered row.
   { fill: 'hover-on-muted', ground: 'hover', minimum: SEEN },
   ...['card', 'background'].map((ground) => ({ fill: 'skeleton', ground, minimum: SEEN })),
-  // On a card only: on the page, the light theme's temporary tint measures 1.14:1. The colour
-  // identity's values decide whether the page is added as a ground.
   { fill: 'accent', ground: 'card', minimum: SELECTED_SEEN },
 ];
 
@@ -163,7 +168,7 @@ function customProperties(css: string, selector: string): Map<string, string> {
 
 const primitives = customProperties(primitivesCss, ':root');
 const themes = Object.fromEntries(
-  THEMES.map((theme) => [theme, customProperties(semanticCss, `[data-theme='${theme}']`)]),
+  THEMES.map((theme) => [theme, customProperties(semanticCss, ':root')]),
 ) as Record<Theme, Map<string, string>>;
 
 const withoutComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -390,41 +395,26 @@ describe('the measures', () => {
   });
 
   it('mixes in OKLab as CSS color-mix does', () => {
-    expect(toHex(resolveValue('light', 'color-mix(in oklab, #ffffff, #000000)'))).toBe('#636363');
-    const wash = resolveValue('light', 'color-mix(in oklab, #ff0000 40%, transparent)');
+    expect(toHex(resolveValue('dark', 'color-mix(in oklab, #ffffff, #000000)'))).toBe('#636363');
+    const wash = resolveValue('dark', 'color-mix(in oklab, #ff0000 40%, transparent)');
     expect([toHex(wash), wash.alpha]).toEqual(['#ff0000', 0.4]);
   });
 
   it('turns a chromatic OKLab mix back to sRGB as Chrome paints it', () => {
     // The pixel Chrome painted for this mix, read from the screen rather than computed by this
     // code: it pins the inverse's chroma terms, which a grey and a clamped red cannot.
-    const mix = resolveValue('light', 'color-mix(in oklab, #5a2a59 30%, #3f1b3e)');
+    const mix = resolveValue('dark', 'color-mix(in oklab, #5a2a59 30%, #3f1b3e)');
     expect(toHex(mix)).toBe('#471f46');
   });
 
   it('refuses a mix in OKLCH, where Chrome drops a near-grey’s hue', () => {
-    expect(() => resolveValue('light', 'color-mix(in oklch, #1a1f25, #f7fbff 18%)')).toThrow(
+    expect(() => resolveValue('dark', 'color-mix(in oklch, #1a1f25, #f7fbff 18%)')).toThrow(
       'Unsupported mix',
     );
   });
 });
 
-describe('theme key parity', () => {
-  it('defines a rule for exactly the themes the layer exports', () => {
-    const defined = Array.from(
-      semanticCss.matchAll(/\[data-theme='([^']+)'\]\s*\{/g),
-      ([, theme]) => theme,
-    );
-    expect(defined.sort()).toEqual([...THEMES].sort());
-  });
-
-  it('gives every theme exactly the same keys', () => {
-    const [first, ...others] = THEMES;
-    for (const theme of others) {
-      expect([...themes[theme].keys()].sort()).toEqual([...themes[first].keys()].sort());
-    }
-  });
-
+describe('the theme', () => {
   it.each(THEMES)('resolves every role and themed token in the %s theme', (theme) => {
     const missing = [...ROLES, ...THEMED_TOKENS].filter((key) => !themes[theme].has(key));
     expect(missing).toEqual([]);

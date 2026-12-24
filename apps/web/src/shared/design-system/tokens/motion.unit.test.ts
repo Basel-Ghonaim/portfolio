@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import primitivesCss from './primitives.css?raw';
 import tailwindCss from './tailwind.css?raw';
 
-// Reduced motion (docs/frontend/design-system/tokens.md): under prefers-reduced-motion: reduce, the
+// Reduced motion: under prefers-reduced-motion: reduce, the
 // duration tokens are zero, so every transition bound to them stops, and a guard in the base layer
 // stops what the tokens do not reach (keyframe animations, a transition given its own duration or
 // delay, and smooth scrolling).

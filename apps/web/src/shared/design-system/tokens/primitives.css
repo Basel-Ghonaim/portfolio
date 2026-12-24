@@ -1,13 +1,7 @@
 /*
- * TEMPORARY COLOUR VALUES. These are starting values that keep the structure working and tested.
- * The portfolio's own colour identity replaces them before launch, mainly by changing the
- * primitives here; the semantic mapping stays (docs/frontend/design-system/tokens.md#7-temporary-values).
- */
-
-/*
- * The primitive tier: raw scales that carry no meaning (docs/frontend/design-system/tokens.md).
- * This is the only file that holds raw palette, radius, shadow, motion, and layer values. Only
- * semantic.css binds a primitive; components and pages bind the semantic roles.
+ * The primitive tier: raw scales that carry no meaning. This is the only file that holds raw palette,
+ * radius, shadow, motion, and layer values, so a new colour identity changes this file alone. Only
+ * semantic.css and components.css bind a primitive; components and pages bind the semantic roles.
  */
 :root {
   /* Six ramps of eleven steps each, and white. The brand ramp resolves the selected tint. */

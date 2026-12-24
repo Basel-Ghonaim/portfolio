@@ -7,7 +7,7 @@ type DirectionProviderProps = {
 };
 
 /**
- * Gives the layer's Radix-based components the reading direction (docs/frontend/localisation.md §2).
+ * Gives the layer's Radix-based components the reading direction.
  * The app mounts one at the root, from the page's language; a subtree shown in the other direction
  * nests its own.
  */

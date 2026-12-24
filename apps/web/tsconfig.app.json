@@ -10,7 +10,7 @@
     // Its source names its own files with .ts, which a program that never emits may import.
     "customConditions": ["@portfolio/source"],
     "allowImportingTsExtensions": true,
-    // The zones of docs/frontend/architecture.md §1.
+    // The zones, whose imports go one way: app, pages, features, shared.
     "paths": {
       "@app/*": ["./src/app/*"],
       "@pages/*": ["./src/pages/*"],

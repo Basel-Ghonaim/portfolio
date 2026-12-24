@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-// budget: the public site's initial JavaScript is at most 150 KB gzip
-// (docs/frontend/architecture.md §9). The initial JavaScript is the entry chunk of index.html and
+// budget: the public site's initial JavaScript is at most 150 KB gzip.
+// The initial JavaScript is the entry chunk of index.html and
 // every chunk it imports statically, read from the build's manifest. A dynamic import() is a later
 // download, so it never counts.
 
@@ -11,8 +11,7 @@ import { gzipSync } from 'node:zlib';
 export const BUDGET_BYTES = 150 * 1000;
 
 const ENTRY = 'index.html';
-const FIX =
-  'move the code behind a dynamic import(), or remove the dependency (docs/frontend/architecture.md §9)';
+const FIX = 'move the code behind a dynamic import(), or remove the dependency';
 
 /** One entry of Vite's build manifest (dist/.vite/manifest.json). */
 export type ManifestChunk = { file: string; imports?: string[]; dynamicImports?: string[] };
