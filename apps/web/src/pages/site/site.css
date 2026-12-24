@@ -127,6 +127,12 @@
     margin-block: auto;
   }
 
+  /* On a short screen the name gives way, so the words under it stay clear of the bar. 280px is what
+     the rest of the opening takes, and 0.8825 the name's width over its height. */
+  .on-two {
+    inline-size: clamp(200px, (100svh - 280px) * 0.8825, 100%);
+  }
+
   .on-one {
     display: none;
   }
@@ -243,6 +249,8 @@
     min-inline-size: 100%;
     padding: 44px var(--pad) 0;
     overflow: hidden;
+    /* Hidden alone would make the row a scroller of its own, and its works would snap to nothing. */
+    overflow: clip;
   }
 
   /* Over the works for its key, under them for its path. It takes no tap. */
@@ -880,7 +888,7 @@
       visibility 0.15s;
   }
 
-  .map-stops.open {
+  .map-stops.shown {
     visibility: visible;
     opacity: 1;
   }

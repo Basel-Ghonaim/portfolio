@@ -74,7 +74,7 @@ export function SectionMap({ stops, place, isResting }: SectionMapProps) {
             ))}
         </span>
       </button>
-      <ol id={listId} className={isOpen ? 'map-stops open' : 'map-stops'}>
+      <ol id={listId} className={isOpen ? 'map-stops shown' : 'map-stops'}>
         {stops.map(({ id, name, isChapter }) => (
           <li key={id}>
             <a

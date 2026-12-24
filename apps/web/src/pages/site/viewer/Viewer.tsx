@@ -126,6 +126,7 @@ function Whole({ show }: { show: Show }) {
       loop
       playsInline
       preload="metadata"
+      autoPlay={failed && !isStill()}
       onError={() => {
         setFailed(true);
       }}
