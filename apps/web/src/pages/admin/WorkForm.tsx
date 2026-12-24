@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import type { UploadedFile } from '@portfolio/shared/admin';
-import { SECTORS, WORK_LIMITS, type Work } from '@portfolio/shared/works';
+import { KINDS, WORK_LIMITS, type Work } from '@portfolio/shared/works';
 import { Button, ChevronStartIcon, cn } from '@shared/design-system';
 import {
   Alert,
@@ -24,7 +24,7 @@ import { UploadField } from './UploadField.tsx';
 import type { FormRoute } from './useFormRoute.ts';
 import { useLatestState } from './useLatestState.ts';
 import { useUpload } from './useUpload.ts';
-import { FAILURE_WORDS, SECTOR_NAMES } from './words.ts';
+import { FAILURE_WORDS, KIND_NAMES } from './words.ts';
 import {
   changesIn,
   draftOf,
@@ -88,7 +88,7 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
 
   const video = useUpload('video', {
     onDone: ({ secure_url: url, width, height }: UploadedFile) => {
-      edit('video', { video: { url, width, height } });
+      edit('video', { video: { url, clipUrl: null, width, height } });
     },
     onSignedOut: signedOut,
   });
@@ -293,21 +293,21 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
             />
           </Field>
 
-          <Field label="المجال" error={problems.sector}>
+          <Field label="النوع" error={problems.kind}>
             <Select
-              value={draft.sector ?? ''}
+              value={draft.kind ?? ''}
               onValueChange={(value) => {
-                const sector = SECTORS.find((known) => known === value);
-                if (sector !== undefined) edit('sector', { sector });
+                const kind = KINDS.find((known) => known === value);
+                if (kind !== undefined) edit('kind', { kind });
               }}
             >
-              <SelectTrigger data-field="sector">
-                <SelectValue placeholder="اختر المجال" />
+              <SelectTrigger data-field="kind">
+                <SelectValue placeholder="اختر النوع" />
               </SelectTrigger>
               <SelectContent>
-                {SECTORS.map((sector) => (
-                  <SelectItem key={sector} value={sector}>
-                    {SECTOR_NAMES[sector]}
+                {KINDS.map((kind) => (
+                  <SelectItem key={kind} value={kind}>
+                    {KIND_NAMES[kind]}
                   </SelectItem>
                 ))}
               </SelectContent>

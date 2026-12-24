@@ -2,7 +2,7 @@
 
 The portfolio of Basel Ghonaim, video editor and motion designer: one Arabic page for clients, made for the phone first, and one private page that manages its works.
 
-- **The public page** (`/`): one video whose layers are switched on one by one, from the raw footage to the finished ad; the works by sector, each playing in its place; the services; WhatsApp; and the CV.
+- **The public page** (`/`): the five dots of the owner's name lead to five chapters, one for each trade: writing, editing, motion graphics, AI, and visual identity. Then a template to try, WhatsApp, and the CV.
 - **The dashboard** (`/admin`): add, edit, reorder, and hide works, for the owner's GitHub account only.
 
 What it does, its one table, and its API are in [docs/product.md](docs/product.md).

@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- One language and one theme. The server adds the visible works to the public page's head. -->
-<html lang="ar" dir="rtl">
+<!-- One language. The server adds the visible works to the public page's head. -->
+<html lang="ar" dir="rtl" class="site">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -10,11 +10,16 @@
     <meta property="og:description" content="من الفكرة إلى فيديو جاهز للنشر، في مكان واحد." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ar_AR" />
-    <!-- The page's background, --background in the tokens. -->
-    <meta name="theme-color" content="#0d1217" />
+    <!-- The page's background, --site-ground in the tokens. -->
+    <meta name="theme-color" content="#e6e6e6" />
+    <script>
+      // The dashboard is served with this file too, and keeps its own dark theme (--background).
+      if (/^\/admin(\/|$)/.test(location.pathname)) {
+        document.documentElement.classList.remove('site');
+        document.querySelector('meta[name="theme-color"]').content = '#0d1217';
+      }
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <!-- Removed once the real works replace the temporary ones. -->
-    <meta name="robots" content="noindex" />
     <link rel="stylesheet" href="/src/shared/design-system/tokens/tailwind.css" />
   </head>
   <body>

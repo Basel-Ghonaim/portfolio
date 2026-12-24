@@ -8,12 +8,22 @@ const PUBLIC_FIELDS = {
   id: true,
   title: true,
   client: true,
-  sector: true,
+  kind: true,
   description: true,
   videoUrl: true,
+  clipUrl: true,
   coverUrl: true,
   width: true,
   height: true,
+} as const;
+
+// The dashboard's columns: the public ones, and the owner's own.
+const FIELDS = {
+  ...PUBLIC_FIELDS,
+  position: true,
+  visible: true,
+  createdAt: true,
+  updatedAt: true,
 } as const;
 
 const IN_ORDER: { position?: 'asc'; id?: 'asc' }[] = [{ position: 'asc' }, { id: 'asc' }];
@@ -43,7 +53,7 @@ export function createWorksRepository(db: Database) {
 
     /** Every work, in order. */
     listAll: async (): Promise<Work[]> =>
-      (await db.work.findMany({ orderBy: IN_ORDER })).map(toWork),
+      (await db.work.findMany({ orderBy: IN_ORDER, select: FIELDS })).map(toWork),
 
     /** Adds a work before every other. */
     create: (fields: WorkFields): Promise<Work> =>
@@ -51,12 +61,16 @@ export function createWorksRepository(db: Database) {
         await lockWorks(tx);
         const { _min: lowest } = await tx.work.aggregate({ _min: { position: true } });
         const position = (lowest.position ?? 1) - 1;
-        return toWork(await tx.work.create({ data: { ...fields, position } }));
+        return toWork(await tx.work.create({ data: { ...fields, position }, select: FIELDS }));
       }),
 
     /** Changes the given fields of a work, or answers undefined when there is no such work. */
     update: async (id: number, fields: Partial<WorkFields>): Promise<Work | undefined> => {
-      const [row] = await db.work.updateManyAndReturn({ where: { id }, data: fields });
+      const [row] = await db.work.updateManyAndReturn({
+        where: { id },
+        data: fields,
+        select: FIELDS,
+      });
       return row && toWork(row);
     },
 
@@ -75,7 +89,7 @@ export function createWorksRepository(db: Database) {
           UPDATE "works" SET "position" = "wanted"."position"
           FROM unnest(${ids}::int[]) WITH ORDINALITY AS "wanted" ("id", "position")
           WHERE "works"."id" = "wanted"."id"`;
-        return (await tx.work.findMany({ orderBy: IN_ORDER })).map(toWork);
+        return (await tx.work.findMany({ orderBy: IN_ORDER, select: FIELDS })).map(toWork);
       }),
   };
 }

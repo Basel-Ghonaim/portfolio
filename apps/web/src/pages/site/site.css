@@ -1,122 +1,1554 @@
 /*
- * The public page's geometry that no utility names: sizes taken from the screen's height, a card's
- * shape, the playhead, and the phone's safe area. Colours, type, and spacing stay in the classes.
+ * The public page's shapes and layout. Its colours and typeface are the tokens of
+ * design-system/tokens/site.css, read here through a few short names, which a dark chapter changes.
  */
-
-/* The sector chips jump; the design system's reduced-motion guard makes the jump instant. */
-html:has(.site-page) {
-  scroll-behavior: smooth;
+.site body {
+  overflow-x: hidden;
+  color: var(--site-black);
+  background: var(--site-ground);
+  font-family: var(--site-font);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* The gutters, wider where a phone on its side has a notch. */
 .site-page {
-  padding-inline: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
-}
+  --ink: var(--site-black);
+  --tip: var(--site-white);
+  --dot: var(--site-key);
+  --pad: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --gap: 84px;
+  --gem: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  /* A pointed bar: the keyframe stretched. */
+  --bar: polygon(20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%, 0 50%);
 
-/*
- * The opening. On a phone the statement and the button stand beside the video, so the header, the
- * video, all the tracks, and the WhatsApp button share one screen of 375 × 667: the video takes the
- * height that the rest (23.25rem) leaves, and never so much that the words beside it get cramped.
- */
-.site-opening {
-  --monitor-height: min(clamp(15rem, 100svh - 23.25rem, 34rem), (100vw - 11.5rem) * 16 / 9);
-
-  display: grid;
-  grid-template:
-    'statement monitor' 1fr
-    'action monitor' auto
-    'timeline timeline' auto / minmax(0, 1fr) auto;
-  gap: 0.75rem 1rem;
-}
-
-.site-statement {
-  grid-area: statement;
-}
-
-.site-monitor {
-  grid-area: monitor;
-  align-self: start;
-  block-size: var(--monitor-height);
-  aspect-ratio: 9 / 16;
-}
-
-.site-action {
-  grid-area: action;
-}
-
-.site-timeline {
-  grid-area: timeline;
-}
-
-/* Between the phone's two heading sizes, by the width beside the video and the screen's height. */
-@media (width < 48rem) {
-  .site-statement {
-    font-size: clamp(var(--type-heading-1-size), min(7.5vw, 5svh), var(--type-display-size));
+  button {
+    cursor: pointer;
+    text-align: inherit;
   }
-}
 
-/* A wide screen: the video at full height, and the timeline under the statement, beside it. */
-@media (width >= 64rem) {
-  .site-opening {
-    --monitor-height: clamp(27rem, 100svh - 11rem, 44rem);
-
-    grid-template:
-      'statement monitor' 1fr
-      'timeline monitor' auto
-      'action monitor' auto / minmax(0, 1fr) auto;
-    gap: 1.5rem 4rem;
+  h2 {
+    font-weight: 900;
+    font-size: clamp(47px, 13.4vw, 112px);
+    line-height: 1.2;
   }
-}
 
-/* A clip covers its track's dashed edge, and grows from the start of the time, on the left. */
-.site-clip {
-  inset: -1px;
-  transform-origin: 0 50%;
-}
-
-/* The player writes --playhead, from 0 to 1. The lane is a container, so 100cqi is its width. */
-.site-playhead-lane {
-  container-type: inline-size;
-}
-
-.site-playhead {
-  transform: translateX(calc(var(--playhead, 0) * 100cqi - 50%));
-}
-
-.site-playhead-grip {
-  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
-  transform: translateX(calc(var(--playhead, 0) * 100cqi - 50%));
-}
-
-/*
- * A work's card. On a phone its width follows its shape, large enough to judge the edit while the
- * next card still shows. On a wide screen every video in a row has one height, like frames on a strip,
- * and the card sets --ratio, its width over its height.
- */
-.site-card {
-  inline-size: 80%;
-}
-
-.site-card[data-shape='portrait'] {
-  inline-size: 66%;
-}
-
-.site-card[data-shape='landscape'] {
-  inline-size: 86%;
-}
-
-@media (width >= 48rem) {
-  .site-card,
-  .site-card[data-shape] {
-    inline-size: min(26rem * var(--ratio), 100%);
+  h3 {
+    font-weight: 900;
+    font-size: clamp(29px, 8vw, 50px);
+    line-height: 1.28;
   }
-}
 
-/* The WhatsApp button stays above the phone's home bar, and the page ends clear of it. */
-.site-whatsapp {
-  inset-block-end: calc(0.75rem + env(safe-area-inset-bottom));
-}
+  :focus-visible {
+    outline: 3px solid var(--dot);
+    outline-offset: 3px;
+  }
 
-.site-end {
-  padding-block-end: calc(6rem + env(safe-area-inset-bottom));
+  .lead {
+    max-inline-size: 26em;
+    font-weight: 500;
+    font-size: clamp(18.5px, 5vw, 26px);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .ch {
+    padding-block: var(--gap);
+  }
+
+  .in {
+    padding-inline: var(--pad);
+  }
+
+  .dark {
+    --ink: var(--site-white);
+    --dot: var(--site-key-lit);
+
+    color: var(--site-white);
+    background: var(--site-black);
+  }
+
+  .deep {
+    background: var(--site-ground-deep);
+  }
+
+  .paper {
+    background: var(--site-white);
+  }
+
+  /* The name, drawn without its dots; each dot is a keyframe laid on top. */
+  .word,
+  .mark {
+    position: relative;
+    display: block;
+    direction: ltr;
+  }
+
+  .word svg,
+  .mark svg {
+    inline-size: 100%;
+    block-size: auto;
+    fill: var(--ink);
+  }
+
+  /* The labels stand off their dots by a part of the name's own width. */
+  .word {
+    container-type: inline-size;
+  }
+
+  .word canvas {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .dot {
+    position: absolute;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: var(--dot);
+    clip-path: var(--gem);
+  }
+
+  .open {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100svh;
+    padding: 14px var(--pad) 96px;
+  }
+
+  .open .top {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 500;
+    font-size: 15px;
+  }
+
+  .name-map {
+    margin-block: auto;
+  }
+
+  /* On a short screen the name gives way, so the words under it stay clear of the bar. 280px is what
+     the rest of the opening takes, and 0.8825 the name's width over its height. */
+  .on-two {
+    inline-size: clamp(200px, (100svh - 280px) * 0.8825, 100%);
+  }
+
+  .on-one {
+    display: none;
+  }
+
+  .tag {
+    position: absolute;
+    /* From the dot's centre: its half, and a little. */
+    --off: calc(4.61cqi + 6px);
+
+    translate: calc(-100% - var(--off)) -50%;
+    padding-block: 10px;
+    direction: rtl;
+    font-weight: 500;
+    font-size: clamp(13.5px, 1.35vw, 20px);
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+
+  .tag.after {
+    translate: var(--off) -50%;
+  }
+
+  /* A phone too old to measure by the name's width measures by the screen's, which is close. */
+  @supports not (inline-size: 1cqi) {
+    .tag {
+      --off: calc(4.2vw + 6px);
+    }
+  }
+
+  /* The dot beside the label leads to the chapter too. */
+  .tag::before {
+    position: absolute;
+    inset-block: -6px;
+    inset-inline: calc(-2 * var(--off) + 4px) 0;
+    content: '';
+  }
+
+  .tag.after::before {
+    inset-inline: 0 calc(-2 * var(--off) + 4px);
+  }
+
+  /* Beside a smaller name the labels shrink too, so none touches a letter. */
+  .on-two .tag {
+    font-size: clamp(11.5px, 5.2cqi, 13.5px);
+  }
+
+  .open .words {
+    margin-block-start: 22px;
+  }
+
+  .open h1 {
+    font-weight: 900;
+    font-size: clamp(27px, 7.6vw, 56px);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .open .lead {
+    margin-block-start: 6px;
+    font-weight: 400;
+    font-size: clamp(17px, 1.5vw, 22px);
+  }
+
+  /* A chapter opens with the name again, its own dot lit. */
+  .mark {
+    inline-size: 112px;
+    margin-block-end: 16px;
+  }
+
+  .mark .dot {
+    background: var(--ink);
+  }
+
+  .mark .dot.lit {
+    z-index: 1;
+    scale: 1.84;
+    background: var(--dot);
+  }
+
+  .head .lead {
+    margin-block-start: 14px;
+  }
+
+  .head .list {
+    max-inline-size: 34em;
+    margin-block-start: 8px;
+    font-size: clamp(15.5px, 1.35vw, 20px);
+  }
+
+  .sub {
+    margin-block-start: 64px;
+  }
+
+  .sub p {
+    max-inline-size: 32em;
+    margin-block-start: 2px;
+    font-size: clamp(16px, 1.35vw, 20px);
+  }
+
+  /* A row of works laid along a motion path, whose dots crowd at each keyframe. */
+  .track {
+    margin-block-start: 10px;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .track.free {
+    scroll-snap-type: none;
+  }
+
+  .row {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    padding: 44px var(--pad) 0;
+    overflow: hidden;
+    /* Hidden alone would make the row a scroller of its own, and its works would snap to nothing. */
+    overflow: clip;
+  }
+
+  /* Over the works for its key, under them for its path. It takes no tap. */
+  .motion {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .path {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: var(--ink);
+  }
+
+  .rider {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 2;
+    inline-size: 26px;
+    block-size: 26px;
+    margin: -13px;
+    background: var(--dot);
+    clip-path: var(--gem);
+  }
+
+  .cell {
+    position: relative;
+    flex: none;
+    inline-size: min(58vw, 300px);
+    margin-block-start: var(--o, 0);
+    scroll-snap-align: center;
+  }
+
+  .kf {
+    position: absolute;
+    inset-block-start: -25px;
+    inset-inline-start: 7px;
+    inline-size: 13px;
+    block-size: 13px;
+    background: var(--ink);
+    clip-path: var(--gem);
+  }
+
+  .clip {
+    position: relative;
+    z-index: 1;
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    background: var(--site-black);
+  }
+
+  .clip > * {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .cap {
+    padding-block-start: 12px;
+  }
+
+  .cap b {
+    display: block;
+    font-weight: 900;
+    font-size: clamp(20px, 1.7vw, 25px);
+    line-height: 1.3;
+  }
+
+  .cap span {
+    display: block;
+    margin-block-start: 2px;
+    font-size: clamp(14.5px, 1.15vw, 17px);
+    line-height: 1.5;
+  }
+
+  /* Posts and covers share one height, so their shapes make the rhythm. */
+  .clip.set {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    aspect-ratio: auto;
+    background: none;
+  }
+
+  .set img {
+    block-size: auto;
+    aspect-ratio: 4 / 5;
+  }
+
+  .clip.set.tall {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .set.tall img {
+    aspect-ratio: 9 / 16;
+  }
+
+  .projects .cell {
+    inline-size: min(76vw, 400px);
+  }
+
+  .covers .cell {
+    inline-size: min(44vw, 230px);
+  }
+
+  /* Under each row, its own timeline: a keyframe for each work, and the key where you are. */
+  .keys {
+    --m: 16px;
+
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0 8px;
+    align-items: center;
+    margin-block-start: 26px;
+  }
+
+  .keys[hidden] {
+    display: none;
+  }
+
+  .keys button {
+    position: relative;
+    inline-size: 62px;
+    block-size: 54px;
+    background: var(--ink);
+    transition: opacity 0.2s;
+  }
+
+  .keys .prev {
+    clip-path: polygon(0 0, 58% 0, 100% 50%, 58% 100%, 0 100%);
+  }
+
+  .keys .next {
+    clip-path: polygon(42% 0, 100% 0, 100% 100%, 42% 100%, 0 50%);
+  }
+
+  .keys button::before {
+    position: absolute;
+    inset: 0;
+    inline-size: 12px;
+    block-size: 22px;
+    margin: auto;
+    content: '';
+    background: var(--tip);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .keys .next::before {
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+  }
+
+  .keys button:disabled {
+    cursor: default;
+    opacity: 0.2;
+  }
+
+  .line {
+    position: relative;
+    block-size: 54px;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .line:active {
+    cursor: grabbing;
+  }
+
+  .line::before {
+    position: absolute;
+    inset: 50% var(--m) auto;
+    block-size: 3px;
+    margin-block-start: -1.5px;
+    content: '';
+    background: var(--ink);
+  }
+
+  .line i,
+  .line b {
+    position: absolute;
+    inset-block-start: 50%;
+    translate: 50% -50%;
+    clip-path: var(--gem);
+  }
+
+  .line i {
+    inline-size: 13px;
+    block-size: 13px;
+    background: var(--ink);
+  }
+
+  .line b {
+    inline-size: 34px;
+    block-size: 34px;
+    background: var(--dot);
+  }
+
+  .count {
+    grid-column: 2;
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* The film, and its storyboard as the film's own timeline. */
+  .film {
+    padding-block-start: 52px;
+  }
+
+  .film .sub {
+    margin-block-start: 36px;
+  }
+
+  .reel {
+    display: grid;
+    grid-template-columns: 1fr 52px;
+    gap: 0 22px;
+    margin-block-start: 20px;
+  }
+
+  .screen {
+    position: relative;
+    aspect-ratio: 9 / 16;
+  }
+
+  .screen video {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .snd {
+    position: absolute;
+    inset-block-end: 12px;
+    inset-inline-start: 12px;
+    block-size: 40px;
+    padding: 0 24px 3px;
+    color: var(--site-black);
+    background: var(--site-white);
+    font-weight: 700;
+    font-size: 15.5px;
+    clip-path: polygon(
+      13px 0,
+      calc(100% - 13px) 0,
+      100% 50%,
+      calc(100% - 13px) 100%,
+      13px 100%,
+      0 50%
+    );
+  }
+
+  .board {
+    position: relative;
+    display: grid;
+    grid-template-rows: repeat(8, 1fr);
+    gap: 4px;
+  }
+
+  .frame {
+    position: relative;
+  }
+
+  .frame button {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .frame img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    opacity: 0.42;
+    transition: opacity 0.25s;
+  }
+
+  .frame.on img {
+    opacity: 1;
+  }
+
+  .board .path {
+    inset: 0 auto 0 100%;
+    inline-size: 22px;
+    overflow: visible;
+  }
+
+  .board .rider {
+    inset: 0 auto auto calc(100% + 11px);
+    inline-size: 20px;
+    block-size: 20px;
+    margin: -10px;
+  }
+
+  .scene {
+    min-block-size: 94px;
+    margin-block-start: 18px;
+  }
+
+  .scene b {
+    display: block;
+    font-weight: 900;
+    font-size: clamp(23px, 2.3vw, 38px);
+    line-height: 1.3;
+  }
+
+  .scene p {
+    max-inline-size: 30em;
+    font-size: clamp(16.5px, 1.4vw, 21px);
+  }
+
+  /* The layers: keyframes on a real ease curve. */
+  .stage {
+    position: relative;
+    aspect-ratio: 3 / 4.3;
+    margin-block-start: 22px;
+    overflow: hidden;
+    background: var(--site-black);
+  }
+
+  .stage > * {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 50% 26%;
+    opacity: 0;
+  }
+
+  .stage > .on {
+    opacity: 1;
+  }
+
+  .panel {
+    position: relative;
+  }
+
+  .curve {
+    block-size: 112px;
+    padding: 26px;
+    margin-block-start: 8px;
+    touch-action: pan-y;
+  }
+
+  .plot {
+    position: relative;
+    block-size: 100%;
+  }
+
+  .plot svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2px;
+  }
+
+  .plot button {
+    position: absolute;
+    translate: 50% -50%;
+    inline-size: 56px;
+    block-size: 56px;
+  }
+
+  .plot button::before {
+    position: absolute;
+    inset: 19px;
+    content: '';
+    background: var(--ink);
+    clip-path: var(--gem);
+    transition:
+      inset 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      background 0.2s;
+  }
+
+  .plot button[aria-pressed='true']::before {
+    inset: 10px;
+    background: var(--dot);
+  }
+
+  .now {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1.3;
+    pointer-events: none;
+  }
+
+  .more {
+    padding-block: 8px;
+    margin-block-start: 6px;
+    font-weight: 700;
+    font-size: 18px;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 7px;
+  }
+
+  .ten {
+    display: flex;
+    gap: 2.2%;
+    margin-block-start: 64px;
+  }
+
+  .ten i {
+    flex: 1;
+    aspect-ratio: 1;
+    background: var(--ink);
+    clip-path: var(--gem);
+  }
+
+  .ten i:first-child {
+    background: var(--dot);
+  }
+
+  .grew {
+    margin-block-start: 18px;
+    font-weight: 700;
+    font-size: clamp(23px, 6.2vw, 44px);
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  /* The template to try. The closing's tip comes up into its foot. */
+  .tpl {
+    padding-block-end: calc(var(--gap) + 50vw);
+  }
+
+  .tpl h2 {
+    font-size: clamp(38px, 10.6vw, 92px);
+    text-wrap: balance;
+  }
+
+  .tpl .lead {
+    margin-block-start: 14px;
+  }
+
+  .try {
+    margin-block-start: 34px;
+  }
+
+  .try label {
+    display: block;
+    font-weight: 700;
+    font-size: 19px;
+  }
+
+  .try input {
+    inline-size: 100%;
+    padding: 13px 16px 17px;
+    margin-block-start: 8px;
+    color: var(--site-black);
+    background: var(--site-white);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  .try input::placeholder {
+    color: var(--site-placeholder);
+    font-weight: 500;
+    opacity: 1;
+  }
+
+  .try .word {
+    min-block-size: 80px;
+    margin-block-start: 34px;
+    font-weight: 900;
+  }
+
+  .note {
+    min-block-size: 1.7em;
+    margin-block-start: 10px;
+  }
+
+  .btn {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    block-size: 58px;
+    color: var(--site-white);
+    background: var(--site-key);
+    font-weight: 700;
+    font-size: 19px;
+    white-space: nowrap;
+    clip-path: var(--bar);
+  }
+
+  .btn span {
+    margin-block-start: -4px;
+  }
+
+  .btn svg {
+    flex: none;
+    inline-size: 23px;
+    block-size: 23px;
+    fill: currentColor;
+  }
+
+  .btn.light {
+    color: var(--site-black);
+    background: var(--site-white);
+  }
+
+  /* An outline is cut away with the bar's corners, so the focus shows inside it. */
+  .btn:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: -9px;
+  }
+
+  /* What stays on the screen: the map of the sections, and the way to write. */
+  .dock {
+    position: fixed;
+    inset-block-end: calc(14px + env(safe-area-inset-bottom));
+    inset-inline: var(--pad);
+    z-index: 20;
+    display: flex;
+    transition:
+      translate 0.3s,
+      visibility 0.3s;
+  }
+
+  .dock.off {
+    visibility: hidden;
+    translate: 0 calc(100px + env(safe-area-inset-bottom));
+  }
+
+  .dock .btn {
+    flex: 1;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+
+  .map {
+    position: relative;
+    flex: none;
+    inline-size: 110px;
+    margin-inline-end: 6px;
+    transition:
+      inline-size 0.25s,
+      margin 0.25s,
+      opacity 0.2s,
+      visibility 0.25s;
+  }
+
+  .map.resting {
+    inline-size: 0;
+    margin-inline-end: 0;
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .map:not(.resting) ~ .btn {
+    gap: 7px;
+    font-size: clamp(15px, 4.5vw, 19px);
+  }
+
+  .map-toggle {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    inline-size: 110px;
+    block-size: 58px;
+    color: var(--site-white);
+    background: var(--site-black);
+    clip-path: var(--bar);
+  }
+
+  .map-toggle:focus-visible {
+    outline-color: var(--site-key-lit);
+    outline-offset: -6px;
+  }
+
+  .map-place {
+    margin-block-start: -5px;
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .map-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    block-size: 10px;
+  }
+
+  .map-dots i,
+  .map-stops i {
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    background: currentColor;
+    clip-path: var(--gem);
+  }
+
+  .map-dots i.lit {
+    inline-size: 14px;
+    block-size: 14px;
+    background: var(--site-key-lit);
+  }
+
+  .map-stops {
+    position: absolute;
+    inset-block-end: calc(100% + 10px);
+    inset-inline-start: 0;
+    padding-block: 10px;
+    visibility: hidden;
+    color: var(--site-white);
+    background: var(--site-black);
+    opacity: 0;
+    transition:
+      opacity 0.15s,
+      visibility 0.15s;
+  }
+
+  .map-stops.shown {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .map-stops a {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    block-size: 48px;
+    padding-inline: 20px 34px;
+    font-weight: 700;
+    font-size: 19px;
+    white-space: nowrap;
+  }
+
+  .map-stops a > span {
+    margin-block-start: -4px;
+  }
+
+  .map-stops i {
+    inline-size: 13px;
+    block-size: 13px;
+  }
+
+  .map-stops .minor i {
+    scale: 0.6;
+  }
+
+  .map-stops a[aria-current] i {
+    scale: 1.5;
+    background: var(--site-key-lit);
+  }
+
+  .map-stops a:focus-visible {
+    outline-color: var(--site-key-lit);
+    outline-offset: -4px;
+  }
+
+  /* The last dot, as large as the screen. */
+  .end {
+    --tip-gap: 9vw;
+
+    position: relative;
+    padding: calc(var(--tip-gap) * 2) var(--pad) 44px;
+    margin-block-start: -50vw;
+    color: var(--site-white);
+    background: var(--site-key);
+    text-align: center;
+    clip-path: polygon(50% 0, 100% 50vw, 100% 100%, 0 100%, 0 50vw);
+  }
+
+  /* The owner's photo, cut to the page's diamond, its upper edges parallel to the closing's own. */
+  .portrait {
+    inline-size: 58vw;
+    block-size: auto;
+    margin-inline: auto;
+    margin-block-end: 1vw;
+    clip-path: var(--gem);
+  }
+
+  .end h2 {
+    font-size: clamp(56px, 16.4vw, 190px);
+    line-height: 1.18;
+  }
+
+  .end .lead {
+    margin: 18px auto 30px;
+    font-weight: 400;
+  }
+
+  .end nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+    justify-content: center;
+    margin-block-start: 30px;
+    font-weight: 500;
+  }
+
+  .end nav a {
+    padding-block: 8px;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .end :focus-visible {
+    outline-color: var(--site-white);
+  }
+
+  .end .btn:focus-visible {
+    outline-color: var(--site-key);
+  }
+
+  /* Watching a work, and asking for one like it. */
+  .view {
+    --ink: var(--site-white);
+    --tip: var(--site-black);
+
+    inline-size: 100vw;
+    max-inline-size: none;
+    block-size: 100dvh;
+    max-block-size: none;
+    overflow: hidden;
+    color: var(--site-white);
+    background: var(--site-black);
+  }
+
+  .view:focus,
+  .view video:focus {
+    outline: 0;
+  }
+
+  .view[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .view .play {
+    position: relative;
+    display: grid;
+    min-block-size: 0;
+    place-items: center;
+  }
+
+  .view .play > * {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    object-fit: contain;
+  }
+
+  .view .play > .all {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    align-content: start;
+    padding-block-end: 12px;
+    overflow-y: auto;
+  }
+
+  .view .all img {
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .view .bar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 12px;
+    align-items: center;
+    padding: 12px var(--pad) calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .view .bar .btn {
+    grid-column: 1 / -1;
+  }
+
+  .view .cap {
+    padding: 0;
+  }
+
+  .view .shut {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 2;
+    inline-size: 56px;
+    block-size: 56px;
+    background: var(--site-black);
+  }
+
+  .view .shut::before,
+  .view .shut::after {
+    position: absolute;
+    inset: 0;
+    inline-size: 24px;
+    block-size: 3px;
+    margin: auto;
+    rotate: 45deg;
+    content: '';
+    background: var(--site-white);
+  }
+
+  .view .shut::after {
+    rotate: -45deg;
+  }
+
+  .view .keys {
+    grid-row: 1;
+    grid-column: 2;
+    grid-template-columns: auto auto auto;
+    gap: 0 4px;
+    margin: 0;
+  }
+
+  .view .keys button {
+    inline-size: 52px;
+    block-size: 46px;
+  }
+
+  .view .count {
+    grid-column: auto;
+    min-inline-size: 62px;
+  }
+
+  @media (width <= 340px) {
+    .open h1 {
+      font-size: 24px;
+    }
+
+    .map:not(.resting) ~ .btn svg {
+      display: none;
+    }
+  }
+
+  /* From here the name fits on one line. */
+  @media (width >= 680px) {
+    .on-two {
+      display: none;
+    }
+
+    .on-one {
+      display: block;
+      /* As wide as the screen, or as its height allows: letters of half the screen's height. */
+      inline-size: min(100%, 220.05vh);
+    }
+
+    .on-one .tag {
+      --off: calc(2.39cqi + 14px);
+    }
+
+    .reel {
+      max-inline-size: 470px;
+    }
+
+    .stage,
+    .panel {
+      max-inline-size: 520px;
+    }
+
+    .btn {
+      max-inline-size: 343px;
+    }
+
+    .end .btn {
+      margin-inline: auto;
+    }
+
+    .dock {
+      inline-size: 460px;
+      margin-inline: auto;
+    }
+
+    .dock .btn {
+      margin-inline: auto;
+    }
+
+    .portrait {
+      inline-size: min(34vw, 440px);
+    }
+  }
+
+  @media (width >= 900px) {
+    --pad: 64px;
+    --gap: 140px;
+
+    .open {
+      padding: 26px var(--pad) 44px;
+    }
+
+    .open .lead {
+      margin-block-start: 8px;
+    }
+
+    .open .top {
+      font-size: 20px;
+    }
+
+    .mark {
+      inline-size: 190px;
+      margin-block-end: 26px;
+    }
+
+    .head {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0 80px;
+      align-items: end;
+    }
+
+    .head .mark {
+      grid-column: 1 / -1;
+    }
+
+    .head h2 {
+      grid-row: 2 / 4;
+    }
+
+    .head .lead {
+      grid-column: 2;
+      margin: 0;
+    }
+
+    .head .list {
+      grid-column: 2;
+      margin-block-end: 14px;
+    }
+
+    .sub {
+      margin-block-start: 110px;
+    }
+
+    .sub p {
+      max-inline-size: 38em;
+    }
+
+    .film .sub {
+      margin-block-start: 60px;
+    }
+
+    .keys {
+      --m: 26px;
+
+      gap: 0 20px;
+      margin-block-start: 40px;
+    }
+
+    .keys button {
+      inline-size: 88px;
+      block-size: 70px;
+    }
+
+    .keys button::before {
+      inline-size: 16px;
+      block-size: 30px;
+    }
+
+    .line {
+      block-size: 70px;
+    }
+
+    .line i {
+      inline-size: 18px;
+      block-size: 18px;
+    }
+
+    .line b {
+      inline-size: 46px;
+      block-size: 46px;
+    }
+
+    .count {
+      font-size: 21px;
+    }
+
+    .track {
+      margin-block-start: 16px;
+      scroll-snap-type: none;
+    }
+
+    .row {
+      gap: 44px;
+      padding-block-start: 70px;
+    }
+
+    .cell {
+      inline-size: clamp(230px, 20vw, 300px);
+      margin-block-start: calc(var(--o, 0px) * 2.1);
+    }
+
+    .kf {
+      inset-block-start: -42px;
+      inline-size: 20px;
+      block-size: 20px;
+    }
+
+    .rider {
+      inline-size: 38px;
+      block-size: 38px;
+      margin: -19px;
+    }
+
+    .film {
+      padding-block: 110px;
+    }
+
+    /* With its film, the chapter's words stand beside it. */
+    .film .in:has(.reel) {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0 70px;
+    }
+
+    .film .in:has(.reel) .head {
+      display: block;
+      align-self: start;
+    }
+
+    .film .in:has(.reel) .head .lead {
+      margin-block-start: 22px;
+    }
+
+    .film .in:has(.reel) .head .list {
+      margin-block-start: 14px;
+    }
+
+    .film .what {
+      grid-column: 1;
+      align-self: end;
+    }
+
+    .stage,
+    .panel,
+    .reel {
+      max-inline-size: none;
+    }
+
+    .reel {
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: auto 96px;
+      grid-row: 1 / 4;
+      grid-column: 2;
+      gap: 0 34px;
+      block-size: min(86vh, 860px);
+      margin: 0;
+    }
+
+    .screen {
+      block-size: 100%;
+    }
+
+    .board .path {
+      inline-size: 34px;
+    }
+
+    .board .rider {
+      inset-inline-end: calc(100% + 17px);
+      inline-size: 28px;
+      block-size: 28px;
+      margin: -14px;
+    }
+
+    .scene {
+      grid-column: 1;
+      min-block-size: 150px;
+      margin-block-start: 26px;
+    }
+
+    .snd {
+      inset-block-end: 20px;
+      inset-inline-start: 20px;
+      block-size: 48px;
+      font-size: 18px;
+    }
+
+    .two {
+      display: grid;
+      grid-template:
+        '. stage' 1fr
+        'words stage' auto
+        'panel stage' auto
+        '. stage' 1fr / 1fr 1fr;
+      gap: 0 80px;
+      margin-block-start: 90px;
+    }
+
+    .two .sub {
+      grid-area: words;
+      margin: 0;
+    }
+
+    .stage {
+      grid-area: stage;
+      justify-self: end;
+      block-size: min(82vh, 860px);
+      aspect-ratio: 9 / 16;
+      margin: 0;
+    }
+
+    .panel {
+      grid-area: panel;
+      margin-block-start: 50px;
+    }
+
+    .more {
+      margin-block-start: 20px;
+      font-size: 21px;
+    }
+
+    .curve {
+      block-size: 230px;
+      padding: 30px;
+      margin: 0;
+    }
+
+    .now {
+      inset-block-start: 10px;
+      font-size: 52px;
+    }
+
+    .ten {
+      gap: 14px;
+      max-inline-size: 640px;
+      margin-block-start: 100px;
+    }
+
+    .tpl .lead {
+      max-inline-size: 34em;
+      margin-block-start: 34px;
+    }
+
+    .try {
+      margin-block-start: 50px;
+    }
+
+    .try input {
+      max-inline-size: 560px;
+      font-size: 28px;
+    }
+
+    /* The bar in the corner, and the map beside it, open: a keyframe for each section. */
+    .dock {
+      inset-block-end: 28px;
+      inset-inline: auto var(--pad);
+      inline-size: auto;
+      margin: 0;
+    }
+
+    .dock .btn {
+      flex: none;
+      inline-size: 290px;
+      margin: 0;
+    }
+
+    .map:not(.resting) ~ .btn {
+      gap: 10px;
+      font-size: 19px;
+    }
+
+    .map {
+      inline-size: 352px;
+      margin-inline-end: 10px;
+    }
+
+    .map-toggle {
+      display: none;
+    }
+
+    .map-stops {
+      position: relative;
+      inset: auto;
+      display: flex;
+      justify-content: center;
+      inline-size: 352px;
+      block-size: 58px;
+      padding: 0;
+      visibility: inherit;
+      background: none;
+      opacity: 1;
+    }
+
+    .map-stops::before {
+      position: absolute;
+      inset: 0;
+      content: '';
+      background: var(--site-black);
+      clip-path: var(--bar);
+    }
+
+    .map-stops a {
+      position: relative;
+      justify-content: center;
+      inline-size: 44px;
+      block-size: 58px;
+      padding: 0;
+    }
+
+    .map-stops i {
+      transition: scale 0.2s;
+    }
+
+    .map-stops a:hover i {
+      scale: 1.5;
+    }
+
+    /* The section's name, over its keyframe. */
+    .map-stops a > span {
+      position: absolute;
+      inset-block-end: calc(100% + 8px);
+      padding: 7px 14px 11px;
+      margin: 0;
+      visibility: hidden;
+      background: var(--site-black);
+      font-size: 17px;
+      line-height: 1.2;
+    }
+
+    .map-stops a:hover > span,
+    .map-stops a:focus-visible > span {
+      visibility: visible;
+    }
+
+    .end {
+      --tip-gap: 5vw;
+
+      padding-block-end: 60px;
+    }
+
+    .view[open] {
+      grid-template: minmax(0, 1fr) / 1fr 420px;
+    }
+
+    .view .play > .all {
+      grid-template-columns: repeat(var(--c), var(--w));
+      gap: 12px;
+      place-content: center;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .view .bar {
+      grid-template-columns: 1fr;
+      gap: 26px;
+      align-content: end;
+      padding: 60px;
+    }
+
+    .view .cap b {
+      font-size: 34px;
+    }
+
+    .view .cap span {
+      font-size: 19px;
+    }
+
+    .view .keys {
+      grid-row: auto;
+      grid-column: 1;
+      justify-content: start;
+    }
+
+    .view .keys button {
+      inline-size: 70px;
+      block-size: 58px;
+    }
+
+    .view .count {
+      min-inline-size: 96px;
+      font-size: 20px;
+    }
+  }
 }

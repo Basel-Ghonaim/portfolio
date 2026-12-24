@@ -4,12 +4,20 @@ One Arabic page that wins clients for a video editor and motion designer, and on
 
 ## 1. The public page: `/`
 
-Arabic, right to left, dark, and made for the phone first. It holds, in order:
+Arabic, right to left, and made for the phone first. Its idea: the five dots of the owner's name are keyframes, one for each trade, and each leads to its chapter. Neutral greys and one colour, so every client's colour reads true. It holds, in order:
 
-1. **The layers** («شغّل الطبقات»): one video with buttons under it that add the layers of the work one by one, from the raw footage to the finished ad. Each layer is a complete video file that includes the layers before it; all have the same length and size, so switching keeps the moment.
-2. **The works,** divided by sector: restaurant, education, store, company. A video plays in its place.
-3. **The services,** from the CV.
-4. **The CV** as a download, and a **WhatsApp button** that stays on the screen.
+1. **The opening:** the name, whose dots are links to the chapters.
+2. **Writing and directing:** a film whose approved storyboard is its timeline. Fixed content, shown once the film's client agrees.
+3. **Editing:** «شغّل الطبقات», one shot of an ad with a layer more at each step, then the works of kind `editing`.
+4. **Motion graphics:** the works of kind `motion`.
+5. **AI:** the works of kind `people`, then `characters`.
+6. **Visual identity:** the social media designs by project, then the reels' covers. Fixed content.
+7. **The template:** the visitor writes a name, and its dots move as the owner's do.
+8. **The closing:** the owner's photo, WhatsApp, the CV, and the email.
+
+A row has its own slider: a keyframe for each work, two arrows, and a count. A tap opens a work alone, whole and with sound, with the next one and a WhatsApp message that names it. On the screen at all times: the WhatsApp button and the map of the sections. Both step aside when something the visitor uses is under them.
+
+The fixed content is in `apps/web/src/pages/site/content`. A work that may not be published yet is not named there, nor in a migration: this repository is as public as the page.
 
 ## 2. The dashboard: `/admin`
 
@@ -22,13 +30,15 @@ One page, for the owner's GitHub account only: add a work, edit it, reorder the 
 | `id` | The work's number | Automatic |
 | `title` | The title | Required, up to 80 characters |
 | `client` | Who it was made for | Optional, up to 60 |
-| `sector` | `restaurant`, `education`, `store`, or `company` | Required |
-| `description` | A short description | Optional, up to 200 |
+| `kind` | `editing`, `motion`, `people`, or `characters`: the row it is in | Required |
+| `description` | The line under the title: the field, and for whom | Optional, up to 200. Without it the client is shown |
 | `video_url`, `cover_url` | The files' addresses | Required |
+| `clip_url` | A light, silent clip that plays in the row | Optional: without it the page cuts four seconds from the video, by its Cloudinary address. A new video clears it |
 | `width`, `height` | The video's size in pixels | Read from the uploaded file |
 | `position` | The order; the lowest is shown first | A new work is placed first |
 | `visible` | Shown to visitors or hidden | Hidden until shown |
 | `created_at`, `updated_at` | Dates | Automatic |
+| `sector` | What `kind` replaced | Unused; a later migration drops it |
 
 The schema is `apps/api/prisma/schema.prisma`; the types and limits both apps use are in `packages/shared/src/works`.
 
