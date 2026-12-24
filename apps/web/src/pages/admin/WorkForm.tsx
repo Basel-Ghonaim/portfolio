@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 import type { UploadedFile } from '@portfolio/shared/admin';
 import { SECTORS, WORK_LIMITS, type Work } from '@portfolio/shared/works';
@@ -139,7 +140,10 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
   const isSending = () => video.step() === 'sending' || cover.step() === 'sending';
 
   const showFailure = (reason: Failure) => {
-    setSaveStep('idle');
+    // Drawn at once: a field that is still disabled cannot take the focus.
+    flushSync(() => {
+      setSaveStep('idle');
+    });
     if (reason.kind === 'signed_out') signedOut();
     else if (reason.kind !== 'invalid' || !show(problemsFrom(reason.fields))) {
       setFailure(FAILURE_WORDS[reason.kind]);
