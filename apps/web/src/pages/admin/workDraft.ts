@@ -1,0 +1,164 @@
+// What the form holds while it is typed: its checks, what it sends, and the copy kept in the tab.
+import type { UploadKind } from '@portfolio/shared/admin';
+import type { FieldErrorCode } from '@portfolio/shared/core';
+import { WORK_LIMITS, type Sector, type Work, type WorkFields } from '@portfolio/shared/works';
+
+import { FIELD_ERROR_WORDS } from './words.ts';
+
+/** The form open: a new work, or the one with this id. */
+export type FormTarget = 'new' | number;
+
+export type Draft = {
+  video: { url: string; width: number; height: number } | null;
+  coverUrl: string | null;
+  title: string;
+  client: string;
+  sector: Sector | null;
+  description: string;
+  visible: boolean;
+};
+
+/** The fields that can be wrong, in the form's order: the first wrong one takes the focus. */
+export const FORM_FIELDS = ['video', 'cover', 'title', 'client', 'sector', 'description'] as const;
+
+export type FormField = (typeof FORM_FIELDS)[number];
+
+/** What is wrong with each field, in words. */
+export type Problems = Partial<Record<FormField, string>>;
+
+const EMPTY: Draft = {
+  video: null,
+  coverUrl: null,
+  title: '',
+  client: '',
+  sector: null,
+  description: '',
+  visible: false,
+};
+
+export function draftOf(work: Work | undefined): Draft {
+  if (work === undefined) return EMPTY;
+  return {
+    video: { url: work.videoUrl, width: work.width, height: work.height },
+    coverUrl: work.coverUrl,
+    title: work.title,
+    client: work.client ?? '',
+    sector: work.sector,
+    description: work.description ?? '',
+    visible: work.visible,
+  };
+}
+
+export function sameDraft(a: Draft, b: Draft): boolean {
+  return (
+    a.video?.url === b.video?.url &&
+    a.coverUrl === b.coverUrl &&
+    a.title === b.title &&
+    a.client === b.client &&
+    a.sector === b.sector &&
+    a.description === b.description &&
+    a.visible === b.visible
+  );
+}
+
+/** What stops a save. A file still being sent stops nothing: the save waits for it. */
+export function problemsIn(draft: Draft, uploads: Record<UploadKind, string>): Problems {
+  const problems: Problems = {};
+  if (uploads.video === 'failed') problems.video = 'ما انرفع الفيديو. جرّب مرة ثانية أو ألغِ رفعه.';
+  else if (draft.video === null && uploads.video !== 'sending') problems.video = 'اختر الفيديو.';
+  if (uploads.cover === 'failed') problems.cover = 'ما انرفع الغلاف. جرّب مرة ثانية أو ألغِ رفعه.';
+  else if (draft.coverUrl === null && uploads.cover !== 'sending') problems.cover = 'اختر الغلاف.';
+  if (draft.title.trim() === '') problems.title = 'اكتب العنوان.';
+  if (draft.sector === null) problems.sector = 'اختر المجال.';
+  for (const field of ['title', 'client', 'description'] as const) {
+    if (draft[field].trim().length > WORK_LIMITS[field]) {
+      problems[field] = `النص أطول من ${String(WORK_LIMITS[field])} حرف. اختصره.`;
+    }
+  }
+  return problems;
+}
+
+/** The draft as the API takes it, or null while a required part is missing. */
+export function fieldsOf(draft: Draft): WorkFields | null {
+  if (draft.video === null || draft.coverUrl === null || draft.sector === null) return null;
+  return {
+    title: draft.title.trim(),
+    client: draft.client.trim() || null,
+    sector: draft.sector,
+    description: draft.description.trim() || null,
+    videoUrl: draft.video.url,
+    coverUrl: draft.coverUrl,
+    width: draft.video.width,
+    height: draft.video.height,
+    visible: draft.visible,
+  };
+}
+
+/** Only what changed, so an edit never sends back a value the owner did not touch. */
+export function changesIn(work: Work, fields: WorkFields): Partial<WorkFields> {
+  return Object.fromEntries(
+    Object.entries(fields).filter(([name, value]) => work[name as keyof WorkFields] !== value),
+  );
+}
+
+const FIELD_OF: Record<string, FormField> = {
+  videoUrl: 'video',
+  width: 'video',
+  height: 'video',
+  coverUrl: 'cover',
+  title: 'title',
+  client: 'client',
+  sector: 'sector',
+  description: 'description',
+};
+
+/** The server's 422, beside the form's fields. */
+export function problemsFrom(errors: Record<string, FieldErrorCode[]>): Problems {
+  const problems: Problems = {};
+  for (const [name, [code]] of Object.entries(errors)) {
+    const field = FIELD_OF[name];
+    if (field === undefined || code === undefined) continue;
+    problems[field] =
+      field === 'video' || field === 'cover'
+        ? 'ما انقبل هذا الملف. اختر الملف مرة ثانية.'
+        : FIELD_ERROR_WORDS[code];
+  }
+  return problems;
+}
+
+// The draft is kept in the tab, so signing in again or a reload loses nothing typed. A browser that
+// refuses storage only loses that.
+const DRAFT_KEY = 'admin-draft';
+
+type KeptDraft = { target: FormTarget; draft: Draft };
+
+function readKept(): KeptDraft | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null') as KeptDraft | null;
+  } catch {
+    return null;
+  }
+}
+
+export const keptTarget = () => readKept()?.target ?? null;
+
+export function keptDraft(target: FormTarget): Draft | null {
+  const kept = readKept();
+  return kept?.target === target ? kept.draft : null;
+}
+
+export function keepDraft(target: FormTarget, draft: Draft) {
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ target, draft } satisfies KeptDraft));
+  } catch {
+    // Nothing to do: the form itself still holds it.
+  }
+}
+
+export function dropDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // Nothing was kept.
+  }
+}
