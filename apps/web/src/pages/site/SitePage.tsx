@@ -1,9 +1,26 @@
-/** The public page: a stand-in until it is built. */
+import { Contact } from './Contact.tsx';
+import { Opening } from './opening/Opening.tsx';
+import { Services } from './Services.tsx';
+import { WhatsAppButton } from './WhatsAppButton.tsx';
+import { Works } from './works/Works.tsx';
+
+import './site.css';
+
+/** The public page: what the owner does, shown on one video, then the works, and how to reach him. */
 export function SitePage() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-2 p-6 text-center">
-      <h1 className="text-heading-1">باسل غنيم</h1>
-      <p className="text-body text-muted-foreground">هذا الموقع قيد الإنشاء.</p>
-    </main>
+    <div className="site-page mx-auto max-w-6xl">
+      <header className="flex h-12 items-center justify-between gap-4 lg:h-20">
+        <p className="text-heading-3">باسل غنيم</p>
+        <p className="text-body-sm text-muted-foreground">محرر فيديو ومصمم موشن</p>
+      </header>
+      <main>
+        <Opening />
+        <Works />
+        <Services />
+      </main>
+      <Contact />
+      <WhatsAppButton />
+    </div>
   );
 }
