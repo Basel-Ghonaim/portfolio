@@ -21,7 +21,7 @@ export const LAYERED_AD: Show = {
   key: 'dental',
   title: 'دورة مساعد طبيب الأسنان',
   line: 'تعليم. بيت الطالب.',
-  videoUrl: SOUND.clip,
+  videoUrl: clip('dental'),
   clipUrl: SOUND.clip,
   coverUrl: SOUND.poster,
 };

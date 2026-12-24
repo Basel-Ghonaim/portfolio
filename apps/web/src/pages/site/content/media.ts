@@ -107,6 +107,7 @@ const PICTURES = {
 
 const CLIPS = {
   layer5: 'v1798122904/portfolio/videos/p75mneblw8jvso9aetxf',
+  dental: 'v1798124384/portfolio/videos/vpw7sf54tpldbttuadbu',
 };
 
 export type PictureName = keyof typeof PICTURES;
