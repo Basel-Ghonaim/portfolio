@@ -21,15 +21,57 @@ const envSchema = z.object({
   DATABASE_URL: z.string().regex(/^postgres(?:ql)?:\/\/\S+$/),
 });
 
-export type Env = z.infer<typeof envSchema>;
+// What only the dashboard needs. The public page works without any of these, so a malformed one is
+// reported and then counts as not set.
+const OPTIONAL_VARIABLES = {
+  GITHUB_CLIENT_ID: {
+    pattern: /^[\w.-]+$/,
+    rule: "must be the GitHub OAuth App's client ID",
+  },
+  // It also signs the sessions, so a short one is refused.
+  GITHUB_CLIENT_SECRET: {
+    pattern: /^\S{20,}$/,
+    rule: "must be the GitHub OAuth App's client secret, 20 characters or more",
+  },
+  OWNER_GITHUB_ID: {
+    pattern: /^[1-9]\d{0,14}$/,
+    rule: "must be the owner's numeric GitHub account id",
+  },
+  CLOUDINARY_URL: {
+    pattern: /^cloudinary:\/\/[\w-]+:[\w-]+@[\w-]+$/,
+    rule: 'must look like cloudinary://<key>:<secret>@<cloud>',
+  },
+} as const;
+
+type OptionalVariable = keyof typeof OPTIONAL_VARIABLES;
+
+export type Env = z.infer<typeof envSchema> & Partial<Record<OptionalVariable, string>>;
+
+const isOptionalVariable = (name: string): name is OptionalVariable => name in OPTIONAL_VARIABLES;
+
+/** The optional variables of `source` that are set and well formed. An empty one is not set. */
+function optionalVariables(source: Record<string, string | undefined>) {
+  const found: Partial<Record<OptionalVariable, string>> = {};
+  for (const name of Object.keys(OPTIONAL_VARIABLES).filter(isOptionalVariable)) {
+    const { pattern, rule } = OPTIONAL_VARIABLES[name];
+    const value = source[name]?.trim() ?? '';
+    if (value === '') continue;
+    if (pattern.test(value)) found[name] = value;
+    else process.stderr.write(`${name} ${rule}. Until it is fixed, it counts as not set.\n`);
+  }
+  return found;
+}
 
 const isVariable = (name: PropertyKey | undefined): name is keyof typeof VARIABLE_RULES =>
   typeof name === 'string' && name in VARIABLE_RULES;
 
-/** The environment from `source`, or an error that names each invalid variable and its rule. */
+/**
+ * The environment from `source`, or an error that names each invalid variable and its rule. A
+ * malformed optional variable is only reported.
+ */
 export function loadEnv(source: Record<string, string | undefined> = process.env): Env {
   const result = envSchema.safeParse(source);
-  if (result.success) return result.data;
+  if (result.success) return { ...result.data, ...optionalVariables(source) };
 
   const names = new Set(result.error.issues.map((issue) => issue.path[0]).filter(isVariable));
   throw new Error(

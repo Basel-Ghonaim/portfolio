@@ -1,12 +1,16 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import express from 'express';
+import express, { Router } from 'express';
 import type { Express } from 'express';
 
+import type { AdminSettings } from './config/index.ts';
 import { isDatabaseUp } from './db/index.ts';
 import type { Database } from './db/index.ts';
+import { createSessionModule } from './modules/session/index.ts';
+import { createUploadsModule } from './modules/uploads/index.ts';
 import { createWorksModule } from './modules/works/index.ts';
+import type { GitHubIdentity } from './shared/github/index.ts';
 import { pageHandler } from './shared/html/index.ts';
 import { errorHandler, notFound, requestId } from './shared/http/index.ts';
 
@@ -17,11 +21,16 @@ export type AppPorts = {
   webRoot: string;
   /** Whether the app serves the assets itself: locally yes; online the CDN does. */
   serveAssets: boolean;
+  /** Who may enter the dashboard, and the services it uses. */
+  admin: AdminSettings;
+  github: GitHubIdentity;
 };
 
 /** The composition root. It never listens: the entry does. */
-export function createApp({ db, webRoot, serveAssets }: AppPorts): Express {
-  const works = createWorksModule(db);
+export function createApp({ db, webRoot, serveAssets, admin, github }: AppPorts): Express {
+  const works = createWorksModule(db, admin.cloudinary?.cloudName);
+  const session = createSessionModule(admin, github);
+  const uploads = createUploadsModule(admin.cloudinary);
 
   const app = express();
   app.disable('x-powered-by');
@@ -35,6 +44,18 @@ export function createApp({ db, webRoot, serveAssets }: AppPorts): Express {
     response.status(up ? 200 : 503).json({ status: up ? 'ok' : 'error' });
   });
 
+  const dashboard = Router();
+  dashboard.use((_request, response, next) => {
+    response.set('Cache-Control', 'no-store');
+    next();
+  });
+  dashboard.use(session.routes);
+  // Everything mounted below this line is the owner's alone (docs/backend/security.md §3).
+  dashboard.use(session.guard);
+  dashboard.use(works.adminRoutes);
+  dashboard.use(uploads.adminRoutes);
+
+  app.use('/api/v1/admin', dashboard);
   app.use('/api/v1', works.publicRoutes);
   app.use('/api', notFound);
 

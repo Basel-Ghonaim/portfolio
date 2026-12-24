@@ -1,9 +1,10 @@
 import { resolve } from 'node:path';
 
 import { createApp } from './app.ts';
-import { loadEnv } from './config/index.ts';
+import { adminSettings, loadEnv } from './config/index.ts';
 import type { Env } from './config/index.ts';
 import { createPrismaClient } from './db/index.ts';
+import { gitHubIdentity } from './shared/github/index.ts';
 
 // The long-running local server. It starts even when the database
 // is down: /health reports that.
@@ -23,6 +24,8 @@ const app = createApp({
   // The web app's build, beside this app: apps/web/dist, from src/ and dist/ alike.
   webRoot: resolve(import.meta.dirname, '../../web/dist'),
   serveAssets: true,
+  admin: adminSettings(env),
+  github: gitHubIdentity,
 });
 
 // On the loopback by default, as the local database is (docs/development/setup.md). The log names the
