@@ -150,5 +150,6 @@ function fitting(count: number, ratio: number): CSSProperties {
     const isFull = count % columns === 0;
     if (size > best.size + 4 || (isFull && size > best.size - 4)) best = { size, columns };
   }
-  return { '--c': best.columns, '--w': `${String(Math.floor(best.size))}px` } as CSSProperties;
+  const pixels = Math.floor(best.size);
+  return { '--c': best.columns, '--w': `${String(pixels)}px` } as CSSProperties;
 }
