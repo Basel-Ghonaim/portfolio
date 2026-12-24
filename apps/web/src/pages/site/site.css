@@ -170,6 +170,11 @@
     inset-inline: 0 calc(-2 * var(--off) + 4px);
   }
 
+  /* Beside a smaller name the labels shrink too, so none touches a letter. */
+  .on-two .tag {
+    font-size: clamp(11.5px, 5.2cqi, 13.5px);
+  }
+
   .open .words {
     margin-block-start: 22px;
   }
@@ -940,25 +945,13 @@
     clip-path: polygon(50% 0, 100% 50vw, 100% 100%, 0 100%, 0 50vw);
   }
 
-  /* Cut to the page's diamond, its upper edges parallel to the closing's own. */
+  /* The owner's photo, cut to the page's diamond, its upper edges parallel to the closing's own. */
   .portrait {
-    display: grid;
-    place-items: center;
     inline-size: 58vw;
-    aspect-ratio: 1;
+    block-size: auto;
     margin-inline: auto;
     margin-block-end: 1vw;
-    color: var(--site-black);
-    background: var(--site-ground);
-    font-weight: 700;
-    font-size: clamp(17px, 4.8vw, 26px);
     clip-path: var(--gem);
-  }
-
-  .portrait img {
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
   }
 
   .end h2 {

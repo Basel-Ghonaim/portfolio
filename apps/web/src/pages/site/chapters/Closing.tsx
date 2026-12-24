@@ -1,5 +1,5 @@
 import { CV_URL, EMAIL } from '../contactLinks.ts';
-import { PORTRAIT } from '../content/portrait.ts';
+import { media } from '../content/media.ts';
 import { useAside } from '../dock/aside.ts';
 import { WhatsAppLink } from '../dock/WhatsAppLink.tsx';
 
@@ -9,13 +9,15 @@ export function Closing() {
   const button = useAside<HTMLAnchorElement>('on the screen');
   return (
     <section id="end" aria-labelledby="end-title" className="end">
-      <div className="portrait">
-        {PORTRAIT === null ? (
-          <span>مكان صورتك</span>
-        ) : (
-          <img src={PORTRAIT} alt="باسل غنيم" loading="lazy" decoding="async" />
-        )}
-      </div>
+      <img
+        src={media('portrait.jpg')}
+        alt="باسل غنيم"
+        width={900}
+        height={900}
+        loading="lazy"
+        decoding="async"
+        className="portrait"
+      />
       <h2 ref={title} id="end-title">
         نقطة،
         <br />
