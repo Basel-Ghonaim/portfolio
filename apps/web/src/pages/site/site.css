@@ -1,0 +1,122 @@
+/*
+ * The public page's geometry that no utility names: sizes taken from the screen's height, a card's
+ * shape, the playhead, and the phone's safe area. Colours, type, and spacing stay in the classes.
+ */
+
+/* The sector chips jump; the design system's reduced-motion guard makes the jump instant. */
+html:has(.site-page) {
+  scroll-behavior: smooth;
+}
+
+/* The gutters, wider where a phone on its side has a notch. */
+.site-page {
+  padding-inline: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+/*
+ * The opening. On a phone the statement and the button stand beside the video, so the header, the
+ * video, all the tracks, and the WhatsApp button share one screen of 375 × 667: the video takes the
+ * height that the rest (23.25rem) leaves, and never so much that the words beside it get cramped.
+ */
+.site-opening {
+  --monitor-height: min(clamp(15rem, 100svh - 23.25rem, 34rem), (100vw - 11.5rem) * 16 / 9);
+
+  display: grid;
+  grid-template:
+    'statement monitor' 1fr
+    'action monitor' auto
+    'timeline timeline' auto / minmax(0, 1fr) auto;
+  gap: 0.75rem 1rem;
+}
+
+.site-statement {
+  grid-area: statement;
+}
+
+.site-monitor {
+  grid-area: monitor;
+  align-self: start;
+  block-size: var(--monitor-height);
+  aspect-ratio: 9 / 16;
+}
+
+.site-action {
+  grid-area: action;
+}
+
+.site-timeline {
+  grid-area: timeline;
+}
+
+/* Between the phone's two heading sizes, by the width beside the video and the screen's height. */
+@media (width < 48rem) {
+  .site-statement {
+    font-size: clamp(var(--type-heading-1-size), min(7.5vw, 5svh), var(--type-display-size));
+  }
+}
+
+/* A wide screen: the video at full height, and the timeline under the statement, beside it. */
+@media (width >= 64rem) {
+  .site-opening {
+    --monitor-height: clamp(27rem, 100svh - 11rem, 44rem);
+
+    grid-template:
+      'statement monitor' 1fr
+      'timeline monitor' auto
+      'action monitor' auto / minmax(0, 1fr) auto;
+    gap: 1.5rem 4rem;
+  }
+}
+
+/* A clip covers its track's dashed edge, and grows from the start of the time, on the left. */
+.site-clip {
+  inset: -1px;
+  transform-origin: 0 50%;
+}
+
+/* The player writes --playhead, from 0 to 1. The lane is a container, so 100cqi is its width. */
+.site-playhead-lane {
+  container-type: inline-size;
+}
+
+.site-playhead {
+  transform: translateX(calc(var(--playhead, 0) * 100cqi - 50%));
+}
+
+.site-playhead-grip {
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
+  transform: translateX(calc(var(--playhead, 0) * 100cqi - 50%));
+}
+
+/*
+ * A work's card. On a phone its width follows its shape, large enough to judge the edit while the
+ * next card still shows. On a wide screen every video in a row has one height, like frames on a strip,
+ * and the card sets --ratio, its width over its height.
+ */
+.site-card {
+  inline-size: 80%;
+}
+
+.site-card[data-shape='portrait'] {
+  inline-size: 66%;
+}
+
+.site-card[data-shape='landscape'] {
+  inline-size: 86%;
+}
+
+@media (width >= 48rem) {
+  .site-card,
+  .site-card[data-shape] {
+    inline-size: min(26rem * var(--ratio), 100%);
+  }
+}
+
+/* The WhatsApp button stays above the phone's home bar, and the page ends clear of it. */
+.site-whatsapp {
+  inset-block-end: calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+.site-end {
+  padding-block-end: calc(6rem + env(safe-area-inset-bottom));
+}
