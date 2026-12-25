@@ -1,21 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { LAYERED_AD, SOUND, STEPS } from '../content/layers.ts';
+import { LAYERED_AD, LAYERS, SOUND, STEPS } from '../content/layers.ts';
 import { useAside } from '../dock/aside.ts';
+import { IS_FROM_LEFT, say } from '../language/say.ts';
 import { clamp, ease, isStill } from '../motion.ts';
 import { playInView } from '../rows/clips.ts';
 import { useIsNear } from '../rows/near.ts';
 import type { Show } from '../viewer/show.ts';
 import { useOpenShow } from '../viewer/openShow.ts';
 
-const NAMES = [...STEPS.map(({ name }) => name), SOUND.name];
+const NAMES = [...STEPS.map(({ name }) => say(name)), say(SOUND.name)];
 const LAST = NAMES.length - 1;
 const STEP_MS = 1100;
 
-// The curve the steps sit on, in a box of 100 by 100, right to left.
+// The curve the steps sit on, in a box of 100 by 100, from the side the page is read from.
 const CURVE = Array.from({ length: 61 }, (_, index) => {
   const t = index / 60;
-  return `${index === 0 ? 'M' : 'L'}${(100 - t * 100).toFixed(1)} ${(100 - ease(t) * 100).toFixed(1)}`;
+  const x = IS_FROM_LEFT ? t * 100 : 100 - t * 100;
+  return `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${(100 - ease(t) * 100).toFixed(1)}`;
 }).join('');
 
 /**
@@ -68,16 +70,16 @@ export function Layers({ others }: { others: readonly Show[] }) {
   return (
     <div className="two in">
       <div className="sub">
-        <h3>شغّل الطبقات</h3>
-        <p>الشخص حقيقي، والباقي شغلي. نفس اللقطة من التصوير الخام لإعلان جاهز.</p>
+        <h3>{say(LAYERS.title)}</h3>
+        <p>{say(LAYERS.about)}</p>
       </div>
       <div ref={stage} className="stage">
-        {STEPS.map(({ name, picture }, index) => (
+        {STEPS.map(({ picture }, index) => (
           // The first stays under the others, so a change never shows the ground.
           <img
-            key={name}
+            key={picture}
             src={picture}
-            alt={index === current ? `اللقطة: ${name}` : ''}
+            alt={index === current ? `${say(LAYERS.shot)} ${NAMES[index] ?? ''}` : ''}
             loading="lazy"
             className={index === current || index === 0 ? 'on' : undefined}
           />
@@ -100,7 +102,8 @@ export function Layers({ others }: { others: readonly Show[] }) {
             onPointerMove={(event) => {
               if (event.buttons === 0 || curve.current === null) return;
               const box = curve.current.getBoundingClientRect();
-              const step = Math.round(((box.right - event.clientX) / box.width) * LAST);
+              const way = IS_FROM_LEFT ? event.clientX - box.left : box.right - event.clientX;
+              const step = Math.round((way / box.width) * LAST);
               if (step !== current) choose(clamp(step, 0, LAST));
             }}
           >
@@ -134,7 +137,7 @@ export function Layers({ others }: { others: readonly Show[] }) {
             openShow([LAYERED_AD, ...others], 0);
           }}
         >
-          شوف الإعلان كامل
+          {say(LAYERS.whole)}
         </button>
       </div>
     </div>

@@ -6,8 +6,8 @@ This document covers how the portfolio is deployed and served online: the Vercel
 
 One Vercel project, on the Hobby plan, builds the repository's root. `vercel.json` sets the build, the output, the region (`fra1`, Frankfurt), and the routing:
 
-- **The CDN** serves `apps/web/dist-cdn`: the hashed assets, cached for a year, and the files of `apps/web/public` (the CV, and anything under `/media/`, cached for a day). `scripts/deploy/cdnOutput.ts` makes it from `apps/web/dist`, **without `index.html`** and without `.vite/`. A file wins over a rewrite, so an `index.html` there would serve `/` raw, without the works.
-- **One function**, `api/index.js`, answers every other path: `/health`, `/api/…`, `/` with the works in it, and `/admin`. It runs the API's built entry, `apps/api/dist/function.js`, with the page template included. The CDN keeps `/` for a minute and refreshes it behind visitors, so a sleeping database never slows a visit.
+- **The CDN** serves `apps/web/dist-cdn`: the hashed assets, cached for a year, and the files of `apps/web/public` (the CV, and anything under `/media/`, cached for a day). `scripts/deploy/cdnOutput.ts` makes it from `apps/web/dist`, **without the pages, `index.html` and `en.html`,** and without `.vite/`. A file wins over a rewrite, so an `index.html` there would serve `/` raw, without the works.
+- **One function**, `api/index.js`, answers every other path: `/health`, `/api/…`, `/` and `/en` with the works in them, and `/admin`. It runs the API's built entry, `apps/api/dist/function.js`, with both pages included: the web's build makes one for each language from one `index.html`. The CDN keeps `/` and `/en` for a minute and refreshes them behind visitors, so a sleeping database never slows a visit.
 
 **The build**, in order:
 1. `npm ci --include=dev`: the build tools too, although `NODE_ENV` is `production`.
@@ -71,7 +71,7 @@ The Neon integrations for Vercel are not used: a branch per preview would reach 
 
 ## 6. The post-deploy smoke test
 
-`scripts/deploy/smoke.ts` checks a deployed address: `/health` answers 200 with `{"status":"ok"}`, and `/` is Arabic HTML with the works data in it. It fails when the function cannot start, when the database does not answer, and when the CDN serves the raw template. A network error or a 5xx is retried once, after 10 seconds, so a cold start is not a false alarm.
+`scripts/deploy/smoke.ts` checks a deployed address: `/health` answers 200 with `{"status":"ok"}`, and `/` and `/en` are HTML in Arabic and in English, each with the works data in it. It fails when the function cannot start, when the database does not answer, and when the CDN serves a page raw. A network error or a 5xx is retried once, after 10 seconds, so a cold start is not a false alarm.
 
 - **By hand:** `npm run smoke -- <base URL>`, against a preview, production, or `npm start`.
 - **After each production deployment:** the `Smoke` workflow, on Vercel's `repository_dispatch` (`vercel.deployment.success`). It checks `PRODUCTION_URL`, a repository variable; previews show as skipped runs. It can also be started by hand, with an optional address. It needs Vercel's `repository_dispatch` events turned on: Vercel → the project's Settings → Git → `repository_dispatch` Events: on.

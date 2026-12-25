@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { TEMPLATE } from '../content/template.ts';
 import { useAside } from '../dock/aside.ts';
 import { WhatsAppLink } from '../dock/WhatsAppLink.tsx';
+import { say } from '../language/say.ts';
 import { isWide } from '../motion.ts';
 import { flyIn } from '../name/flyIn.ts';
 import { drawWord } from './letters.ts';
 
-const SAMPLE = 'اسم مشروعك';
 const TYPING_MS = 350;
-// A name with no Arabic letter is read from the left. The mark after its given stop keeps the stop at
-// the name's end, where the page's own direction would put it before the first letter.
-const ARABIC = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+/** What a name with no dot is given, at its end. */
 const STOP = ' .';
-const STOP_FROM_THE_LEFT = ' .\u200E';
 
 /** A template the visitor can try: their project's name, moved the way the owner's name moves. */
 export function Template() {
@@ -31,7 +29,7 @@ export function Template() {
     const draw = () => {
       if (!isLive) return;
       drawnWidth = box.clientWidth;
-      setIsDotless(drawInto(box, name || SAMPLE) && name !== '');
+      setIsDotless(drawInto(box, name || say(TEMPLATE.sample)) && name !== '');
     };
     const start = () => {
       void typefaceOf(box).then(draw);
@@ -50,15 +48,15 @@ export function Template() {
 
   return (
     <section id="tpl" aria-labelledby="tpl-title" className="ch dark tpl in">
-      <h2 id="tpl-title">درست برمجة، فببني قوالب</h2>
-      <p className="lead">القالب بينعمل مرة، وبعدها بتغيّر الكلام والحركة بتضل. جرّب واحد:</p>
+      <h2 id="tpl-title">{say(TEMPLATE.title)}</h2>
+      <p className="lead">{say(TEMPLATE.lead)}</p>
       <div ref={area} className="try">
-        <label htmlFor="project">اكتب اسم مشروعك</label>
+        <label htmlFor="project">{say(TEMPLATE.label)}</label>
         <input
           id="project"
           maxLength={22}
           autoComplete="off"
-          placeholder="مثلاً: قهوة البلد"
+          placeholder={say(TEMPLATE.example)}
           value={typed}
           onChange={(event) => {
             setTyped(event.target.value);
@@ -66,10 +64,10 @@ export function Template() {
         />
         <div ref={out} aria-hidden className="word" />
         <p aria-live="polite" className="note">
-          {isDotless && 'ما في نقاط بالاسم؟ هاي نقطة مني.'}
+          {isDotless && say(TEMPLATE.given)}
         </p>
-        <WhatsAppLink message={name === '' ? undefined : `مرحبا باسل، اسم مشروعي: ${name}`}>
-          ابعتلي الاسم على واتساب
+        <WhatsAppLink message={name === '' ? undefined : `${say(TEMPLATE.message)} ${name}`}>
+          {say(TEMPLATE.send)}
         </WhatsAppLink>
       </div>
     </section>
@@ -91,8 +89,7 @@ async function typefaceOf(box: HTMLElement) {
 function drawInto(box: HTMLElement, text: string): boolean {
   const largest = isWide() ? 260 : 150;
   const own = drawWord(box, text, largest);
-  const stop = ARABIC.test(text) ? STOP : STOP_FROM_THE_LEFT;
-  const withStop = own?.dots.length === 0 ? drawWord(box, text + stop, largest) : null;
+  const withStop = own?.dots.length === 0 ? drawWord(box, text + STOP, largest) : null;
   // A stand-in typeface has other dots: the word is then shown as it is.
   const isGiven = withStop !== null && withStop.dots.length > 0;
   const word = isGiven ? withStop : own;

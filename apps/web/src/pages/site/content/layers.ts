@@ -1,26 +1,42 @@
+import { say } from '../language/say.ts';
+import type { Words } from '../language/languages.ts';
 import type { Show } from '../viewer/show.ts';
 import { clip, picture } from './media.ts';
 
 // «شغّل الطبقات»: one shot of an ad, each step with one more layer of the work. The last step is the
 // finished clip, with its sound.
 
-export type Step = { name: string; picture: string };
+export const LAYERS = {
+  title: { ar: 'شغّل الطبقات', en: 'Play the layers' },
+  about: {
+    ar: 'الشخص حقيقي، والباقي شغلي. نفس اللقطة من التصوير الخام لإعلان جاهز.',
+    en: 'The person is real, and the rest is my work. The same shot, from raw footage to a finished ad.',
+  },
+  shot: { ar: 'اللقطة:', en: 'The shot:' },
+  whole: { ar: 'شوف الإعلان كامل', en: 'Watch the whole ad' },
+} satisfies Record<string, Words>;
+
+export type Step = { name: Words; picture: string };
 
 /** The steps before the sound. The raw footage joins them, first, once its client allows it. */
 export const STEPS: readonly Step[] = [
-  { name: 'ألوان وخلفية', picture: picture('layer2') },
-  { name: 'نصوص', picture: picture('layer3') },
-  { name: 'مجسمات', picture: picture('layer4') },
+  { name: { ar: 'ألوان وخلفية', en: 'Color & background' }, picture: picture('layer2') },
+  { name: { ar: 'نصوص', en: 'Text' }, picture: picture('layer3') },
+  { name: { ar: 'مجسمات', en: '3D objects' }, picture: picture('layer4') },
 ];
 
-export const SOUND = { name: 'صوت', clip: clip('layer5'), poster: picture('layer4') };
+export const SOUND = {
+  name: { ar: 'صوت', en: 'Sound' } satisfies Words,
+  clip: clip('layer5'),
+  poster: picture('layer4'),
+};
 
 /** The whole ad the shot is from. */
 export const LAYERED_AD: Show = {
   kind: 'video',
   key: 'dental',
-  title: 'دورة مساعد طبيب الأسنان',
-  line: 'تعليم. بيت الطالب.',
+  title: say({ ar: 'دورة مساعد طبيب الأسنان', en: 'Dental assistant course' }),
+  line: say({ ar: 'تعليم. بيت الطالب.', en: 'Education. Bayt Al-Talib.' }),
   videoUrl: clip('dental'),
   clipUrl: SOUND.clip,
   coverUrl: SOUND.poster,

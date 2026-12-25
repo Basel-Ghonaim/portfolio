@@ -4,12 +4,19 @@
  */
 .site body {
   overflow-x: hidden;
-  color: var(--site-black);
+  color: var(--site-ink);
   background: var(--site-ground);
   font-family: var(--site-font);
   font-size: 17px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+}
+
+/* A change of mode draws its own movement, the growing keyframe (theme/theme.ts), not the browser's fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* The opening that stands in the page's own HTML until the script draws it (openingShell.ts). The
@@ -19,9 +26,11 @@ html:not(.site) [data-shell] {
 }
 
 .site-page {
-  --ink: var(--site-black);
-  --tip: var(--site-white);
-  --dot: var(--site-key);
+  --ink: var(--site-ink);
+  --tip: var(--site-tip);
+  --dot: var(--site-dot);
+  /* Half of a part's own width, toward the side the page is read from: it centres the part there. */
+  --half: 50%;
   --pad: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
   --gap: 84px;
   --gem: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
@@ -79,7 +88,7 @@ html:not(.site) [data-shell] {
   }
 
   .paper {
-    background: var(--site-white);
+    background: var(--site-paper);
   }
 
   /* The name, drawn without its dots; each dot is a keyframe laid on top. */
@@ -126,19 +135,56 @@ html:not(.site) [data-shell] {
 
   .open .top {
     display: flex;
+    gap: 14px;
+    align-items: center;
     justify-content: space-between;
     font-weight: 500;
-    font-size: 15px;
+    font-size: clamp(13px, 4vw, 15px);
+  }
+
+  /* The other language, and the mode. Each is 44 pixels to a finger, and the margins take back what
+     that adds around it, so the line keeps its height and its end. */
+  .switches {
+    display: flex;
+    margin: -10px -11px;
+  }
+
+  .switches > * {
+    display: grid;
+    min-inline-size: 44px;
+    block-size: 44px;
+    place-items: center;
+  }
+
+  .switches a {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+
+  .switches svg {
+    inline-size: 21px;
+    block-size: 21px;
+    fill: var(--ink);
+  }
+
+  .switches .edge {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.6px;
   }
 
   .name-map {
     margin-block: auto;
   }
 
-  /* On a short screen the name gives way, so the words under it stay clear of the bar. 280px is what
+  /* On a short screen the name gives way, so the words under it stay clear of the bar. --rest is what
      the rest of the opening takes, and 0.8825 the name's width over its height. */
   .on-two {
-    inline-size: clamp(200px, (100svh - 280px) * 0.8825, 100%);
+    --rest: 280px;
+
+    inline-size: clamp(200px, (100svh - var(--rest)) * 0.8825, 100%);
   }
 
   .on-one {
@@ -288,6 +334,7 @@ html:not(.site) [data-shell] {
     fill: var(--ink);
   }
 
+  /* Placed from the row's left in both languages, as the movement measures (rows/rowTrack.ts). */
   .rider {
     position: absolute;
     inset: 0 auto auto 0;
@@ -457,7 +504,7 @@ html:not(.site) [data-shell] {
   .line b {
     position: absolute;
     inset-block-start: 50%;
-    translate: 50% -50%;
+    translate: var(--half) -50%;
     clip-path: var(--gem);
   }
 
@@ -563,13 +610,15 @@ html:not(.site) [data-shell] {
   }
 
   .board .path {
-    inset: 0 auto 0 100%;
+    inset-block: 0;
+    inset-inline: auto 100%;
     inline-size: 22px;
     overflow: visible;
   }
 
   .board .rider {
-    inset: 0 auto auto calc(100% + 11px);
+    inset-block: 0 auto;
+    inset-inline: auto calc(100% + 11px);
     inline-size: 20px;
     block-size: 20px;
     margin: -10px;
@@ -644,7 +693,7 @@ html:not(.site) [data-shell] {
 
   .plot button {
     position: absolute;
-    translate: 50% -50%;
+    translate: var(--half) -50%;
     inline-size: 56px;
     block-size: 56px;
   }
@@ -715,8 +764,8 @@ html:not(.site) [data-shell] {
     inline-size: 100%;
     padding: 13px 16px 17px;
     margin-block-start: 8px;
-    color: var(--site-black);
-    background: var(--site-white);
+    color: var(--site-ink);
+    background: var(--site-field);
     font-weight: 700;
     font-size: 22px;
     line-height: 1.3;
@@ -841,7 +890,7 @@ html:not(.site) [data-shell] {
     inline-size: 110px;
     block-size: 58px;
     color: var(--site-white);
-    background: var(--site-black);
+    background: var(--site-bar);
     clip-path: var(--bar);
   }
 
@@ -887,7 +936,7 @@ html:not(.site) [data-shell] {
     padding-block: 10px;
     visibility: hidden;
     color: var(--site-white);
-    background: var(--site-black);
+    background: var(--site-bar);
     opacity: 0;
     transition:
       opacity 0.15s,
@@ -1075,7 +1124,8 @@ html:not(.site) [data-shell] {
 
   .view .shut {
     position: absolute;
-    inset: 0 auto auto 0;
+    inset-block-start: 0;
+    inset-inline-end: 0;
     z-index: 2;
     inline-size: 56px;
     block-size: 56px;
@@ -1188,6 +1238,11 @@ html:not(.site) [data-shell] {
 
     .open .top {
       font-size: 20px;
+    }
+
+    .switches svg {
+      inline-size: 26px;
+      block-size: 26px;
     }
 
     .mark {
@@ -1471,7 +1526,7 @@ html:not(.site) [data-shell] {
       position: absolute;
       inset: 0;
       content: '';
-      background: var(--site-black);
+      background: var(--site-bar);
       clip-path: var(--bar);
     }
 
@@ -1498,7 +1553,7 @@ html:not(.site) [data-shell] {
       padding: 7px 14px 11px;
       margin: 0;
       visibility: hidden;
-      background: var(--site-black);
+      background: var(--site-bar);
       font-size: 17px;
       line-height: 1.2;
     }
@@ -1566,6 +1621,99 @@ html:not(.site) [data-shell] {
     .view .count {
       min-inline-size: 96px;
       font-size: 20px;
+    }
+  }
+
+  /*
+   * English. The page is read from the left, and Latin letters are wider than Arabic ones, so its titles
+   * are set smaller, tighter, and on closer lines.
+   */
+  &:lang(en) {
+    --half: -50%;
+
+    .keys button {
+      scale: -1 1;
+    }
+
+    h1,
+    h2,
+    h3,
+    .cap b,
+    .now {
+      letter-spacing: -0.02em;
+    }
+
+    h3 {
+      line-height: 1.15;
+    }
+
+    .lead {
+      line-height: 1.42;
+    }
+
+    .sub p {
+      margin-block-start: 6px;
+    }
+
+    /* Its words take more of the opening than the Arabic ones. */
+    .on-two {
+      --rest: 325px;
+    }
+
+    /* The longest label stays clear of the last letter's foot. */
+    .on-one .tag {
+      --off: calc(2.39cqi + 10px);
+
+      font-size: clamp(11.5px, min(1.35vw, 1.87cqi - 3px), 20px);
+    }
+
+    .open h1 {
+      line-height: 1.14;
+    }
+
+    .who {
+      display: block;
+    }
+
+    .head h2 {
+      font-size: clamp(38px, 12.2vw, 88px);
+      line-height: 1.08;
+    }
+
+    .tpl h2 {
+      font-size: clamp(34px, 9.2vw, 76px);
+      line-height: 1.12;
+    }
+
+    .end h2 {
+      line-height: 1.1;
+    }
+
+    .now {
+      font-size: 22px;
+    }
+
+    @media (width >= 900px) {
+      .on-one {
+        /* 370px is what the rest of the opening takes, and 3.979 the name's width over its height. */
+        inline-size: max(60%, min(100%, (100svh - 370px) * 3.979));
+      }
+
+      .open h1 {
+        font-size: clamp(33px, 3.65vw, 56px);
+      }
+
+      .open .lead {
+        max-inline-size: 40em;
+      }
+
+      .head h2 {
+        font-size: clamp(54px, 6.1vw, 88px);
+      }
+
+      .now {
+        font-size: 40px;
+      }
     }
   }
 }

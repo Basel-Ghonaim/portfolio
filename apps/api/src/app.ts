@@ -17,7 +17,7 @@ import { errorHandler, notFound, requestId } from './shared/http/index.ts';
 /** What the app receives from its entry. */
 export type AppPorts = {
   db: Database;
-  /** The built web app's folder: its assets and its index.html. */
+  /** The built web app's folder: its assets, and its page in each language. */
   webRoot: string;
   /** Whether the app serves the assets itself: locally yes; online the CDN does. */
   serveAssets: boolean;
@@ -25,6 +25,9 @@ export type AppPorts = {
   admin: AdminSettings;
   github: GitHubIdentity;
 };
+
+/** A file's text, or undefined when there is no such file. */
+const textOf = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
 
 /** The composition root. It never listens: the entry does. */
 export function createApp({ db, webRoot, serveAssets, admin, github }: AppPorts): Express {
@@ -60,10 +63,12 @@ export function createApp({ db, webRoot, serveAssets, admin, github }: AppPorts)
   app.use('/api', notFound);
 
   if (serveAssets) app.use(express.static(webRoot, { index: false }));
-  const templatePath = join(webRoot, 'index.html');
   app.use(
     pageHandler({
-      template: existsSync(templatePath) ? readFileSync(templatePath, 'utf8') : undefined,
+      templates: {
+        arabic: textOf(join(webRoot, 'index.html')),
+        english: textOf(join(webRoot, 'en.html')),
+      },
       listWorks: works.listPublic,
     }),
   );

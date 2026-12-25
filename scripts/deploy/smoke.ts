@@ -1,6 +1,6 @@
 // The post-deploy smoke test (docs/development/deployment.md): run as `npm run smoke -- <base URL>`.
-// It checks that the function starts and reaches its database (/health), and that the public page
-// goes through Express, which puts the works in it. A network error or a 5xx is retried once after 10
+// It checks that the function starts and reaches its database (/health), and that the public page, in
+// each language, goes through Express, which puts the works in it. A network error or a 5xx is retried once after 10
 // seconds, so a cold function and a waking database are not a false alarm. It has no dependency, so
 // the workflow runs it without an install.
 
@@ -13,7 +13,7 @@ const RETRY_WAIT_MS = 10_000;
 const HEALTH_FIX =
   "the function did not start, or the database did not answer: read the deployment's runtime log (kept 1 hour), and check DATABASE_URL, the pooled string, in Vercel";
 const PAGE_FIX =
-  'the page did not go through Express: check that index.html is not in the CDN output and that vercel.json rewrites every other path to /api';
+  'the page did not go through Express: check that index.html and en.html are not in the CDN output and that vercel.json rewrites every other path to /api';
 
 // The tag that opens a line, so a comment that mentions it is ignored, as the server ignores it.
 const HTML_START_TAG = /^\s*<html\b[^>]*>/im;
@@ -39,8 +39,11 @@ function attributeOf(tag: string, name: string): string | undefined {
   return new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, 'i').exec(tag)?.[1];
 }
 
-/** The problem with the public page, if any: Arabic HTML, with the works the server puts in it. */
-export function checkPage(response: Fetched): Problem | undefined {
+/** How each language's page says what it is, on its <html> tag. */
+const LANGUAGES = { ar: { dir: 'rtl' }, en: { dir: 'ltr' } };
+
+/** The problem with a public page, if any: HTML in `lang`, with the works the server puts in it. */
+export function checkPage(response: Fetched, lang: keyof typeof LANGUAGES): Problem | undefined {
   if (response.status !== 200) {
     return { what: `answered ${String(response.status)}, not 200`, fix: PAGE_FIX };
   }
@@ -49,8 +52,9 @@ export function checkPage(response: Fetched): Problem | undefined {
   }
   const tag = HTML_START_TAG.exec(response.body)?.[0];
   if (tag === undefined) return { what: 'has no <html> start tag', fix: PAGE_FIX };
-  if (attributeOf(tag, 'lang') !== 'ar' || attributeOf(tag, 'dir') !== 'rtl') {
-    return { what: '<html> does not have lang="ar" dir="rtl"', fix: PAGE_FIX };
+  const { dir } = LANGUAGES[lang];
+  if (attributeOf(tag, 'lang') !== lang || attributeOf(tag, 'dir') !== dir) {
+    return { what: `<html> does not have lang="${lang}" dir="${dir}"`, fix: PAGE_FIX };
   }
   if (!response.body.includes('id="works-data"')) {
     return { what: 'holds no works data', fix: PAGE_FIX };
@@ -94,7 +98,8 @@ function describeFailure(error: Error): string {
 
 const CHECKS: { path: string; check: (response: Fetched) => Problem | undefined }[] = [
   { path: '/health', check: checkHealth },
-  { path: '/', check: checkPage },
+  { path: '/', check: (response) => checkPage(response, 'ar') },
+  { path: '/en', check: (response) => checkPage(response, 'en') },
 ];
 
 async function main() {
@@ -126,7 +131,7 @@ async function main() {
   }
   if (failed > 0) {
     console.error(
-      `\n${String(failed)} of ${String(CHECKS.length)} smoke checks failed. The deployment must answer /health and the public page.`,
+      `\n${String(failed)} of ${String(CHECKS.length)} smoke checks failed. The deployment must answer /health and the public page in both languages.`,
     );
     process.exitCode = 1;
   } else {

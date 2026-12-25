@@ -1,3 +1,4 @@
+import { IS_FROM_LEFT } from '../language/say.ts';
 import { clamp, ease, isStill, isWide } from '../motion.ts';
 import { between, dottedMove, type Point } from './dottedPath.ts';
 
@@ -29,6 +30,9 @@ export const spotOnLine = (part: number) =>
   `calc(var(--m) + (100% - 2 * var(--m)) * ${String(part)})`;
 
 const SETTLED_MS = 140;
+
+// A row that starts on the right scrolls to negative places.
+const SIDE = IS_FROM_LEFT ? 1 : -1;
 
 export function createRowTrack(parts: RowParts, onChange: (state: RowState) => void) {
   const { track, row, path, rider, line, knob } = parts;
@@ -94,11 +98,12 @@ export function createRowTrack(parts: RowParts, onChange: (state: RowState) => v
     });
     const wide = isWide();
     const width = row.offsetWidth;
-    // The path comes in from the row's one side and leaves by the other.
+    // The path comes in from the side the row starts on and leaves by the other.
+    const [before, after] = IS_FROM_LEFT ? [-30, width + 30] : [width + 30, -30];
     const points = [
-      { x: width + 30, y: keyAt(0).y + 26 },
+      { x: before, y: keyAt(0).y + 26 },
       ...keys,
-      { x: -30, y: keyAt(last).y + 30 },
+      { x: after, y: keyAt(last).y + 30 },
     ];
     path.setAttribute(
       'd',
@@ -113,7 +118,9 @@ export function createRowTrack(parts: RowParts, onChange: (state: RowState) => v
     const room = track.scrollWidth - track.clientWidth;
     stops = cells.map((cell, index) => {
       if (wide || index === last) return last === 0 ? 0 : (room * index) / last;
-      return clamp(width - cell.offsetLeft - cell.offsetWidth / 2 - track.clientWidth / 2, 0, room);
+      const middle = cell.offsetLeft + cell.offsetWidth / 2;
+      const fromStart = IS_FROM_LEFT ? middle : width - middle;
+      return clamp(fromStart - track.clientWidth / 2, 0, room);
     });
     rolls = room > 4 && last > 0;
     ride();
@@ -130,7 +137,7 @@ export function createRowTrack(parts: RowParts, onChange: (state: RowState) => v
 
   function goTo(index: number) {
     goal = clamp(index, 0, last);
-    track.scrollTo({ left: -stopAt(goal), behavior: isStill() ? 'auto' : 'smooth' });
+    track.scrollTo({ left: SIDE * stopAt(goal), behavior: isStill() ? 'auto' : 'smooth' });
     settle();
   }
 
@@ -138,7 +145,8 @@ export function createRowTrack(parts: RowParts, onChange: (state: RowState) => v
   function under(clientX: number) {
     const box = line.getBoundingClientRect();
     const margin = Number.parseFloat(getComputedStyle(line).getPropertyValue('--m'));
-    return clamp((box.right - margin - clientX) / (box.width - 2 * margin), 0, 1) * last;
+    const fromStart = IS_FROM_LEFT ? clientX - box.left : box.right - clientX;
+    return clamp((fromStart - margin) / (box.width - 2 * margin), 0, 1) * last;
   }
 
   const onScroll = () => {
@@ -174,7 +182,7 @@ export function createRowTrack(parts: RowParts, onChange: (state: RowState) => v
       track.classList.add('free');
       const place = under(clientX);
       const from = Math.min(last - 1, Math.floor(place));
-      track.scrollLeft = -(stopAt(from) + (stopAt(from + 1) - stopAt(from)) * (place - from));
+      track.scrollLeft = SIDE * (stopAt(from) + (stopAt(from + 1) - stopAt(from)) * (place - from));
     },
     dragEnd: (clientX: number) => {
       if (dragFrom === null) return;

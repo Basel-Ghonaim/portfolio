@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 
 import { CHAPTERS } from '../content/chapters.ts';
 import { OPENING } from '../content/opening.ts';
+import { say } from '../language/say.ts';
 import { flyIn, showAfterLanding } from './flyIn.ts';
 import { NameLetters, placeOf } from './NameLetters.tsx';
 import { NAME_ON_ONE, NAME_ON_TWO, type NameShape } from './nameShape.ts';
@@ -12,15 +13,22 @@ const LABEL_ON_THE_RIGHT = 3;
 /** The owner's name, whose five dots lead to the page's five chapters. */
 export function NameMap() {
   return (
-    <nav aria-label={OPENING.map} className="name-map">
-      <Name shape={NAME_ON_TWO} className="word on-two" />
-      <Name shape={NAME_ON_ONE} className="word on-one" />
+    <nav aria-label={say(OPENING.map)} className="name-map">
+      <Name shape={NAME_ON_TWO} label="short" className="word on-two" />
+      <Name shape={NAME_ON_ONE} label="name" className="word on-one" />
     </nav>
   );
 }
 
+type NameProps = {
+  shape: NameShape;
+  /** Which of a chapter's two names stands beside its dot. */
+  label: 'name' | 'short';
+  className: string;
+};
+
 /** One of the two layouts. The stylesheet shows the one that fits the screen. */
-function Name({ shape, className }: { shape: NameShape; className: string }) {
+function Name({ shape, label, className }: NameProps) {
   const box = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -47,7 +55,7 @@ function Name({ shape, className }: { shape: NameShape; className: string }) {
               className={index === LABEL_ON_THE_RIGHT ? 'tag after' : 'tag'}
               style={placeOf(shape, dot)}
             >
-              {chapter.name}
+              {say(chapter[label])}
             </a>
           )
         );

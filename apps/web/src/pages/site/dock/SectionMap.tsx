@@ -1,9 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { CONTROLS } from '../content/controls.ts';
+import { say } from '../language/say.ts';
+
 export type Stop = {
   /** The section's id. */
   id: string;
   name: string;
+  /** The name as the map's own button holds it. */
+  short: string;
   /** One of the five dots of the name. */
   isChapter: boolean;
 };
@@ -53,19 +58,23 @@ export function SectionMap({ stops, place, isResting }: SectionMapProps) {
   }, [isOpen]);
 
   return (
-    <nav ref={map} aria-label="أقسام الصفحة" className={isResting ? 'map resting' : 'map'}>
+    <nav
+      ref={map}
+      aria-label={say(CONTROLS.sections)}
+      className={isResting ? 'map resting' : 'map'}
+    >
       <button
         ref={toggle}
         type="button"
         aria-expanded={isOpen}
         aria-controls={listId}
-        aria-label={`الأقسام. إنت هلأ في: ${current?.name ?? 'البداية'}`}
+        aria-label={`${say(CONTROLS.here)} ${current?.name ?? say(CONTROLS.start)}`}
         className="map-toggle"
         onClick={() => {
           setIsOpen((open) => !open);
         }}
       >
-        <span className="map-place">{current?.name}</span>
+        <span className="map-place">{current?.short}</span>
         <span className="map-dots">
           {stops
             .filter(({ isChapter }) => isChapter)

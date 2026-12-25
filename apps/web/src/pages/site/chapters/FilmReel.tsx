@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
-import type { Film } from '../content/film.ts';
+import { FILM_CONTROLS, type Film } from '../content/film.ts';
 import { useAside } from '../dock/aside.ts';
+import { say } from '../language/say.ts';
 import { clamp, isStill, isWide } from '../motion.ts';
 import { playInView } from '../rows/clips.ts';
 import { dottedMove } from '../rows/dottedPath.ts';
@@ -10,6 +11,7 @@ import { dottedMove } from '../rows/dottedPath.ts';
 export function FilmReel({ film }: { film: Film }) {
   const { scenes } = film;
   const [now, setNow] = useState(0);
+  const shown = scenes[now];
   const [isLoud, setIsLoud] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const board = useRef<HTMLOListElement>(null);
@@ -101,8 +103,8 @@ export function FilmReel({ film }: { film: Film }) {
   return (
     <>
       <div className="sub what">
-        <h3>{film.title}</h3>
-        <p>{film.about}</p>
+        <h3>{say(film.title)}</h3>
+        <p>{say(film.about)}</p>
       </div>
       <div ref={reel} className="reel">
         <div className="screen">
@@ -110,17 +112,17 @@ export function FilmReel({ film }: { film: Film }) {
             ref={video}
             src={film.video}
             poster={film.poster}
-            aria-label={film.title}
+            aria-label={say(film.title)}
             muted
             loop
             playsInline
             preload="metadata"
           />
           <button type="button" className="snd" onClick={switchSound}>
-            {isLoud ? 'اكتم الصوت' : 'شغّل الصوت'}
+            {say(isLoud ? FILM_CONTROLS.mute : FILM_CONTROLS.unmute)}
           </button>
         </div>
-        <ol ref={board} aria-label="الستوري بورد" className="board">
+        <ol ref={board} aria-label={say(FILM_CONTROLS.storyboard)} className="board">
           <li aria-hidden className="motion">
             <svg className="path">
               <path ref={path} />
@@ -131,7 +133,7 @@ export function FilmReel({ film }: { film: Film }) {
             <li key={scene.at} className={index === now ? 'frame on' : 'frame'}>
               <button
                 type="button"
-                aria-label={scene.title}
+                aria-label={say(scene.title)}
                 onClick={() => {
                   goTo(index);
                 }}
@@ -143,8 +145,8 @@ export function FilmReel({ film }: { film: Film }) {
         </ol>
       </div>
       <div className="scene">
-        <b>{scenes[now]?.title}</b>
-        <p>{scenes[now]?.note}</p>
+        <b>{shown && say(shown.title)}</b>
+        <p>{shown && say(shown.note)}</p>
       </div>
     </>
   );

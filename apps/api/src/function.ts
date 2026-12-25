@@ -16,7 +16,7 @@ import { errorEnvelope, requestId, requestIdOf } from './shared/http/index.ts';
 // instance, when Vercel loads this module; the database is checked by /health, never at load.
 
 // The web app's build, beside this app: apps/web/dist, from src/ and dist/ alike. Online, only its
-// index.html is included in the function (vercel.json).
+// pages, index.html and en.html, are included in the function (vercel.json).
 const WEB_ROOT = resolve(import.meta.dirname, '../../web/dist');
 
 /** Every request's answer when the environment is invalid: `server` (500), in the envelope. */

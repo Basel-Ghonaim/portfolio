@@ -1,35 +1,46 @@
 <!doctype html>
-<!-- One language. The server adds the visible works to the public page's head, and the build puts
-     the opening in #root, so it shows before the script has run (src/pages/site/openingShell.ts). -->
+<!-- One file for both languages. The build makes each one's page from it: its language, its head, and its
+     opening in #root, which shows before the script has run (src/pages/site/pageHtml.ts). The server then
+     adds the visible works to the head. -->
 <html lang="ar" dir="rtl" class="site">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>باسل غنيم | محرر فيديو ومصمم موشن</title>
-    <meta name="description" content="من الفكرة إلى فيديو جاهز للنشر، في مكان واحد." />
-    <!-- The page's one address, by whichever of the site's names a visitor came. -->
-    <link rel="canonical" href="https://basel-ghonaim.vercel.app/" />
-    <meta property="og:title" content="باسل غنيم | محرر فيديو ومصمم موشن" />
-    <meta property="og:description" content="من الفكرة إلى فيديو جاهز للنشر، في مكان واحد." />
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ar_AR" />
-    <meta property="og:url" content="https://basel-ghonaim.vercel.app/" />
-    <!-- The picture a link to the page shows where it is shared: public/share.png. -->
-    <meta property="og:image" content="https://basel-ghonaim.vercel.app/share.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="باسل غنيم، محرر فيديو ومصمم موشن" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <!-- The page's background, --site-ground in the tokens. -->
+    <!-- This page: its title, its address, and what a shared link shows. -->
+    <!-- The page's ground, --site-ground in the tokens, and the modes it has. -->
     <meta name="theme-color" content="#e6e6e6" />
+    <meta name="color-scheme" content="light dark" />
     <script>
-      // The dashboard is served with this file too, and keeps its own dark theme (--background). It
-      // is no page for a search engine, so it names no address of its own.
-      if (/^\/admin(\/|$)/.test(location.pathname)) {
-        document.documentElement.classList.remove('site');
-        document.querySelector('meta[name="theme-color"]').content = '#0d1217';
-        document.querySelector('link[rel="canonical"]').remove();
-      }
+      // Before the first paint, so neither page ever shows in another one's colours.
+      (() => {
+        const page = document.documentElement;
+        const setMeta = (name, content) => {
+          document.querySelector(`meta[name="${name}"]`).content = content;
+        };
+        // The dashboard is served with this file too, and keeps its own dark theme (--background). It
+        // is no page for a search engine, so it names no address of its own.
+        if (/^\/admin(\/|$)/.test(location.pathname)) {
+          page.classList.remove('site');
+          setMeta('theme-color', '#0d1217');
+          setMeta('color-scheme', 'dark');
+          for (const link of document.querySelectorAll('[rel="canonical"], [hreflang]'))
+            link.remove();
+          return;
+        }
+        // The mode: what the visitor chose, or the device's own (src/pages/site/theme/theme.ts).
+        let theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch {
+          // A browser that refuses to tell it leaves the device's.
+        }
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        page.dataset.theme = theme;
+        setMeta('color-scheme', theme);
+        if (theme === 'dark') setMeta('theme-color', '#1c1c1c');
+      })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

@@ -1,7 +1,8 @@
 /*
- * The public page's own values, beside the shared ones: the dashboard keeps its dark theme. Neutral
- * greys, so every client's colour reads true, and one colour, the key: the dot, the keyframe.
- * index.html puts the class on <html>, and takes it off for the dashboard.
+ * The public page's own values, beside the shared ones: the dashboard keeps its own theme. Neutral
+ * greys, so every client's colour reads true, and one colour, the key: the dot, the keyframe. The page
+ * has a light mode and a dark one. index.html puts the class on <html>, and takes it off for the
+ * dashboard.
  *
  * The design was drawn in Thmanyah Sans. Whether its licence lets a website serve its files is not
  * confirmed, so the text is in the shared typeface, with the heavier weight its titles need, and only
@@ -43,10 +44,39 @@
 
   --site-black: #000000;
   --site-white: #ffffff;
-  --site-ground: #e6e6e6;
-  --site-ground-deep: #cdcdcd;
-  --site-placeholder: #5c5c5c;
-  /* The key on a light ground, and on black. White on --site-key passes AA (5.9). */
+  /* The key on a light ground, and on a dark one. White on --site-key passes AA (5.9). */
   --site-key: #934791;
   --site-key-lit: #d27ed0;
+
+  /* What is drawn on the page's grounds, what is drawn on that, and the key there. */
+  --site-ink: var(--site-black);
+  --site-tip: var(--site-white);
+  --site-dot: var(--site-key);
+  /* The chapters' grounds. In both modes each stands apart from the ones beside it, black included. */
+  --site-ground: #e6e6e6;
+  --site-ground-deep: #cdcdcd;
+  --site-paper: var(--site-white);
+  /* The map of the sections, which lies over any of them. */
+  --site-bar: var(--site-black);
+  --site-field: var(--site-white);
+  --site-placeholder: #5c5c5c;
+}
+
+/*
+ * The dark mode: the light greys turned over, with the same one colour. The black chapters stay black
+ * and the closing keeps the key's own colour. index.html sets the attribute before the first paint,
+ * and pages/site/theme changes it.
+ */
+.site[data-theme='dark'] {
+  color-scheme: dark;
+
+  --site-ink: var(--site-white);
+  --site-tip: var(--site-black);
+  --site-dot: var(--site-key-lit);
+  --site-ground: #1c1c1c;
+  --site-ground-deep: #303030;
+  --site-paper: var(--site-black);
+  --site-bar: #484848;
+  --site-field: #303030;
+  --site-placeholder: #b4b4b4;
 }

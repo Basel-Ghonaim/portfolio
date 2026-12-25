@@ -1,7 +1,13 @@
-import { CV_URL, EMAIL } from '../contactLinks.ts';
+import { CV_URLS, EMAIL } from '../contactLinks.ts';
+import { CLOSING } from '../content/closing.ts';
+import { CONTROLS } from '../content/controls.ts';
 import { picture } from '../content/media.ts';
+import { OPENING } from '../content/opening.ts';
 import { useAside } from '../dock/aside.ts';
 import { WhatsAppLink } from '../dock/WhatsAppLink.tsx';
+import { LANGUAGE, say } from '../language/say.ts';
+
+const CV_URL = CV_URLS[LANGUAGE];
 
 /** The last dot, as large as the screen: the owner's face at its tip, and the way to write to them. */
 export function Closing() {
@@ -11,7 +17,7 @@ export function Closing() {
     <section id="end" aria-labelledby="end-title" className="end">
       <img
         src={picture('portrait')}
-        alt="باسل غنيم"
+        alt={say(OPENING.name)}
         width={900}
         height={900}
         loading="lazy"
@@ -19,18 +25,20 @@ export function Closing() {
         className="portrait"
       />
       <h2 ref={title} id="end-title">
-        نقطة،
+        {say(CLOSING.dot)}
         <br />
-        وأول السطر.
+        {say(CLOSING.line)}
       </h2>
-      <p className="lead">احكيلي الفكرة. بكتبها وبرسملك الستوري بورد، والتنفيذ ببدأ بعد موافقتك.</p>
+      <p className="lead">{say(CLOSING.lead)}</p>
       <WhatsAppLink ref={button} className="light">
-        احكيلي على واتساب
+        {say(CONTROLS.write)}
       </WhatsAppLink>
-      <nav aria-label="روابط">
-        <a href={CV_URL} download>
-          نزّل السيرة الذاتية
-        </a>
+      <nav aria-label={say(CLOSING.links)}>
+        {CV_URL !== null && (
+          <a href={CV_URL} download>
+            {say(CLOSING.cv)}
+          </a>
+        )}
         <a href={`mailto:${EMAIL}`} dir="ltr">
           {EMAIL}
         </a>

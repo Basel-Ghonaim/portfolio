@@ -1,3 +1,5 @@
+import type { Words } from '../language/languages.ts';
+import { say } from '../language/say.ts';
 import type { Show } from '../viewer/show.ts';
 import { picture, type PictureName } from './media.ts';
 
@@ -5,19 +7,25 @@ import { picture, type PictureName } from './media.ts';
 // as public as the page.
 
 /** One client's posts. The first few stand for it in the row, and a tap opens them all. */
-const project = (title: string, pictures: readonly PictureName[], tall = false): Show => ({
+const project = (title: Words, pictures: readonly PictureName[], tall = false): Show => ({
   kind: 'set',
-  key: title,
-  title,
-  line: `${String(pictures.length)} بوستات`,
+  key: title.en,
+  title: say(title),
+  line: `${String(pictures.length)} ${say({ ar: 'بوستات', en: 'posts' })}`,
   images: pictures.map(picture),
   tall,
 });
 
 /** The social media designs, by project: no two neighbours look alike. */
 export const DESIGNS: readonly Show[] = [
-  project('حلويات وكيك', ['cake3', 'cake2', 'cake5', 'cake6', 'cake4']),
-  project('شركة إنترنت', [
+  project({ ar: 'حلويات وكيك', en: 'Sweets & cakes' }, [
+    'cake3',
+    'cake2',
+    'cake5',
+    'cake6',
+    'cake4',
+  ]),
+  project({ ar: 'شركة إنترنت', en: 'Internet company' }, [
     'fiber4',
     'fiber3',
     'fiber7',
@@ -27,8 +35,17 @@ export const DESIGNS: readonly Show[] = [
     'fiber5',
     'fiber8',
   ]),
-  project('تعليم أطفال', ['kids3', 'kids1', 'kids7', 'kids5', 'kids2', 'kids4', 'kids6', 'kids8']),
-  project('عيادة أسنان', [
+  project({ ar: 'تعليم أطفال', en: "Children's education" }, [
+    'kids3',
+    'kids1',
+    'kids7',
+    'kids5',
+    'kids2',
+    'kids4',
+    'kids6',
+    'kids8',
+  ]),
+  project({ ar: 'عيادة أسنان', en: 'Dental clinic' }, [
     'teeth4',
     'teeth7',
     'teeth5',
@@ -38,8 +55,15 @@ export const DESIGNS: readonly Show[] = [
     'teeth6',
     'teeth8',
   ]),
-  project('هندسة ومقاولات', ['build1', 'build6', 'build2', 'build4', 'build3', 'build5']),
-  project('حلويات شرقية', [
+  project({ ar: 'هندسة ومقاولات', en: 'Engineering & contracting' }, [
+    'build1',
+    'build6',
+    'build2',
+    'build4',
+    'build3',
+    'build5',
+  ]),
+  project({ ar: 'حلويات شرقية', en: 'Middle Eastern sweets' }, [
     'baklava4',
     'baklava1',
     'baklava7',
@@ -51,7 +75,7 @@ export const DESIGNS: readonly Show[] = [
     'baklava9',
     'baklava10',
   ]),
-  project('كريب وعصائر', [
+  project({ ar: 'كريب وعصائر', en: 'Crepes & juices' }, [
     'crepe8',
     'crepe1',
     'crepe4',
@@ -64,7 +88,7 @@ export const DESIGNS: readonly Show[] = [
     'crepe10',
   ]),
   project(
-    'عقارات',
+    { ar: 'عقارات', en: 'Real estate' },
     [
       'estate1',
       'estate4',
@@ -78,7 +102,7 @@ export const DESIGNS: readonly Show[] = [
     ],
     true,
   ),
-  project('مركز سمع', [
+  project({ ar: 'مركز سمع', en: 'Hearing center' }, [
     'hearing3',
     'hearing8',
     'hearing1',
@@ -88,9 +112,16 @@ export const DESIGNS: readonly Show[] = [
     'hearing6',
     'hearing7',
   ]),
-  project('كافيه ومخبز', ['cafe3', 'cafe1', 'cafe2', 'cafe6', 'cafe4', 'cafe5']),
-  project('وجبات سريعة', ['chicken3', 'chicken2', 'chicken5', 'chicken6']),
-  project('مركز تعليمي', [
+  project({ ar: 'كافيه ومخبز', en: 'Cafe & bakery' }, [
+    'cafe3',
+    'cafe1',
+    'cafe2',
+    'cafe6',
+    'cafe4',
+    'cafe5',
+  ]),
+  project({ ar: 'وجبات سريعة', en: 'Fast food' }, ['chicken3', 'chicken2', 'chicken5', 'chicken6']),
+  project({ ar: 'مركز تعليمي', en: 'Learning center' }, [
     'school2',
     'school1',
     'school6',
@@ -102,18 +133,18 @@ export const DESIGNS: readonly Show[] = [
   ]),
 ];
 
-const cover = (name: PictureName, title: string): Show => ({
+const cover = (name: PictureName, title: Words): Show => ({
   kind: 'image',
   key: name,
-  title,
-  line: 'غلاف. بداية.',
+  title: say(title),
+  line: say({ ar: 'غلاف. بداية.', en: 'Cover. Bidaya.' }),
   src: picture(name),
 });
 
 /** The reels' covers. */
 export const COVERS: readonly Show[] = [
-  cover('cover1', 'أخبار عاجلة 2'),
-  cover('cover6', 'أرقام بتحكي'),
-  cover('cover7', 'أخبار عاجلة 1'),
-  cover('cover8', 'نتائج بتنحسب'),
+  cover('cover1', { ar: 'أخبار عاجلة 2', en: 'Breaking news 2' }),
+  cover('cover6', { ar: 'أرقام بتحكي', en: 'Numbers that talk' }),
+  cover('cover7', { ar: 'أخبار عاجلة 1', en: 'Breaking news 1' }),
+  cover('cover8', { ar: 'نتائج بتنحسب', en: 'Results that count' }),
 ];
