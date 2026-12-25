@@ -31,6 +31,9 @@ const FINE_WIDTH = 1300;
 // How much of a shape and of the dots laid over it must be the same for the shape to be those dots.
 const SAME = 0.88;
 
+/** The letter that a typeface's own dot is read from. */
+export const DOTTED = 'ب';
+
 const ARABIC = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
 
 /** A text is read by its own letters, whatever the page's language: its stop then stands at its end. */
@@ -83,17 +86,17 @@ function shapesIn(alpha: (pixel: number) => number, width: number, height: numbe
   return shapes;
 }
 
-/** The typeface's own dot, read from a letter that has one: the smallest piece of «ب». */
+/** The typeface's own dot: the smallest piece of a letter that has one. */
 function dotOf(family: string): Pattern | null {
   const size = 300;
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (context === null) return null;
-  const ink = inkOf(context, 'ب', size, family);
+  const ink = inkOf(context, DOTTED, size, family);
   canvas.width = Math.ceil(ink.left + ink.right) + 4;
   canvas.height = Math.ceil(ink.above + ink.below) + 4;
-  setType(context, 'ب', size, family);
-  context.fillText('ب', canvas.width - 2 - ink.right, 2 + ink.above);
+  setType(context, DOTTED, size, family);
+  context.fillText(DOTTED, canvas.width - 2 - ink.right, 2 + ink.above);
 
   const { data, width } = context.getImageData(0, 0, canvas.width, canvas.height);
   const alpha = (pixel: number) => data[pixel * 4 + 3] ?? 0;
