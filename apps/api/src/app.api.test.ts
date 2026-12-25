@@ -111,10 +111,28 @@ describe('the pages', () => {
     expect(response.status).toBe(200);
     expect(response.text).toContain(`<html lang="${lang}"`);
     expect(response.headers['content-type']).toMatch(/^text\/html/);
-    expect(response.headers['cache-control']).toContain('s-maxage=60');
+    expect(response.headers['cache-control']).toBe(
+      'public, max-age=0, s-maxage=60, stale-while-revalidate=86400',
+    );
     expect(response.headers['vercel-cache-tag']).toBe('public-page');
     expect(worksIn(response.text)?.map(({ title }) => title)).toEqual(['first', 'second']);
     expect(response.text).not.toContain('hidden');
+  });
+
+  it('is never kept past the date a work shows on, and says nothing of that work', async () => {
+    const showAt = new Date(Date.now() + 600_000);
+    await db.work.create({
+      data: { ...row('awaited', 3, false), showAt, note: 'a private word' },
+    });
+    const response = await request(app).get('/');
+    const { 'cache-control': cache } = response.headers;
+    expect(cache).toContain('s-maxage=60, ');
+    const stale = Number(/stale-while-revalidate=(\d+)/.exec(String(cache))?.[1]);
+    expect(stale).toBeGreaterThan(500);
+    expect(stale).toBeLessThanOrEqual(540);
+    for (const text of ['awaited', 'a private word', 'showAt', 'note"']) {
+      expect(response.text).not.toContain(text);
+    }
   });
 
   it('serves the public page without works, uncached, when the database is down', async () => {

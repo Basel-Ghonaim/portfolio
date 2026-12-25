@@ -1,4 +1,5 @@
 // The works' pure rules.
+import type { WorkFields } from '@portfolio/shared/works';
 
 // Letters, digits, and the few signs Cloudinary's own addresses use: no query, no escape.
 const FILE_PATH = /^[\w./,:-]+$/;
@@ -14,6 +15,15 @@ export function isMediaAddress(address: string, cloudName: string | undefined): 
   if (root === undefined) return false;
   const path = address.slice(root.length);
   return FILE_PATH.test(path) && !path.includes('..');
+}
+
+/**
+ * A work's date goes with its visibility: a change that shows it, or that hides it without a date, takes
+ * away the date it had. Any other change leaves it.
+ */
+export function withDate<T extends Partial<WorkFields>>(fields: T): T {
+  if (fields.visible === undefined) return fields;
+  return { ...fields, showAt: fields.visible ? null : (fields.showAt ?? null) };
 }
 
 /** Whether `ids` holds each of `existing` exactly once, and nothing else. */

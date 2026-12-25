@@ -3,6 +3,7 @@ import type { UploadKind } from '@portfolio/shared/admin';
 import type { FieldErrorCode } from '@portfolio/shared/core';
 import { WORK_LIMITS, type Kind, type Work, type WorkFields } from '@portfolio/shared/works';
 
+import { fromField, toField, whenOf, type When } from './when.ts';
 import { FIELD_ERROR_WORDS } from './words.ts';
 
 /** The form open: a new work, or the one with this id. */
@@ -19,7 +20,10 @@ export type Draft = {
   /** The title and the description on the English page. */
   titleEn: string;
   descriptionEn: string;
-  visible: boolean;
+  when: When;
+  /** The date, as its field holds it. It counts only while `when` is `date`. */
+  showAt: string;
+  note: string;
 };
 
 /** The fields that can be wrong, in the form's order: the first wrong one takes the focus. */
@@ -32,6 +36,8 @@ export const FORM_FIELDS = [
   'description',
   'titleEn',
   'descriptionEn',
+  'showAt',
+  'note',
 ] as const;
 
 export type FormField = (typeof FORM_FIELDS)[number];
@@ -43,9 +49,10 @@ export const TEXT_LIMITS = {
   description: WORK_LIMITS.description,
   titleEn: WORK_LIMITS.title,
   descriptionEn: WORK_LIMITS.description,
+  note: WORK_LIMITS.note,
 } as const;
 
-const TEXTS = ['title', 'client', 'description', 'titleEn', 'descriptionEn'] as const;
+const TEXTS = ['title', 'client', 'description', 'titleEn', 'descriptionEn', 'note'] as const;
 
 /** What is wrong with each field, in words. */
 export type Problems = Partial<Record<FormField, string>>;
@@ -59,7 +66,9 @@ const EMPTY: Draft = {
   description: '',
   titleEn: '',
   descriptionEn: '',
-  visible: false,
+  when: 'hidden',
+  showAt: '',
+  note: '',
 };
 
 export function draftOf(work: Work | undefined): Draft {
@@ -78,7 +87,9 @@ export function draftOf(work: Work | undefined): Draft {
     description: work.description ?? '',
     titleEn: work.titleEn ?? '',
     descriptionEn: work.descriptionEn ?? '',
-    visible: work.visible,
+    when: whenOf(work),
+    showAt: work.showAt === null ? '' : toField(new Date(work.showAt)),
+    note: work.note ?? '',
   };
 }
 
@@ -87,7 +98,8 @@ export function sameDraft(a: Draft, b: Draft): boolean {
     a.video?.url === b.video?.url &&
     a.coverUrl === b.coverUrl &&
     a.kind === b.kind &&
-    a.visible === b.visible &&
+    a.when === b.when &&
+    (a.when !== 'date' || a.showAt === b.showAt) &&
     TEXTS.every((field) => a[field] === b[field])
   );
 }
@@ -127,6 +139,13 @@ export function problemsIn(draft: Draft, uploads: Record<UploadKind, string>): P
   else if (draft.coverUrl === null && uploads.cover !== 'sending') problems.cover = 'اختر الغلاف.';
   if (draft.title.trim() === '') problems.title = 'اكتب العنوان.';
   if (draft.kind === null) problems.kind = 'اختر النوع.';
+  if (draft.when === 'date') {
+    const date = fromField(draft.showAt);
+    if (date === null) problems.showAt = 'اختر اليوم والساعة.';
+    else if (date.getTime() <= Date.now()) {
+      problems.showAt = 'هذا الوقت راح. اختر وقت جاي، أو اختر «هلأ».';
+    }
+  }
   for (const field of TEXTS) {
     if (draft[field].trim().length > TEXT_LIMITS[field]) {
       problems[field] = `النص أطول من ${String(TEXT_LIMITS[field])} حرف. اختصره.`;
@@ -150,7 +169,9 @@ export function fieldsOf(draft: Draft): WorkFields | null {
     coverUrl: draft.coverUrl,
     width: draft.video.width,
     height: draft.video.height,
-    visible: draft.visible,
+    visible: draft.when === 'now',
+    showAt: (draft.when === 'date' && fromField(draft.showAt)?.toISOString()) || null,
+    note: draft.note.trim() || null,
   };
 }
 
@@ -173,6 +194,9 @@ const FIELD_OF: Record<string, FormField> = {
   description: 'description',
   titleEn: 'titleEn',
   descriptionEn: 'descriptionEn',
+  visible: 'showAt',
+  showAt: 'showAt',
+  note: 'note',
 };
 
 /** The server's 422, beside the form's fields. */
@@ -191,7 +215,7 @@ export function problemsFrom(errors: Record<string, FieldErrorCode[]>): Problems
 
 // The draft is kept in the tab, so signing in again or a reload loses nothing typed. A browser that
 // refuses storage only loses that.
-const DRAFT_KEY = 'admin-draft-3';
+const DRAFT_KEY = 'admin-draft-4';
 
 type KeptDraft = { target: FormTarget; draft: Draft };
 

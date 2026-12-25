@@ -47,6 +47,8 @@ const WORK = {
   width: 720,
   height: 1280,
   visible: true,
+  showAt: null,
+  note: null,
 };
 
 type Method = 'get' | 'post' | 'patch' | 'put';

@@ -11,8 +11,10 @@ import {
 } from '@shared/design-system';
 import { toast } from '@shared/design-system/dashboard';
 
+import { ComingWorks } from './ComingWorks.tsx';
 import { useFormRoute, type FormRoute } from './useFormRoute.ts';
 import { useWorks, type Works } from './useWorks.ts';
+import { dateWords } from './when.ts';
 import { FAILURE_WORDS, RETRY } from './words.ts';
 import { WorkForm } from './WorkForm.tsx';
 import { editButtonId } from './WorkRow.tsx';
@@ -109,6 +111,7 @@ function WorksArea({ works, route }: { works: Works; route: FormRoute }) {
   return (
     <>
       <FocusOnReturn last={route.last} />
+      <ComingWorks works={state.works} onOpen={route.open} />
       <WorksList
         works={state.works}
         moving={works.moving}
@@ -149,8 +152,9 @@ function LoadingRows() {
   );
 }
 
-function saySaved({ visible }: Work) {
-  toast.success('انحفظ العمل.', {
-    description: visible ? 'يظهر على الموقع خلال دقيقة تقريبًا.' : 'هو مخفي عن الزوار لحد ما تظهره.',
-  });
+function saySaved({ visible, showAt }: Work) {
+  let description = 'هو مخفي عن الزوار لحد ما تظهره.';
+  if (visible) description = 'يظهر على الموقع خلال دقيقة تقريبًا.';
+  else if (showAt !== null) description = `بينزل لحاله ${dateWords(new Date(showAt))}.`;
+  toast.success('انحفظ العمل.', { description });
 }

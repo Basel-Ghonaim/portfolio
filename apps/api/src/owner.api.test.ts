@@ -52,6 +52,8 @@ const work = (title: string): WorkFields => ({
   width: 1080,
   height: 1920,
   visible: false,
+  showAt: null,
+  note: null,
 });
 
 /** Sends one request as the dashboard's page does, and answers its status and body. */
@@ -208,6 +210,39 @@ describe('the works', () => {
     expect(await db.work.count()).toBe(1);
   });
 
+  it('show by themselves once their date has come', async () => {
+    const inAnHour = new Date(Date.now() + 3_600_000).toISOString();
+    const anHourAgo = new Date(Date.now() - 3_600_000).toISOString();
+    const visible = async () => {
+      const response = await request(app).get('/api/v1/works');
+      return titles((response.body as { data: unknown }).data);
+    };
+    const { data } = await asOwner('post', '/works', {
+      ...work('dated'),
+      showAt: inAnHour,
+      note: ' after the client ',
+    });
+    const dated = data as Work;
+    expect(dated).toMatchObject({ visible: false, showAt: inAnHour, note: 'after the client' });
+    expect(await visible()).toEqual([]);
+
+    // Its date has come: visitors see it, and the owner reads it as a visible work.
+    const path = `/works/${String(dated.id)}`;
+    const come = await asOwner('patch', path, { showAt: anHourAgo });
+    expect(come.data).toMatchObject({ visible: true, showAt: null });
+    expect(await visible()).toEqual(['dated']);
+
+    // Hiding it is final: the date that has passed does not bring it back.
+    await asOwner('patch', path, { visible: false });
+    expect(await visible()).toEqual([]);
+    expect(await db.work.findFirst()).toMatchObject({ visible: false, showAt: null });
+
+    // Showing it now takes away a date still to come.
+    await asOwner('patch', path, { showAt: inAnHour });
+    await asOwner('patch', path, { visible: true });
+    expect(await db.work.findFirst()).toMatchObject({ visible: true, showAt: null });
+  });
+
   it('answers 404 to a change of a work that is not there', async () => {
     for (const id of ['2147483647', '99999999999', '0', 'x']) {
       const { status, error } = await asOwner('patch', `/works/${id}`, { visible: true });
@@ -236,6 +271,8 @@ describe('the works', () => {
     { field: 'titleEn', value: 'x'.repeat(81), code: 'too_long' },
     { field: 'descriptionEn', value: 'x'.repeat(201), code: 'too_long' },
     { field: 'visible', value: 'yes', code: 'invalid_format' },
+    { field: 'showAt', value: 'tomorrow', code: 'invalid_format' },
+    { field: 'note', value: 'x'.repeat(201), code: 'too_long' },
     { field: 'width', value: 10_001, code: 'out_of_range' },
     { field: 'kind', value: 'music', code: 'invalid_choice' },
     { field: 'position', value: 1, code: 'invalid_choice' },
