@@ -82,10 +82,12 @@ describe('the public works', () => {
         'clipUrl',
         'coverUrl',
         'description',
+        'descriptionEn',
         'height',
         'id',
         'kind',
         'title',
+        'titleEn',
         'videoUrl',
         'width',
       ].sort(),
@@ -95,9 +97,13 @@ describe('the public works', () => {
 });
 
 describe('the pages', () => {
-  it('embeds the visible works in the public page, which the CDN may keep', async () => {
-    const response = await request(app).get('/');
+  it.each([
+    { path: '/', lang: 'ar' },
+    { path: '/en', lang: 'en' },
+  ])('embeds the visible works in $path, which the CDN may keep', async ({ path, lang }) => {
+    const response = await request(app).get(path);
     expect(response.status).toBe(200);
+    expect(response.text).toContain(`<html lang="${lang}"`);
     expect(response.headers['content-type']).toMatch(/^text\/html/);
     expect(response.headers['cache-control']).toContain('s-maxage=60');
     expect(worksIn(response.text)?.map(({ title }) => title)).toEqual(['first', 'second']);
@@ -120,10 +126,15 @@ describe('the pages', () => {
     expect(response.text).not.toContain('works-data');
   });
 
-  it('leads any other address to the public page', async () => {
-    const response = await request(app).get('/en/projects');
+  it.each([
+    { path: '/projects', to: '/' },
+    { path: '/english', to: '/' },
+    { path: '/en/', to: '/en' },
+    { path: '/en/projects', to: '/en' },
+  ])('leads $path to $to', async ({ path, to }) => {
+    const response = await request(app).get(path);
     expect(response.status).toBe(302);
-    expect(response.headers.location).toBe('/');
+    expect(response.headers.location).toBe(to);
   });
 });
 

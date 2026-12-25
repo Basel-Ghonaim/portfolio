@@ -2,19 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 
+import { CONTROLS, MESSAGE_ABOUT } from '../content/controls.ts';
 import { WhatsAppLink } from '../dock/WhatsAppLink.tsx';
+import { ARROW_STEPS, LANGUAGE, say } from '../language/say.ts';
 import { isStill } from '../motion.ts';
 import { holdClips, releaseClips } from '../rows/clips.ts';
 import { OpenShowContext, type OpenShow } from './openShow.ts';
 import type { Show } from './show.ts';
 
 type View = { list: readonly Show[]; at: number };
-
-// In a page read from the right, the next work is to the left.
-const ARROWS = new Map([
-  ['ArrowLeft', 1],
-  ['ArrowRight', -1],
-]);
 
 /** Holds the page, and opens any of its works alone: whole, with sound, and with the one after it. */
 export function Viewer({ children }: { children: ReactNode }) {
@@ -82,7 +78,7 @@ export function Viewer({ children }: { children: ReactNode }) {
         }}
         onKeyDown={(event) => {
           // The arrows move between the works, unless a video has the keys: there they move through it.
-          const step = ARROWS.get(event.key);
+          const step = ARROW_STEPS.get(event.key);
           if (view === null || step === undefined) return;
           if (event.target instanceof HTMLVideoElement) return;
           const to = view.at + step;
@@ -98,13 +94,17 @@ export function Viewer({ children }: { children: ReactNode }) {
             </div>
             <div className="bar">
               <p className="cap">
-                <b>{show.title}</b>
-                <span>{show.line}</span>
+                <b>
+                  <bdi>{show.title}</bdi>
+                </b>
+                <span>
+                  <bdi>{show.line}</bdi>
+                </span>
               </p>
               <div className="keys">
                 <button
                   type="button"
-                  aria-label="اللي قبله"
+                  aria-label={say(CONTROLS.previous)}
                   className="prev"
                   disabled={view.at === 0}
                   onClick={() => {
@@ -112,11 +112,11 @@ export function Viewer({ children }: { children: ReactNode }) {
                   }}
                 />
                 <span className="count">
-                  {view.at + 1} من {view.list.length}
+                  {view.at + 1} {say(CONTROLS.of)} {view.list.length}
                 </span>
                 <button
                   type="button"
-                  aria-label="اللي بعده"
+                  aria-label={say(CONTROLS.next)}
                   className="next"
                   disabled={view.at === view.list.length - 1}
                   onClick={() => {
@@ -124,13 +124,15 @@ export function Viewer({ children }: { children: ReactNode }) {
                   }}
                 />
               </div>
-              <WhatsAppLink message={messageAbout(show)}>بدي زيه</WhatsAppLink>
+              <WhatsAppLink message={MESSAGE_ABOUT[LANGUAGE](show.title, show.kind === 'set')}>
+                {say(CONTROLS.want)}
+              </WhatsAppLink>
             </div>
           </>
         )}
         <button
           type="button"
-          aria-label="سكّر"
+          aria-label={say(CONTROLS.close)}
           className="shut"
           onClick={() => {
             dialog.current?.close();
@@ -141,8 +143,9 @@ export function Viewer({ children }: { children: ReactNode }) {
   );
 }
 
-const messageAbout = ({ kind, title }: Show) =>
-  `مرحبا باسل، شفت ${kind === 'set' ? 'تصاميم ' : ''}«${title}» بموقعك وبدي إشي زيه.`;
+/** One post of a project, by its number. */
+const postOf = ({ title }: Show, index: number) =>
+  `${title}${say(CONTROLS.post)} ${String(index + 1)}`;
 
 /** The work itself, as large as the screen allows. */
 function Whole({ show }: { show: Show }) {
@@ -176,13 +179,13 @@ function Posts({ show }: { show: Extract<Show, { kind: 'set' }> }) {
     return (
       <button
         type="button"
-        aria-label="ارجع لكل البوستات"
+        aria-label={say(CONTROLS.allPosts)}
         className="one"
         onClick={() => {
           setAlone(null);
         }}
       >
-        <img src={picture} alt={`${show.title}، بوست ${String(alone + 1)}`} />
+        <img src={picture} alt={postOf(show, alone)} />
       </button>
     );
   }
@@ -192,7 +195,7 @@ function Posts({ show }: { show: Extract<Show, { kind: 'set' }> }) {
         <button
           key={image}
           type="button"
-          aria-label={`كبّر: ${show.title}، بوست ${String(index + 1)}`}
+          aria-label={`${say(CONTROLS.enlarge)} ${postOf(show, index)}`}
           onClick={() => {
             setAlone(index);
           }}

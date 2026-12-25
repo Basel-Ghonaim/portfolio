@@ -6,7 +6,7 @@
   "outputDirectory": "apps/web/dist-cdn",
   "regions": ["fra1"],
   "functions": {
-    "api/index.js": { "includeFiles": "apps/web/dist/index.html" }
+    "api/index.js": { "includeFiles": "apps/web/dist/*.html" }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
   "headers": [

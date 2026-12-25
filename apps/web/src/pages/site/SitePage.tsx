@@ -11,7 +11,9 @@ import { Opening } from './chapters/Opening.tsx';
 import { AI, EDITING, LOOK, MOTION, WRITING } from './content/chapters.ts';
 import { FILM } from './content/film.ts';
 import { COVERS, DESIGNS } from './content/looks.ts';
+import { CHARACTERS, PEOPLE, POSTS, REAL, REEL_COVERS } from './content/rows.ts';
 import { Dock } from './dock/Dock.tsx';
+import { say } from './language/say.ts';
 import { Row } from './rows/Row.tsx';
 import { Template } from './template/Template.tsx';
 import { showOf } from './viewer/show.ts';
@@ -23,8 +25,8 @@ const showsOf = (works: PublicWork[], kind: Kind) =>
   works.filter((work) => work.kind === kind).map(showOf);
 
 /**
- * The public page. The five dots of the owner's name are keyframes, one for each trade, and each
- * leads to its chapter; then a template to try, and the way to write to the owner.
+ * The public page, in the language of its address. The five dots of the owner's name are keyframes, one
+ * for each trade, and each leads to its chapter; then a template to try, and the way to write to them.
  */
 export function SitePage() {
   // The rows measure their works, so each list keeps its identity.
@@ -50,7 +52,7 @@ export function SitePage() {
         <main>
           <Opening />
 
-          <section id={WRITING.id} aria-label={WRITING.name} className="ch dark film">
+          <section id={WRITING.id} aria-label={say(WRITING.name)} className="ch dark film">
             <div className="in">
               <ChapterHead chapter={WRITING} />
               {FILM !== null && <FilmReel film={FILM} />}
@@ -61,38 +63,36 @@ export function SitePage() {
             <Layers others={rows.editing} />
             {rows.editing.length > 0 && (
               <>
-                <RowHead title="تصوير حقيقي">ناس قدام الكاميرا، فعاليات، وشغل من الميدان.</RowHead>
-                <Row label="تصوير حقيقي" shows={rows.editing} />
+                <RowHead {...REAL} />
+                <Row label={say(REAL.title)} shows={rows.editing} />
               </>
             )}
           </Chapter>
 
           <Chapter chapter={MOTION}>
-            {rows.motion.length > 0 && <Row label={MOTION.name} shows={rows.motion} />}
+            {rows.motion.length > 0 && <Row label={say(MOTION.name)} shows={rows.motion} />}
           </Chapter>
 
           <Chapter chapter={AI} className="paper">
             {rows.people.length > 0 && (
               <>
-                <RowHead title="شخصيات زي الحقيقية">
-                  هدول الناس مش موجودين. ونفس المعلمة ونفس البنت بيرجعوا من فيديو لفيديو.
-                </RowHead>
-                <Row label="شخصيات زي الحقيقية" shows={rows.people} />
+                <RowHead {...PEOPLE} />
+                <Row label={say(PEOPLE.title)} shows={rows.people} />
               </>
             )}
             {rows.characters.length > 0 && (
               <>
-                <RowHead title="شخصيات إلكترونية">مذيع بيطلع بكل حلقة، وديك بيقدّم العروض.</RowHead>
-                <Row label="شخصيات إلكترونية" shows={rows.characters} />
+                <RowHead {...CHARACTERS} />
+                <Row label={say(CHARACTERS.title)} shows={rows.characters} />
               </>
             )}
           </Chapter>
 
           <Chapter chapter={LOOK} className="deep">
-            <RowHead title="سوشيال ميديا">كل مشروع إله شكله.</RowHead>
-            <Row label="سوشيال ميديا" shows={DESIGNS} size="projects" />
-            <RowHead title="أغلفة الريلز">أول لقطة بتنشاف.</RowHead>
-            <Row label="أغلفة الريلز" shows={COVERS} size="covers" />
+            <RowHead {...POSTS} />
+            <Row label={say(POSTS.title)} shows={DESIGNS} size="projects" />
+            <RowHead {...REEL_COVERS} />
+            <Row label={say(REEL_COVERS.title)} shows={COVERS} size="covers" />
           </Chapter>
 
           <Template />

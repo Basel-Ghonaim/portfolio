@@ -1,5 +1,8 @@
-// Draws any Arabic word without its dots, and says where each dot sits, so the dots can move. What a dot
-// looks like is read from the typeface itself, so it works in one whose dots are diamonds or discs.
+import { IS_FROM_LEFT } from '../language/say.ts';
+
+// Draws any word without its dots, and says where each dot sits, so the dots can move. What a dot looks
+// like is read from the typeface itself, so it works in one whose dots are diamonds or discs, and finds
+// the dot of a Latin i or j where it is the same.
 
 export type DotPlace = {
   x: number;
@@ -28,15 +31,18 @@ const FINE_WIDTH = 1300;
 // How much of a shape and of the dots laid over it must be the same for the shape to be those dots.
 const SAME = 0.88;
 
-function setType(context: CanvasRenderingContext2D, size: number, family: string) {
+const ARABIC = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+
+/** A text is read by its own letters, whatever the page's language: its stop then stands at its end. */
+function setType(context: CanvasRenderingContext2D, text: string, size: number, family: string) {
   context.font = `900 ${String(size)}px ${family}`;
-  context.direction = 'rtl';
+  context.direction = ARABIC.test(text) ? 'rtl' : 'ltr';
   context.textAlign = 'right';
 }
 
 /** How far a text's ink reaches from its right end, at `size`. */
 function inkOf(context: CanvasRenderingContext2D, text: string, size: number, family: string) {
-  setType(context, size, family);
+  setType(context, text, size, family);
   const ink = context.measureText(text);
   return {
     left: ink.actualBoundingBoxLeft,
@@ -86,7 +92,7 @@ function dotOf(family: string): Pattern | null {
   const ink = inkOf(context, 'ب', size, family);
   canvas.width = Math.ceil(ink.left + ink.right) + 4;
   canvas.height = Math.ceil(ink.above + ink.below) + 4;
-  setType(context, size, family);
+  setType(context, 'ب', size, family);
   context.fillText('ب', canvas.width - 2 - ink.right, 2 + ink.above);
 
   const { data, width } = context.getImageData(0, 0, canvas.width, canvas.height);
@@ -214,9 +220,11 @@ export function drawWord(box: HTMLElement, text: string, largest: number): Drawn
   canvas.width = Math.round(width * density);
   canvas.height = Math.ceil(height * density);
   context.scale(density, density);
-  setType(context, size, fontFamily);
+  setType(context, text, size, fontFamily);
   context.fillStyle = color;
-  context.fillText(text, width - ink.right * zoom, ink.above * zoom);
+  // A word too short to fill the line stands on the side the page is read from.
+  const end = IS_FROM_LEFT ? ink.left * zoom : width - ink.right * zoom;
+  context.fillText(text, end, ink.above * zoom);
 
   const image = context.getImageData(0, 0, canvas.width, canvas.height);
   const { data } = image;

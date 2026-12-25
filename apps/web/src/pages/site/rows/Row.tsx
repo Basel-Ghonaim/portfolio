@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 
+import { CONTROLS } from '../content/controls.ts';
 import { useAside } from '../dock/aside.ts';
+import { ARROW_STEPS, say } from '../language/say.ts';
 import type { Show } from '../viewer/show.ts';
 import { useOpenShow } from '../viewer/openShow.ts';
 import { Face } from './Face.tsx';
@@ -84,7 +86,7 @@ export function Row({ label, shows, size = 'videos' }: RowProps) {
               <i className="kf" />
               <button
                 type="button"
-                aria-label={`افتح: ${show.title}`}
+                aria-label={`${say(CONTROLS.open)} ${show.title}`}
                 className={faceClass(show)}
                 onClick={() => {
                   openShow(shows, index);
@@ -93,8 +95,13 @@ export function Row({ label, shows, size = 'videos' }: RowProps) {
                 <Face show={show} isNear={isNear} />
               </button>
               <p className="cap">
-                <b>{show.title}</b>
-                <span>{show.line}</span>
+                {/* A title that is in Arabic alone keeps its own direction on the English page. */}
+                <b>
+                  <bdi>{show.title}</bdi>
+                </b>
+                <span>
+                  <bdi>{show.line}</bdi>
+                </span>
               </p>
             </li>
           ))}
@@ -103,7 +110,7 @@ export function Row({ label, shows, size = 'videos' }: RowProps) {
       <div ref={slider} hidden={!state.rolls} className="keys in">
         <button
           type="button"
-          aria-label="اللي قبله"
+          aria-label={say(CONTROLS.previous)}
           className="prev"
           disabled={state.atStart}
           onClick={() => {
@@ -114,19 +121,14 @@ export function Row({ label, shows, size = 'videos' }: RowProps) {
           ref={line}
           role="slider"
           tabIndex={0}
-          aria-label={`تنقّل: ${label}`}
+          aria-label={`${say(CONTROLS.browse)} ${label}`}
           aria-valuemin={1}
           aria-valuemax={shows.length}
           aria-valuenow={now + 1}
           aria-valuetext={shows[now]?.title}
           className="line"
           onKeyDown={(event) => {
-            const moves = new Map([
-              ['ArrowLeft', 1],
-              ['ArrowRight', -1],
-              ['Home', -last],
-              ['End', last],
-            ]);
+            const moves = new Map<string, number>([...ARROW_STEPS, ['Home', -last], ['End', last]]);
             const count = moves.get(event.key);
             if (count === undefined) return;
             event.preventDefault();
@@ -153,7 +155,7 @@ export function Row({ label, shows, size = 'videos' }: RowProps) {
         </div>
         <button
           type="button"
-          aria-label="اللي بعده"
+          aria-label={say(CONTROLS.next)}
           className="next"
           disabled={state.atEnd}
           onClick={() => {
@@ -161,7 +163,7 @@ export function Row({ label, shows, size = 'videos' }: RowProps) {
           }}
         />
         <span aria-hidden className="count">
-          {now + 1} من {shows.length}
+          {now + 1} {say(CONTROLS.of)} {shows.length}
         </span>
       </div>
     </>

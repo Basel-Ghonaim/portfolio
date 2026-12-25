@@ -3,6 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-11-12
 **Amended:** 2026-12-24. Express still serves the page with its data inside. There are two pages, `/` and `/admin`, one language, one theme, no router, and no analytics; the rest below is history.
+**Amended:** 2026-12-25. The public page is also in English, at `/en`, and has a dark mode. The build makes one HTML file for each language, with its `lang`, `dir`, and share tags, from one `index.html`; Express picks the file by the address and adds the works. The pre-paint script chooses the mode, as in decision 3.
 
 ## Context
 

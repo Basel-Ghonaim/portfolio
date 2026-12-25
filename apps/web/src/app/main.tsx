@@ -7,7 +7,7 @@ import { DirectionProvider } from '@shared/design-system';
 // The dashboard is a download of its own: a visitor never pays for it.
 const AdminPage = lazy(async () => ({ default: (await import('@pages/admin')).AdminPage }));
 
-// The server answers two addresses with this app: / and /admin.
+// The server answers three addresses with this app: / and /en, the page in each language, and /admin.
 const isDashboard = /^\/admin(\/|$)/.test(window.location.pathname);
 
 const root = document.getElementById('root');
@@ -17,14 +17,14 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <DirectionProvider dir="rtl">
-      {isDashboard ? (
+    {isDashboard ? (
+      <DirectionProvider dir="rtl">
         <Suspense fallback={null}>
           <AdminPage />
         </Suspense>
-      ) : (
-        <SitePage />
-      )}
-    </DirectionProvider>
+      </DirectionProvider>
+    ) : (
+      <SitePage />
+    )}
   </StrictMode>,
 );

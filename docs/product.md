@@ -1,12 +1,12 @@
 # The product
 
-One Arabic page that wins clients for a video editor and motion designer, and one private page that manages its works. Most visitors open the link from WhatsApp, on a phone.
+One page, in Arabic and in English, that wins clients for a video editor and motion designer, and one private page that manages its works. Most visitors open the link from WhatsApp, on a phone.
 
-## 1. The public page: `/`
+## 1. The public page: `/` in Arabic, `/en` in English
 
-Arabic, right to left, and made for the phone first. Its idea: the five dots of the owner's name are keyframes, one for each trade, and each leads to its chapter. Neutral greys and one colour, so every client's colour reads true. It holds, in order:
+The same page in both languages, and made for the phone first. Its idea: the five dots of the owner's name are keyframes, one for each trade, and each leads to its chapter. Neutral greys and one colour, so every client's colour reads true. It holds, in order:
 
-1. **The opening:** the name, whose dots are links to the chapters.
+1. **The opening:** the name, whose dots are links to the chapters, and the two switches: the other language, and the mode.
 2. **Writing and directing:** a film whose approved storyboard is its timeline. Fixed content, shown once the film's client agrees.
 3. **Editing:** «شغّل الطبقات», one shot of an ad with a layer more at each step, then the works of kind `editing`.
 4. **Motion graphics:** the works of kind `motion`.
@@ -21,11 +21,15 @@ The opening is in the page's own HTML too: the build puts it there (`apps/web/sr
 
 A link to the page shows a picture where it is shared: `apps/web/public/share.png`, the opening at 1200 by 630. The page names one address as its own, `https://basel-ghonaim.vercel.app/`.
 
-The fixed content is in `apps/web/src/pages/site/content`. A work that may not be published yet is not named there, nor in a migration: this repository is as public as the page.
+**The two languages.** Arabic is read from the right and English from the left, rows, arrows, and curve included. The name stays the Arabic drawing on both, since the idea is in its dots, and the English page writes it out under it. A visitor is never sent to a language by their browser's own: the link opens what was sent. Each page names its own address, its own share picture, and the other page. The English page offers no CV until there is an English one.
+
+**The two modes,** light and dark. The page follows the device until the visitor chooses the other one, which their browser then remembers. The dark mode turns the greys over: the chapters still differ by their ground, the black ones stay black, and the closing stays the key's own colour. Every pair of text and ground passes AA in both.
+
+The fixed content is in `apps/web/src/pages/site/content`, each line in both languages side by side: neither is changed alone. A work that may not be published yet is not named there, nor in a migration: this repository is as public as the page.
 
 ## 2. The dashboard: `/admin`
 
-One page, for the owner's GitHub account only: add a work, edit it, reorder the works, and hide or show one. There is no delete: hiding is enough.
+One page, in Arabic, for the owner's GitHub account only: add a work, edit it, reorder the works, and hide or show one. There is no delete: hiding is enough.
 
 ## 3. The table: `works`
 
@@ -36,6 +40,7 @@ One page, for the owner's GitHub account only: add a work, edit it, reorder the 
 | `client` | Who it was made for | Optional, up to 60 |
 | `kind` | `editing`, `motion`, `people`, or `characters`: the row it is in | Required |
 | `description` | The line under the title: the field, and for whom | Optional, up to 200. Without it the client is shown |
+| `title_en`, `description_en` | The same two on the English page | Optional, with the same limits. Without one the Arabic is shown |
 | `video_url`, `cover_url` | The files' addresses | Required |
 | `clip_url` | A light, silent clip that plays in the row | Optional: without it the page cuts four seconds from the video, by its Cloudinary address. A new video clears it |
 | `width`, `height` | The video's size in pixels | Read from the uploaded file |

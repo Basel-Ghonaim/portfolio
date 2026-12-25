@@ -8,19 +8,30 @@ import { renderPage } from './renderPage.ts';
 // slows a visit. A change made in the dashboard shows within about a minute.
 const PUBLIC_CACHE = 'public, max-age=0, s-maxage=60, stale-while-revalidate=86400';
 
-const isDashboard = (path: string) => path === '/admin' || path.startsWith('/admin/');
+/** Whether `path` is `address`, or anything under it. */
+const isUnder = (address: string, path: string) =>
+  path === address || path.startsWith(`${address}/`);
+
+/** The built pages, one for each language, or undefined without a build. */
+export type PageTemplates = {
+  /** index.html, which serves the dashboard too. */
+  arabic: string | undefined;
+  /** en.html. */
+  english: string | undefined;
+};
 
 export type PageSources = {
-  /** The built index.html, or undefined without a build. */
-  template: string | undefined;
+  templates: PageTemplates;
   listWorks: () => Promise<PublicWork[]>;
 };
 
 /**
- * Serves the two pages: the public one at /, with its works inside, and the dashboard at /admin,
- * which holds no data until the owner signs in. Any other address leads to /.
+ * Serves the public page, with its works inside, in Arabic at / and in English at /en, and the
+ * dashboard at /admin, which holds no data until the owner signs in. Any other address leads to the
+ * page: to the English one from under /en. No visitor is sent to a language by their browser's own: a
+ * link opens what was sent to them, and the CDN keeps one copy of each address.
  */
-export function pageHandler({ template, listWorks }: PageSources): RequestHandler {
+export function pageHandler({ templates, listWorks }: PageSources): RequestHandler {
   /** The works, or none when the database does not answer: that page is never kept by the CDN. */
   const sendPublicPage = async (response: Response, html: string) => {
     let works: PublicWork[] = [];
@@ -35,10 +46,13 @@ export function pageHandler({ template, listWorks }: PageSources): RequestHandle
   };
 
   return async (request, response, next) => {
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
+    const { method, path } = request;
+    if (method !== 'GET' && method !== 'HEAD') {
       next();
       return;
     }
+    const isEnglish = isUnder('/en', path);
+    const template = isEnglish ? templates.english : templates.arabic;
     if (template === undefined) {
       response
         .status(404)
@@ -46,13 +60,14 @@ export function pageHandler({ template, listWorks }: PageSources): RequestHandle
         .send('The web app is not built. Run `npm run build` first.');
       return;
     }
-    if (isDashboard(request.path)) {
+    if (isUnder('/admin', path)) {
       response.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
       response.type('html').send(template);
       return;
     }
-    if (request.path !== '/') {
-      response.redirect('/');
+    const address = isEnglish ? '/en' : '/';
+    if (path !== address) {
+      response.redirect(address);
       return;
     }
     await sendPublicPage(response, template);

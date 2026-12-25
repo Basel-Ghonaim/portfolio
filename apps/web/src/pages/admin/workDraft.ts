@@ -16,13 +16,36 @@ export type Draft = {
   client: string;
   kind: Kind | null;
   description: string;
+  /** The title and the description on the English page. */
+  titleEn: string;
+  descriptionEn: string;
   visible: boolean;
 };
 
 /** The fields that can be wrong, in the form's order: the first wrong one takes the focus. */
-export const FORM_FIELDS = ['video', 'cover', 'title', 'client', 'kind', 'description'] as const;
+export const FORM_FIELDS = [
+  'video',
+  'cover',
+  'title',
+  'client',
+  'kind',
+  'description',
+  'titleEn',
+  'descriptionEn',
+] as const;
 
 export type FormField = (typeof FORM_FIELDS)[number];
+
+/** The longest each text may be. The English ones are held to the same limits as the Arabic. */
+export const TEXT_LIMITS = {
+  title: WORK_LIMITS.title,
+  client: WORK_LIMITS.client,
+  description: WORK_LIMITS.description,
+  titleEn: WORK_LIMITS.title,
+  descriptionEn: WORK_LIMITS.description,
+} as const;
+
+const TEXTS = ['title', 'client', 'description', 'titleEn', 'descriptionEn'] as const;
 
 /** What is wrong with each field, in words. */
 export type Problems = Partial<Record<FormField, string>>;
@@ -34,6 +57,8 @@ const EMPTY: Draft = {
   client: '',
   kind: null,
   description: '',
+  titleEn: '',
+  descriptionEn: '',
   visible: false,
 };
 
@@ -51,6 +76,8 @@ export function draftOf(work: Work | undefined): Draft {
     client: work.client ?? '',
     kind: work.kind,
     description: work.description ?? '',
+    titleEn: work.titleEn ?? '',
+    descriptionEn: work.descriptionEn ?? '',
     visible: work.visible,
   };
 }
@@ -59,11 +86,9 @@ export function sameDraft(a: Draft, b: Draft): boolean {
   return (
     a.video?.url === b.video?.url &&
     a.coverUrl === b.coverUrl &&
-    a.title === b.title &&
-    a.client === b.client &&
     a.kind === b.kind &&
-    a.description === b.description &&
-    a.visible === b.visible
+    a.visible === b.visible &&
+    TEXTS.every((field) => a[field] === b[field])
   );
 }
 
@@ -76,9 +101,9 @@ export function problemsIn(draft: Draft, uploads: Record<UploadKind, string>): P
   else if (draft.coverUrl === null && uploads.cover !== 'sending') problems.cover = 'اختر الغلاف.';
   if (draft.title.trim() === '') problems.title = 'اكتب العنوان.';
   if (draft.kind === null) problems.kind = 'اختر النوع.';
-  for (const field of ['title', 'client', 'description'] as const) {
-    if (draft[field].trim().length > WORK_LIMITS[field]) {
-      problems[field] = `النص أطول من ${String(WORK_LIMITS[field])} حرف. اختصره.`;
+  for (const field of TEXTS) {
+    if (draft[field].trim().length > TEXT_LIMITS[field]) {
+      problems[field] = `النص أطول من ${String(TEXT_LIMITS[field])} حرف. اختصره.`;
     }
   }
   return problems;
@@ -92,6 +117,8 @@ export function fieldsOf(draft: Draft): WorkFields | null {
     client: draft.client.trim() || null,
     kind: draft.kind,
     description: draft.description.trim() || null,
+    titleEn: draft.titleEn.trim() || null,
+    descriptionEn: draft.descriptionEn.trim() || null,
     videoUrl: draft.video.url,
     clipUrl: draft.video.clipUrl,
     coverUrl: draft.coverUrl,
@@ -118,6 +145,8 @@ const FIELD_OF: Record<string, FormField> = {
   client: 'client',
   kind: 'kind',
   description: 'description',
+  titleEn: 'titleEn',
+  descriptionEn: 'descriptionEn',
 };
 
 /** The server's 422, beside the form's fields. */
@@ -136,7 +165,7 @@ export function problemsFrom(errors: Record<string, FieldErrorCode[]>): Problems
 
 // The draft is kept in the tab, so signing in again or a reload loses nothing typed. A browser that
 // refuses storage only loses that.
-const DRAFT_KEY = 'admin-draft-2';
+const DRAFT_KEY = 'admin-draft-3';
 
 type KeptDraft = { target: FormTarget; draft: Draft };
 

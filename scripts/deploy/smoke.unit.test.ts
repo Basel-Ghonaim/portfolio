@@ -38,22 +38,28 @@ describe('checkPage', () => {
   const page = (attributes: string, head = WORKS) =>
     `<!doctype html>\n<!-- <html> in a comment. -->\n<html${attributes}>\n<head>${head}</head>\n</html>`;
 
-  it('passes the page the server renders', () => {
-    expect(checkPage(html(page(' lang="ar" dir="rtl"')))).toBeUndefined();
+  it('passes the page the server renders, in each language', () => {
+    expect(checkPage(html(page(' lang="ar" dir="rtl"')), 'ar')).toBeUndefined();
+    expect(checkPage(html(page(' lang="en" dir="ltr"')), 'en')).toBeUndefined();
   });
 
   it('fails the raw template a static host serves, with the routing fix', () => {
-    const problem = checkPage(html(page(' lang="ar" dir="rtl"', '')));
+    const problem = checkPage(html(page(' lang="ar" dir="rtl"', '')), 'ar');
     expect(problem?.what).toBe('holds no works data');
-    expect(problem?.fix).toContain('index.html is not in the CDN output');
+    expect(problem?.fix).toContain('are not in the CDN output');
   });
 
-  it('fails another language or direction, another type, and another status', () => {
-    expect(checkPage(html(page(' lang="en" dir="ltr"')))?.what).toContain(
+  it('fails the other language or direction, another type, and another status', () => {
+    expect(checkPage(html(page(' lang="en" dir="ltr"')), 'ar')?.what).toContain(
       'does not have lang="ar"',
     );
-    expect(checkPage(json(200, '{}'))?.what).toContain('not HTML');
-    expect(checkPage(html(page(' lang="ar" dir="rtl"'), 500))?.what).toBe('answered 500, not 200');
+    expect(checkPage(html(page(' lang="ar" dir="rtl"')), 'en')?.what).toContain(
+      'does not have lang="en"',
+    );
+    expect(checkPage(json(200, '{}'), 'ar')?.what).toContain('not HTML');
+    expect(checkPage(html(page(' lang="ar" dir="rtl"'), 500), 'ar')?.what).toBe(
+      'answered 500, not 200',
+    );
   });
 });
 

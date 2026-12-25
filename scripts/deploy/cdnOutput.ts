@@ -2,8 +2,8 @@ import { cpSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 // The CDN's output on Vercel (docs/development/deployment.md), run by vercel.json's buildCommand after
-// `npm run build`. It copies apps/web/dist to apps/web/dist-cdn without index.html, which must go
-// through Express so the page gets its lang, dir, and noindex (the filesystem wins over a rewrite),
+// `npm run build`. It copies apps/web/dist to apps/web/dist-cdn without the pages, index.html and
+// en.html, which must go through Express so each gets its works (the filesystem wins over a rewrite),
 // and without .vite/, Vite's internal manifest. Locally and in CI, apps/web/dist stays as it is.
 
 const ROOT = join(import.meta.dirname, '../..');
@@ -13,7 +13,7 @@ const TARGET = join(ROOT, 'apps/web/dist-cdn');
 /** Whether the built file or folder at `relativePath`, from apps/web/dist, goes to the CDN. */
 export function isCdnFile(relativePath: string): boolean {
   const path = relativePath.replaceAll('\\', '/');
-  return path !== 'index.html' && path !== '.vite' && !path.startsWith('.vite/');
+  return !path.endsWith('.html') && path !== '.vite' && !path.startsWith('.vite/');
 }
 
 /** The number of files under `folder`. */
@@ -35,7 +35,7 @@ function main() {
     filter: (source) => isCdnFile(relative(SOURCE, source)),
   });
   console.log(
-    `CDN output: apps/web/dist-cdn, ${String(countFiles(TARGET))} files, without index.html and .vite/.`,
+    `CDN output: apps/web/dist-cdn, ${String(countFiles(TARGET))} files, without the pages and .vite/.`,
   );
 }
 

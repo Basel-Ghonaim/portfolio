@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import type { UploadedFile } from '@portfolio/shared/admin';
-import { KINDS, WORK_LIMITS, type Work } from '@portfolio/shared/works';
+import { KINDS, type Work } from '@portfolio/shared/works';
 import { Button, ChevronStartIcon, cn } from '@shared/design-system';
 import {
   Alert,
@@ -36,6 +36,7 @@ import {
   problemsFrom,
   problemsIn,
   sameDraft,
+  TEXT_LIMITS,
   type Draft,
   type FormField,
   type Problems,
@@ -265,7 +266,7 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
 
           <Field
             label="العنوان"
-            labelEnd={<Count text={draft.title} limit={WORK_LIMITS.title} />}
+            labelEnd={<Count text={draft.title} limit={TEXT_LIMITS.title} />}
             error={problems.title}
           >
             <Input
@@ -280,7 +281,7 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
 
           <Field
             label="الجهة (اختياري)"
-            labelEnd={<Count text={draft.client} limit={WORK_LIMITS.client} />}
+            labelEnd={<Count text={draft.client} limit={TEXT_LIMITS.client} />}
             error={problems.client}
           >
             <Input
@@ -316,7 +317,7 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
 
           <Field
             label="الوصف (اختياري)"
-            labelEnd={<Count text={draft.description} limit={WORK_LIMITS.description} />}
+            labelEnd={<Count text={draft.description} limit={TEXT_LIMITS.description} />}
             error={problems.description}
           >
             <Textarea
@@ -324,6 +325,40 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
               value={draft.description}
               onChange={(event) => {
                 edit('description', { description: event.target.value });
+              }}
+            />
+          </Field>
+
+          <Field
+            label="العنوان بالإنجليزي (اختياري)"
+            helper="للصفحة الإنجليزية. إذا تركته فاضي، بيطلع العنوان العربي."
+            labelEnd={<Count text={draft.titleEn} limit={TEXT_LIMITS.titleEn} />}
+            error={problems.titleEn}
+          >
+            <Input
+              data-field="titleEn"
+              dir="ltr"
+              lang="en"
+              autoComplete="off"
+              value={draft.titleEn}
+              onChange={(event) => {
+                edit('titleEn', { titleEn: event.target.value });
+              }}
+            />
+          </Field>
+
+          <Field
+            label="الوصف بالإنجليزي (اختياري)"
+            labelEnd={<Count text={draft.descriptionEn} limit={TEXT_LIMITS.descriptionEn} />}
+            error={problems.descriptionEn}
+          >
+            <Textarea
+              data-field="descriptionEn"
+              dir="ltr"
+              lang="en"
+              value={draft.descriptionEn}
+              onChange={(event) => {
+                edit('descriptionEn', { descriptionEn: event.target.value });
               }}
             />
           </Field>

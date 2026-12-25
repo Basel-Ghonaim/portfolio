@@ -12,6 +12,8 @@ const work = (title: string): PublicWork => ({
   client: null,
   kind: 'motion',
   description: null,
+  titleEn: null,
+  descriptionEn: null,
   videoUrl: '/v.mp4',
   clipUrl: null,
   coverUrl: '/c.jpg',
