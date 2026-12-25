@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { CONTROLS, MESSAGE_FROM } from '../content/controls.ts';
 import { TEMPLATE } from '../content/template.ts';
 import { useAside } from '../dock/aside.ts';
 import { WhatsAppLink } from '../dock/WhatsAppLink.tsx';
-import { say } from '../language/say.ts';
+import { LANGUAGE, say } from '../language/say.ts';
 import { isWide } from '../motion.ts';
 import { flyIn } from '../name/flyIn.ts';
 import { drawWord } from './letters.ts';
@@ -19,6 +20,10 @@ export function Template() {
   const out = useRef<HTMLDivElement>(null);
   const area = useAside<HTMLDivElement>('on the screen');
   const name = typed.trim().replace(/\s+/g, ' ');
+  const message =
+    name === ''
+      ? MESSAGE_FROM[LANGUAGE](say(CONTROLS.templates))
+      : `${say(TEMPLATE.message)} ${name}`;
 
   useEffect(() => {
     const box = out.current;
@@ -66,9 +71,7 @@ export function Template() {
         <p aria-live="polite" className="note">
           {isDotless && say(TEMPLATE.given)}
         </p>
-        <WhatsAppLink message={name === '' ? undefined : `${say(TEMPLATE.message)} ${name}`}>
-          {say(TEMPLATE.send)}
-        </WhatsAppLink>
+        <WhatsAppLink message={message}>{say(TEMPLATE.send)}</WhatsAppLink>
       </div>
     </section>
   );

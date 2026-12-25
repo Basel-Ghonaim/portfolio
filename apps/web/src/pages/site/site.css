@@ -377,7 +377,7 @@ html:not(.site) [data-shell] {
     inline-size: 100%;
     aspect-ratio: 9 / 16;
     overflow: hidden;
-    background: var(--site-over);
+    background: var(--site-waiting);
   }
 
   .clip > * {
@@ -831,6 +831,61 @@ html:not(.site) [data-shell] {
     outline-offset: -9px;
   }
 
+  /* With the owner's photo: the keyframe that the bar is stretched from. It stands out of the bar, so the
+     bar is drawn behind the link's words, its own tip hidden under the photo. */
+  .faced {
+    --photo: 84px;
+
+    position: relative;
+    isolation: isolate;
+    padding-inline: calc(var(--photo) + 4px) 16px;
+    background: none;
+    font-size: clamp(17px, 5vw, 19px);
+    clip-path: none;
+  }
+
+  .faced::before {
+    position: absolute;
+    inset: 0;
+    inset-inline-start: max(0px, var(--photo) / 2 - 7px);
+    z-index: -1;
+    content: '';
+    background: var(--site-key);
+    clip-path: var(--bar);
+  }
+
+  .faced:focus-visible {
+    outline: none;
+  }
+
+  .faced:focus-visible::before {
+    outline: 3px solid currentColor;
+    outline-offset: -9px;
+  }
+
+  .photo {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    inline-size: var(--photo);
+    aspect-ratio: 1;
+    translate: 0 -50%;
+    background: var(--site-key);
+    clip-path: var(--gem);
+  }
+
+  .photo img {
+    inline-size: 88%;
+    margin: 6%;
+    clip-path: var(--gem);
+  }
+
+  @media (width < 375px) {
+    .faced {
+      --photo: 72px;
+    }
+  }
+
   /* What stays on the screen: the map of the sections, and the way to write. */
   .dock {
     position: fixed;
@@ -882,9 +937,26 @@ html:not(.site) [data-shell] {
     opacity: 0;
   }
 
+  /* Beside the map a phone has room for the words and one thing more: the photo, or on the smallest ones
+     the icon. */
   .map:not(.resting) ~ .btn {
-    gap: 7px;
-    font-size: clamp(15px, 4.5vw, 19px);
+    font-size: clamp(14.5px, 4.1vw, 19px);
+  }
+
+  @media (360px <= width < 680px) {
+    .map:not(.resting) ~ .btn svg {
+      display: none;
+    }
+  }
+
+  @media (width < 360px) {
+    .map:not(.resting) ~ .btn {
+      --photo: 0px;
+
+      gap: 7px;
+      padding-inline: 0;
+      font-size: 15px;
+    }
   }
 
   .map-toggle {
@@ -1003,15 +1075,27 @@ html:not(.site) [data-shell] {
 
   /* The owner's photo, cut to the page's diamond, its upper edges parallel to the closing's own. */
   .portrait {
-    inline-size: 58vw;
+    inline-size: 52vw;
     block-size: auto;
     margin-inline: auto;
-    margin-block-end: 1vw;
     clip-path: var(--gem);
   }
 
+  .me {
+    margin-block: 2px 10px;
+    font-size: clamp(16.5px, 1.3vw, 20px);
+    line-height: 1.5;
+  }
+
+  .me b {
+    display: block;
+    font-weight: 900;
+    font-size: clamp(25px, 2.2vw, 34px);
+    line-height: 1.3;
+  }
+
   .end h2 {
-    font-size: clamp(56px, 16.4vw, 190px);
+    font-size: clamp(48px, 14.4vw, 190px);
     line-height: 1.18;
   }
 
@@ -1020,12 +1104,20 @@ html:not(.site) [data-shell] {
     font-weight: 400;
   }
 
+  .done {
+    max-inline-size: 27em;
+    margin: 22px auto 0;
+    font-size: clamp(16px, 1.25vw, 19px);
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+
   .end nav {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 26px;
     justify-content: center;
-    margin-block-start: 30px;
+    margin-block-start: 22px;
     font-weight: 500;
   }
 
@@ -1496,14 +1588,11 @@ html:not(.site) [data-shell] {
     }
 
     .dock .btn {
-      flex: none;
-      inline-size: 290px;
-      margin: 0;
-    }
+      --photo: 92px;
 
-    .map:not(.resting) ~ .btn {
-      gap: 10px;
-      font-size: 19px;
+      flex: none;
+      inline-size: 332px;
+      margin: 0;
     }
 
     .map {
@@ -1570,20 +1659,28 @@ html:not(.site) [data-shell] {
     }
 
     /* The closing fits a computer's screen, so a link to it shows its button at once: its photo and
-       its title are measured by the screen's height too. 124px and 26.3svh leave room for the photo,
-       the line, the button, and the links under a title of two lines. */
+       its title are measured by the screen's height too. 32.2svh and 198px leave room for the photo, the
+       name, the lines, the button, and the links under a title of two lines. */
     .end {
       --tip-gap: min(5vw, 4svh);
 
-      padding-block-end: 60px;
+      padding-block-end: 40px;
     }
 
     .portrait {
-      inline-size: min(34vw, 440px, 30svh);
+      inline-size: min(34vw, 440px, 24svh);
     }
 
     .end h2 {
-      font-size: clamp(56px, min(16.4vw, 26.3svh - 124px), 190px);
+      font-size: clamp(48px, min(14.4vw, 32.2svh - 198px), 190px);
+    }
+
+    .end .lead {
+      max-inline-size: 34em;
+    }
+
+    .done {
+      max-inline-size: 58em;
     }
 
     .view[open] {

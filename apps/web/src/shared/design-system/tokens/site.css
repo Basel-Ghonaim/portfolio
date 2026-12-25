@@ -56,8 +56,10 @@
   --site-ground: #e6e6e6;
   --site-ground-deep: #cdcdcd;
   --site-paper: var(--site-white);
-  /* What stands out on every one of them: the map of the sections, and a cover that has not come yet. */
+  /* What stands out on every one of them: the map of the sections. */
   --site-over: var(--site-black);
+  /* A cover that has not come yet: a grey apart from every ground, and never a black hole. */
+  --site-waiting: #b4b4b4;
   --site-field: var(--site-white);
   --site-placeholder: #5c5c5c;
 }
@@ -77,6 +79,7 @@
   --site-ground-deep: #303030;
   --site-paper: var(--site-black);
   --site-over: #484848;
+  --site-waiting: #484848;
   --site-field: #303030;
   --site-placeholder: #b4b4b4;
 }
