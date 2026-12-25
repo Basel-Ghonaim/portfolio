@@ -685,31 +685,6 @@ html:not(.site) [data-shell] {
     text-underline-offset: 7px;
   }
 
-  .ten {
-    display: flex;
-    gap: 2.2%;
-    margin-block-start: 64px;
-  }
-
-  .ten i {
-    flex: 1;
-    aspect-ratio: 1;
-    background: var(--ink);
-    clip-path: var(--gem);
-  }
-
-  .ten i:first-child {
-    background: var(--dot);
-  }
-
-  .grew {
-    margin-block-start: 18px;
-    font-weight: 700;
-    font-size: clamp(23px, 6.2vw, 44px);
-    line-height: 1.45;
-    text-wrap: balance;
-  }
-
   /* The template to try. The closing's tip comes up into its foot. */
   .tpl {
     padding-block-end: calc(var(--gap) + 50vw);
@@ -1435,12 +1410,6 @@ html:not(.site) [data-shell] {
     .now {
       inset-block-start: 10px;
       font-size: 52px;
-    }
-
-    .ten {
-      gap: 14px;
-      max-inline-size: 640px;
-      margin-block-start: 100px;
     }
 
     .tpl .lead {
