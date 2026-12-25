@@ -24,19 +24,28 @@ const FIELDS = {
   ...PUBLIC_FIELDS,
   position: true,
   visible: true,
+  showAt: true,
+  note: true,
   createdAt: true,
   updatedAt: true,
 } as const;
 
 const IN_ORDER: { position?: 'asc'; id?: 'asc' }[] = [{ position: 'asc' }, { id: 'asc' }];
 
-type WorkRow = Omit<Work, 'createdAt' | 'updatedAt'> & { createdAt: Date; updatedAt: Date };
+type Dates = 'showAt' | 'createdAt' | 'updatedAt';
+type WorkRow = Omit<Work, Dates> & { showAt: Date | null; createdAt: Date; updatedAt: Date };
 
-const toWork = (row: WorkRow): Work => ({
-  ...row,
-  createdAt: row.createdAt.toISOString(),
-  updatedAt: row.updatedAt.toISOString(),
-});
+/** A row as the dashboard reads it: a work whose date has come is a visible one, with no date. */
+function toWork(row: WorkRow): Work {
+  const visible = row.visible || (row.showAt !== null && row.showAt.getTime() <= Date.now());
+  return {
+    ...row,
+    visible,
+    showAt: visible ? null : (row.showAt?.toISOString() ?? null),
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
 
 /** Makes other writes wait until this transaction ends, so two of them never mix their positions. */
 const lockWorks = (tx: Pick<Database, '$executeRaw'>) =>
@@ -45,13 +54,22 @@ const lockWorks = (tx: Pick<Database, '$executeRaw'>) =>
 /** The works table's queries. */
 export function createWorksRepository(db: Database) {
   return {
-    /** The visible works, in order. */
-    listVisible: (): Promise<PublicWork[]> =>
+    /** The works a visitor sees at `now`, in order: the visible ones, and those whose date has come. */
+    listVisible: (now: Date): Promise<PublicWork[]> =>
       db.work.findMany({
-        where: { visible: true },
+        where: { OR: [{ visible: true }, { showAt: { lte: now } }] },
         orderBy: IN_ORDER,
         select: PUBLIC_FIELDS,
       }),
+
+    /** The first date after `now` on which a hidden work shows, or null when none waits for one. */
+    nextDate: async (now: Date): Promise<Date | null> => {
+      const { _min: next } = await db.work.aggregate({
+        where: { visible: false, showAt: { gt: now } },
+        _min: { showAt: true },
+      });
+      return next.showAt;
+    },
 
     /** Every work, in order. */
     listAll: async (): Promise<Work[]> =>

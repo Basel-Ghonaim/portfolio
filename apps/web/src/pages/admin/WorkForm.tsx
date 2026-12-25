@@ -13,7 +13,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Switch,
   Textarea,
 } from '@shared/design-system/dashboard';
 import { lightOf, wholeOf } from '@shared/works';
@@ -24,6 +23,7 @@ import { UploadField } from './UploadField.tsx';
 import type { FormRoute } from './useFormRoute.ts';
 import { useLatestState } from './useLatestState.ts';
 import { useUpload } from './useUpload.ts';
+import { WhenField } from './WhenField.tsx';
 import { FAILURE_WORDS, KIND_NAMES } from './words.ts';
 import {
   changesIn,
@@ -379,11 +379,27 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
             />
           </Field>
 
-          <Field label="ظاهر على الموقع" orientation="horizontal">
-            <Switch
-              checked={draft.visible}
-              onCheckedChange={(visible) => {
-                change({ visible });
+          <WhenField
+            when={draft.when}
+            showAt={draft.showAt}
+            error={problems.showAt}
+            onChange={(next) => {
+              edit('showAt', next);
+            }}
+          />
+
+          <Field
+            label="ملاحظة إلك (اختياري)"
+            helper="بتشوفها إنت بس، هون باللوحة."
+            labelEnd={<Count text={draft.note} limit={TEXT_LIMITS.note} />}
+            error={problems.note}
+          >
+            <Input
+              data-field="note"
+              autoComplete="off"
+              value={draft.note}
+              onChange={(event) => {
+                edit('note', { note: event.target.value });
               }}
             />
           </Field>

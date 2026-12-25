@@ -25,7 +25,7 @@ The rules that keep the dashboard the owner's alone. The decision behind the sig
 
 ## 4. Public visibility
 
-Public responses and the page's embedded data hold visible works only, and only the columns named for the public. `test:api` holds this.
+Public responses and the page's embedded data hold visible works only, and those whose date has come, and only the columns named for the public. A work that waits for its date, and the owner's notes, are never in them. `test:api` holds this.
 
 ## 5. Inputs and uploads
 

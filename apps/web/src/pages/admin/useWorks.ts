@@ -44,8 +44,8 @@ export function useWorks(onSignedOut: () => void) {
       current.status === 'ready' ? { status: 'ready', works: next(current.works) } : current,
     );
   };
-  const setVisible = (id: number, visible: boolean) => {
-    change((works) => works.map((work) => (work.id === id ? { ...work, visible } : work)));
+  const replace = (next: Work) => {
+    change((works) => works.map((work) => (work.id === next.id ? next : work)));
   };
   const say = (title: string, { kind }: Failure) => {
     if (kind === 'signed_out') onSignedOut();
@@ -90,12 +90,15 @@ export function useWorks(onSignedOut: () => void) {
       setMoving(false);
     },
     show: async (id: number, visible: boolean) => {
-      if (switching.includes(id)) return;
+      if (switching.includes(id) || state.status !== 'ready') return;
+      const before = state.works.find((work) => work.id === id);
+      if (before === undefined) return;
       setSwitching((current) => [...current, id]);
-      setVisible(id, visible);
+      // The switch takes a date away, as the server does.
+      replace({ ...before, visible, showAt: null });
       const answer = await updateWork(id, { visible });
       if (!answer.ok) {
-        setVisible(id, !visible);
+        replace(before);
         say(visible ? 'ما ظهر العمل.' : 'ما انخفى العمل.', answer.failure);
       }
       setSwitching((current) => current.filter((other) => other !== id));

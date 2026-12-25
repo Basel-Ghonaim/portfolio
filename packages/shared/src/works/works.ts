@@ -7,7 +7,7 @@ export const KINDS = ['editing', 'motion', 'people', 'characters'] as const;
 export type Kind = (typeof KINDS)[number];
 
 /** The longest text each field holds: the dashboard's form and the server both keep to it. */
-export const WORK_LIMITS = { title: 80, client: 60, description: 200 } as const;
+export const WORK_LIMITS = { title: 80, client: 60, description: 200, note: 200 } as const;
 
 /**
  * The lighter versions Cloudinary makes of a video, as they stand in its address: `light` for the
@@ -36,6 +36,13 @@ export type WorkFields = {
   width: number;
   height: number;
   visible: boolean;
+  /**
+   * When a hidden work shows by itself, in ISO 8601; null when it has no date. A visible work has none:
+   * making a work visible, or hiding it without a date, clears the one it had.
+   */
+  showAt: string | null;
+  /** The owner's own note, which only the dashboard shows. */
+  note: string | null;
 };
 
 /** A work as the dashboard reads it. Works are shown by `position`, the lowest first. */

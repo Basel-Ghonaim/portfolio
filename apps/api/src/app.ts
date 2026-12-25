@@ -80,7 +80,7 @@ export function createApp(ports: AppPorts): Express {
         arabic: textOf(join(webRoot, 'index.html')),
         english: textOf(join(webRoot, 'en.html')),
       },
-      listWorks: works.listPublic,
+      readWorks: works.readPublic,
     }),
   );
 

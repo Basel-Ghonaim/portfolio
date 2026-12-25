@@ -55,6 +55,8 @@ function workSchema(cloudName: string | undefined) {
     width: pixels,
     height: pixels,
     visible: z.boolean({ error: missingOr('invalid_format') }),
+    showAt: z.iso.datetime({ error: missingOr('invalid_format') }).nullable(),
+    note: optionalText(WORK_LIMITS.note),
   });
 }
 

@@ -49,7 +49,11 @@ model Work {
   height        Int
   /// The lowest is shown first.
   position      Int
+  /// A hidden work shows by itself once `showAt` has come.
   visible       Boolean  @default(false)
+  showAt        DateTime? @map("show_at") @db.Timestamptz(3)
+  /// The owner's own: never sent to the public page.
+  note          String?  @db.VarChar(200)
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

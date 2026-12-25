@@ -2,6 +2,8 @@ import type { Work } from '@portfolio/shared/works';
 import { Badge, Button, cn, GripVerticalIcon, PencilIcon } from '@shared/design-system';
 import { Field, Switch, type SortableItemState } from '@shared/design-system/dashboard';
 
+import { dateWords } from './when.ts';
+
 /** The id of a row's edit button, which takes the focus when its form closes. */
 export const editButtonId = (id: number) => `edit-${String(id)}`;
 
@@ -15,7 +17,7 @@ type WorkRowProps = {
 };
 
 export function WorkRow({ work, item, switching, onEdit, onShow }: WorkRowProps) {
-  const { title, client, coverUrl, visible } = work;
+  const { title, client, coverUrl, visible, showAt } = work;
   return (
     <div
       className={cn(
@@ -55,7 +57,11 @@ export function WorkRow({ work, item, switching, onEdit, onShow }: WorkRowProps)
                 <bdi>{client}</bdi>
               </p>
             )}
-            {!visible && <Badge className="mt-1">مخفي</Badge>}
+            {!visible && (
+              <Badge className="mt-1" variant={showAt === null ? 'neutral' : 'primary'}>
+                {showAt === null ? 'مخفي' : `بينزل ${dateWords(new Date(showAt))}`}
+              </Badge>
+            )}
           </div>
         </div>
         <div className="flex items-center justify-between gap-4">

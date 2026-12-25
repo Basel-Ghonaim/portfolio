@@ -1,18 +1,17 @@
-import type { PublicWork } from '@portfolio/shared/works';
 import type { Router } from 'express';
 
 import type { Database } from '../../db/index.ts';
 import { createWorksController } from './worksController.ts';
 import { createWorksRepository } from './worksRepository.ts';
 import { adminWorksRoutes, publicWorksRoutes } from './worksRoutes.ts';
-import { createWorksService } from './worksService.ts';
+import { createWorksService, type PublicList } from './worksService.ts';
 
 /** The works module, as the app mounts it. */
 export type WorksModule = {
   publicRoutes: Router;
   adminRoutes: Router;
-  /** The visible works, for the public page's HTML. */
-  listPublic: () => Promise<PublicWork[]>;
+  /** What the public page's HTML holds, and when that changes by itself. */
+  readPublic: () => Promise<PublicList>;
 };
 
 type WorksPorts = {
@@ -28,6 +27,6 @@ export function createWorksModule(db: Database, { cloudName, onChange }: WorksPo
   return {
     publicRoutes: publicWorksRoutes(controller),
     adminRoutes: adminWorksRoutes(controller),
-    listPublic: service.listPublic,
+    readPublic: service.readPublic,
   };
 }

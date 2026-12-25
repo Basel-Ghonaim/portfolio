@@ -8,7 +8,16 @@ import { renderPage } from './renderPage.ts';
 // The CDN answers visitors from its copy and refreshes it behind them, so a sleeping database never
 // slows a visit. A change made in the dashboard deletes the copies, by their tag, so the next visitor
 // never gets a page from before it.
-const PUBLIC_CACHE = 'public, max-age=0, s-maxage=60, stale-while-revalidate=86400';
+const FRESH_SECONDS = 60;
+const STALE_SECONDS = 86_400;
+
+/** How long the CDN may keep a page whose works change by themselves at `changesAt`: never past it. */
+function cacheUntil(changesAt: Date | null): string {
+  const left = changesAt === null ? Infinity : (changesAt.getTime() - Date.now()) / 1000;
+  const fresh = Math.max(1, Math.min(FRESH_SECONDS, Math.ceil(left)));
+  const stale = Math.max(0, Math.min(STALE_SECONDS, Math.ceil(left) - fresh));
+  return `public, max-age=0, s-maxage=${String(fresh)}, stale-while-revalidate=${String(stale)}`;
+}
 
 /** Whether `path` is `address`, or anything under it. */
 const isUnder = (address: string, path: string) =>
@@ -24,7 +33,8 @@ export type PageTemplates = {
 
 export type PageSources = {
   templates: PageTemplates;
-  listWorks: () => Promise<PublicWork[]>;
+  /** The works a visitor sees now, and when that list next changes by itself. */
+  readWorks: () => Promise<{ works: PublicWork[]; changesAt: Date | null }>;
 };
 
 /**
@@ -33,15 +43,16 @@ export type PageSources = {
  * page: to the English one from under /en. No visitor is sent to a language by their browser's own: a
  * link opens what was sent to them, and the CDN keeps one copy of each address.
  */
-export function pageHandler({ templates, listWorks }: PageSources): RequestHandler {
+export function pageHandler({ templates, readWorks }: PageSources): RequestHandler {
   /** The works, or none when the database does not answer: that page is never kept by the CDN. */
   const sendPublicPage = async (response: Response, html: string) => {
     let works: PublicWork[] = [];
-    let cache = PUBLIC_CACHE;
+    let cache = 'no-store';
     try {
-      works = await listWorks();
+      const list = await readWorks();
+      works = list.works;
+      cache = cacheUntil(list.changesAt);
     } catch (error) {
-      cache = 'no-store';
       console.error(`[${requestIdOf(response)}] ${describeError(error, { withStack: true })}`);
     }
     response

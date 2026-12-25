@@ -29,7 +29,7 @@ The fixed content is in `apps/web/src/pages/site/content`, each line in both lan
 
 ## 2. The dashboard: `/admin`
 
-One page, in Arabic, for the owner's GitHub account only: add a work, edit it, reorder the works, and hide or show one. There is no delete: hiding is enough.
+One page, in Arabic, for the owner's GitHub account only: add a work, edit it, reorder the works, and hide or show one, or set the date it shows on by itself. The hidden works that wait for a date, or that hold a note, are listed first. There is no delete: hiding is enough.
 
 ## 3. The table: `works`
 
@@ -46,6 +46,8 @@ One page, in Arabic, for the owner's GitHub account only: add a work, edit it, r
 | `width`, `height` | The video's size in pixels | Read from the uploaded file |
 | `position` | The order; the lowest is shown first | A new work is placed first |
 | `visible` | Shown to visitors or hidden | Hidden until shown |
+| `show_at` | When a hidden work shows by itself | Optional. Showing a work, or hiding it without a date, clears it. The API answers a work whose date has come as a visible one |
+| `note` | The owner's own note | Optional, up to 200. Never public |
 | `created_at`, `updated_at` | Dates | Automatic |
 | `sector` | What `kind` replaced | Unused; a later migration drops it |
 
@@ -61,7 +63,7 @@ JSON only. A success is `{ success: true, data }`. An error is `{ success: false
 |---|---|
 | `GET /works` | 200, the visible works in order, as `PublicWork[]` |
 
-The server also puts the same list in the public page's HTML, so the page draws without a second request. The CDN keeps its copy of that page, and every change in the dashboard deletes it, so the next visitor gets the page as it is now.
+The server also puts the same list in the public page's HTML, so the page draws without a second request. The CDN keeps its copy of that page, and every change in the dashboard deletes it, so the next visitor gets the page as it is now. No copy is kept past the next `show_at`, so a work shows on its date with no timer.
 
 **The session,** under `/admin`
 
