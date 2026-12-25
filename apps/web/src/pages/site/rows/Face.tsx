@@ -5,7 +5,7 @@ import { playInView } from './clips.ts';
 
 type FaceProps = {
   show: Show;
-  /** The row has come near the screen: a clip's cover loads only then. */
+  /** The row has come near the screen, or the work is among its first: a clip's cover loads then. */
   isNear: boolean;
 };
 

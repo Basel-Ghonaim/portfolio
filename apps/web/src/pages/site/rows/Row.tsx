@@ -6,6 +6,7 @@ import { useAside } from '../dock/aside.ts';
 import { ARROW_STEPS, say } from '../language/say.ts';
 import type { Show } from '../viewer/show.ts';
 import { useOpenShow } from '../viewer/openShow.ts';
+import { useAhead } from './ahead.ts';
 import { Face } from './Face.tsx';
 import { useIsNear } from './near.ts';
 import { createRowTrack, spotOnLine, type RowState, type RowTrack } from './rowTrack.ts';
@@ -39,6 +40,7 @@ export function Row({ label, shows, size = 'videos' }: RowProps) {
   const movement = useRef<RowTrack>(null);
   const slider = useAside<HTMLDivElement>('under the bar');
   const isNear = useIsNear(track);
+  const ahead = useAhead();
 
   useEffect(() => {
     if (!track.current || !row.current || !path.current) return;
@@ -92,7 +94,7 @@ export function Row({ label, shows, size = 'videos' }: RowProps) {
                   openShow(shows, index);
                 }}
               >
-                <Face show={show} isNear={isNear} />
+                <Face show={show} isNear={isNear || index < ahead} />
               </button>
               <p className="cap">
                 {/* A title that is in Arabic alone keeps its own direction on the English page. */}

@@ -13,11 +13,11 @@ The same page in both languages, and made for the phone first. Its idea: the fiv
 5. **AI:** the works of kind `people`, then `characters`.
 6. **Visual identity:** the social media designs by project, then the reels' covers. Fixed content.
 7. **The template:** the visitor writes a name, and its dots move as the owner's do.
-8. **The closing:** the owner's photo, WhatsApp, the CV, and the email.
+8. **The closing:** the owner's photo and name, WhatsApp, what they have done and for whom, the CV, and the email.
 
-A row has its own slider: a keyframe for each work, two arrows, and a count. A tap opens a work alone, whole and with sound, with the next one and a WhatsApp message that names it. A phone's back button closes it, and the arrow keys move between the works. A project's posts open together, and a tap on one shows it alone. On the screen at all times: the WhatsApp button and the map of the sections. Both step aside when something the visitor uses is under them.
+A row has its own slider: a keyframe for each work, two arrows, and a count. A tap opens a work alone, whole and with sound, with the next one and a WhatsApp message that names it. A phone's back button closes it, and the arrow keys move between the works. A project's posts open together, and a tap on one shows it alone. On the screen at all times: the WhatsApp button, with the owner's face at its tip, and the map of the sections. Both step aside when something the visitor uses is under them. The button's message is already written and names the section it is sent from, so the owner knows what brought a client, and no visitor is counted.
 
-The opening is in the page's own HTML too: the build puts it there (`apps/web/src/pages/site/openingShell.ts`), so the name shows before the script has run, and the dots fly in once it has. A row's covers load when the row comes near the screen, not with the page.
+The opening is in the page's own HTML too: the build puts it there (`apps/web/src/pages/site/openingShell.ts`), so the name shows before the script has run, and the dots fly in once it has. A row's covers load when the row comes near the screen, not with the page. Only its first works load earlier, once the opening is done, so a tap on a dot of the name finds them there.
 
 A link to the page shows a picture where it is shared: `apps/web/public/share.png`, the opening at 1200 by 630. The page names one address as its own, `https://basel-ghonaim.vercel.app/`.
 

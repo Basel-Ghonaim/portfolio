@@ -27,6 +27,21 @@ export const CONTROLS = {
   allPosts: { ar: 'ارجع لكل البوستات', en: 'Back to all the posts' },
 } satisfies Record<string, Words>;
 
+/**
+ * The visitor's first message, already written for them. It names the section they wrote from, so the
+ * owner knows what brought them, and nothing has to count the visitors.
+ */
+export const MESSAGE_FROM: Record<Language, (section?: string) => string> = {
+  ar: (section) => {
+    const seen = section === undefined ? 'موقعك' : `قسم «${section}» بموقعك`;
+    return `مرحبا باسل، شفت ${seen} وبدي أحكيلك عن فكرة.`;
+  },
+  en: (section) => {
+    const seen = section === undefined ? 'your site' : `“${section}” on your site`;
+    return `Hi Basel, I saw ${seen} and I have an idea to tell you about.`;
+  },
+};
+
 /** The visitor's message about a work, already written for them. */
 export const MESSAGE_ABOUT: Record<Language, (title: string, isSet: boolean) => string> = {
   ar: (title, isSet) => `مرحبا باسل، شفت ${isSet ? 'تصاميم ' : ''}«${title}» بموقعك وبدي إشي زيه.`,

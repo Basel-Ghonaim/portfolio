@@ -114,4 +114,10 @@ export type PictureName = keyof typeof PICTURES;
 
 export const picture = (name: PictureName) => `${CLOUD}/image/upload/${PICTURES[name]}.jpg`;
 
+/**
+ * The owner's face alone, out of the same photo, as small as the WhatsApp bar shows it. Cloudinary cuts
+ * it by its address, once.
+ */
+export const FACE = `${CLOUD}/image/upload/c_crop,h_634,w_634,x_133,y_83/c_scale,q_auto,w_252/${PICTURES.portrait}.jpg`;
+
 export const clip = (name: keyof typeof CLIPS) => `${CLOUD}/video/upload/${CLIPS[name]}.mp4`;
