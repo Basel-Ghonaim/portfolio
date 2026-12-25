@@ -7,7 +7,7 @@ One page, in Arabic and in English, that wins clients for a video editor and mot
 The same page in both languages, and made for the phone first. Its idea: the five dots of the owner's name are keyframes, one for each trade, and each leads to its chapter. Neutral greys and one colour, so every client's colour reads true. It holds, in order:
 
 1. **The opening:** the name, whose dots are links to the chapters, and the two switches: the other language, and the mode.
-2. **Writing and directing:** a film whose approved storyboard is its timeline. Fixed content, shown once the film's client agrees.
+2. **Writing and directing:** how the work goes, in five steps on a motion path whose key rides along with the page. Over them, a film whose approved storyboard is its timeline: fixed content, shown once the film's client agrees.
 3. **Editing:** «شغّل الطبقات», one shot of an ad with a layer more at each step, then the works of kind `editing`.
 4. **Motion graphics:** the works of kind `motion`.
 5. **AI:** the works of kind `people`, then `characters`.
