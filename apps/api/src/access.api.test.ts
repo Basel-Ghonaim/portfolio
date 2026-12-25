@@ -38,6 +38,8 @@ const WORK = {
   client: null,
   kind: 'motion',
   description: null,
+  titleEn: null,
+  descriptionEn: null,
   videoUrl: '/media/v.mp4',
   clipUrl: null,
   coverUrl: '/media/c.jpg',

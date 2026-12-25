@@ -47,6 +47,8 @@ function workSchema(cloudName: string | undefined) {
     client: optionalText(WORK_LIMITS.client),
     kind: z.enum(KINDS, { error: missingOr('invalid_choice') }),
     description: optionalText(WORK_LIMITS.description),
+    titleEn: optionalText(WORK_LIMITS.title),
+    descriptionEn: optionalText(WORK_LIMITS.description),
     videoUrl: address,
     clipUrl: address.nullable(),
     coverUrl: address,

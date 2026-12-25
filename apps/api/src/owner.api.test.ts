@@ -42,6 +42,8 @@ const work = (title: string): WorkFields => ({
   client: 'client',
   kind: 'editing',
   description: 'description',
+  titleEn: 'English title',
+  descriptionEn: 'English description',
   videoUrl: `${FILES}/video/upload/v1/portfolio/videos/a.mp4`,
   clipUrl: `${FILES}/video/upload/v1/portfolio/videos/a-clip.mp4`,
   coverUrl: `${FILES}/image/upload/v1/portfolio/covers/a.jpg`,
@@ -145,10 +147,18 @@ describe('the works', () => {
       ...work('  newer '),
       client: ' ',
       description: null,
+      titleEn: ' ',
+      descriptionEn: null,
     });
     expect(status).toBe(201);
     const added = data as Work;
-    expect(added).toMatchObject({ title: 'newer', client: null, description: null });
+    expect(added).toMatchObject({
+      title: 'newer',
+      client: null,
+      description: null,
+      titleEn: null,
+      descriptionEn: null,
+    });
     expect(new Date(added.createdAt).toISOString()).toBe(added.createdAt);
     expect(titles((await asOwner('get', '/works')).data)).toEqual(['newer', 'older']);
 
@@ -195,6 +205,8 @@ describe('the works', () => {
   it.each([
     { field: 'title', value: '  ', code: 'required' },
     { field: 'title', value: 'x'.repeat(81), code: 'too_long' },
+    { field: 'titleEn', value: 'x'.repeat(81), code: 'too_long' },
+    { field: 'descriptionEn', value: 'x'.repeat(201), code: 'too_long' },
     { field: 'visible', value: 'yes', code: 'invalid_format' },
     { field: 'width', value: 10_001, code: 'out_of_range' },
     { field: 'kind', value: 'music', code: 'invalid_choice' },

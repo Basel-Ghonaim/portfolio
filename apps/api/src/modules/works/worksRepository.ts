@@ -10,6 +10,8 @@ const PUBLIC_FIELDS = {
   client: true,
   kind: true,
   description: true,
+  titleEn: true,
+  descriptionEn: true,
   videoUrl: true,
   clipUrl: true,
   coverUrl: true,

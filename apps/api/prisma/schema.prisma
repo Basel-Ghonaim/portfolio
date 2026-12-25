@@ -30,25 +30,28 @@ enum Sector {
 
 /// One video the owner made (docs/product.md). The text lengths are WORK_LIMITS.
 model Work {
-  id          Int      @id @default(autoincrement())
-  title       String   @db.VarChar(80)
-  client      String?  @db.VarChar(60)
-  kind        Kind     @default(editing)
+  id            Int      @id @default(autoincrement())
+  title         String   @db.VarChar(80)
+  client        String?  @db.VarChar(60)
+  kind          Kind     @default(editing)
   /// Unused. Its default keeps every row readable by the code that came before `kind`.
-  sector      Sector   @default(company)
-  description String?  @db.VarChar(200)
-  videoUrl    String   @map("video_url")
+  sector        Sector   @default(company)
+  description   String?  @db.VarChar(200)
+  /// The same two on the English page, which shows the Arabic where one is missing.
+  titleEn       String?  @map("title_en") @db.VarChar(80)
+  descriptionEn String?  @map("description_en") @db.VarChar(200)
+  videoUrl      String   @map("video_url")
   /// A light, silent clip for the work's row. Without one, the page cuts it from the video.
-  clipUrl     String?  @map("clip_url")
-  coverUrl    String   @map("cover_url")
+  clipUrl       String?  @map("clip_url")
+  coverUrl      String   @map("cover_url")
   /// The video's size in pixels.
-  width       Int
-  height      Int
+  width         Int
+  height        Int
   /// The lowest is shown first.
-  position    Int
-  visible     Boolean  @default(false)
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  position      Int
+  visible       Boolean  @default(false)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("works")
 }
