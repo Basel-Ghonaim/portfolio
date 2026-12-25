@@ -26,6 +26,8 @@ const app = createApp({
   serveAssets: true,
   admin: adminSettings(env),
   github: gitHubIdentity,
+  // No CDN stands before the local server.
+  forgetPages: () => Promise.resolve(),
 });
 
 // On the loopback by default, as the local database is (docs/development/setup.md). The log names the

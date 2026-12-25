@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { UploadedFile, UploadKind } from '@portfolio/shared/admin';
+import type { UploadKind } from '@portfolio/shared/admin';
 
 import type { Failure } from './client.ts';
-import { refusalOf, uploadFile } from './uploadFile.ts';
+import { refusalOf, uploadFile, type SentFile } from './uploadFile.ts';
 import { useLatestState } from './useLatestState.ts';
 
 /** A file on its way. `preview` is an address of the file on this device. */
@@ -11,9 +11,9 @@ export type UploadState =
   | { step: 'idle' }
   | { step: 'sending'; preview: string; progress: number }
   | { step: 'failed'; preview: string; file: File; failure: Failure }
-  | { step: 'done'; preview: string };
+  | { step: 'done'; preview: string; light: boolean };
 
-type UploadEvents = { onDone: (file: UploadedFile) => void; onSignedOut: () => void };
+type UploadEvents = { onDone: (file: SentFile) => void; onSignedOut: () => void };
 
 /** One file field's upload: it starts when a file is chosen, and choosing another replaces it. */
 export function useUpload(kind: UploadKind, { onDone, onSignedOut }: UploadEvents) {
@@ -42,7 +42,7 @@ export function useUpload(kind: UploadKind, { onDone, onSignedOut }: UploadEvent
       const answer = await uploadFile(kind, file, { onProgress, signal });
       if (signal.aborted) return;
       if (answer.ok) {
-        change(() => ({ step: 'done', preview }));
+        change(() => ({ step: 'done', preview, light: answer.data.light }));
         onDone(answer.data);
         return;
       }

@@ -92,6 +92,32 @@ export function sameDraft(a: Draft, b: Draft): boolean {
   );
 }
 
+/** A cover this much wider or narrower than its video is cropped where a visitor would see it. */
+const SAME_SHAPE = 0.03;
+/** A row shows each work upright, 9 by 16, and a little wider still looks right there. */
+const WIDEST_IN_ROW = 0.6;
+
+type Size = { width: number; height: number };
+const shapeOf = ({ width, height }: Size) => width / height;
+
+/** What the owner should look at before saving: nothing here stops a save. */
+export function notesOn(draft: Draft, initial: Draft, cover: Size | null): string[] {
+  const { video } = draft;
+  if (video === null) return [];
+  const notes: string[] = [];
+  const isNewVideo = video.url !== initial.video?.url;
+  if (isNewVideo && initial.coverUrl !== null && draft.coverUrl === initial.coverUrl) {
+    notes.push('غيّرت الفيديو، والغلاف لسا تبع الفيديو القديم.');
+  }
+  if (cover !== null && Math.abs(shapeOf(cover) / shapeOf(video) - 1) > SAME_SHAPE) {
+    notes.push('شكل الغلاف غير شكل الفيديو، فممكن ينقصّ من أطرافه.');
+  }
+  if (isNewVideo && shapeOf(video) > WIDEST_IN_ROW) {
+    notes.push('هذا الفيديو مش طولي، فبصف الأعمال بينقصّ من جوانبه. لما ينفتح بيظهر كامل.');
+  }
+  return notes;
+}
+
 /** What stops a save. A file still being sent stops nothing: the save waits for it. */
 export function problemsIn(draft: Draft, uploads: Record<UploadKind, string>): Problems {
   const problems: Problems = {};

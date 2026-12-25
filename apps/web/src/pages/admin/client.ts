@@ -32,8 +32,9 @@ export const createWork = (fields: WorkFields) => ask<Work>('POST', '/admin/work
 export const updateWork = (id: number, fields: Partial<WorkFields>) =>
   ask<Work>('PATCH', `/admin/works/${String(id)}`, fields);
 export const orderWorks = (order: WorksOrder) => ask<Work[]>('PUT', '/admin/works/order', order);
-export const getUploadTicket = (kind: UploadKind) =>
-  ask<UploadTicket>('POST', '/admin/uploads', { kind });
+/** `light` asks for a video's lighter versions too. */
+export const getUploadTicket = (kind: UploadKind, light: boolean) =>
+  ask<UploadTicket>('POST', '/admin/uploads', { kind, light });
 
 async function ask<T>(method: string, path: string, body?: object): Promise<Answer<T>> {
   let response: Response;

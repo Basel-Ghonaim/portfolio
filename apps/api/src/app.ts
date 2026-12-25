@@ -12,7 +12,7 @@ import { createUploadsModule } from './modules/uploads/index.ts';
 import { createWorksModule } from './modules/works/index.ts';
 import type { GitHubIdentity } from './shared/github/index.ts';
 import { pageHandler } from './shared/html/index.ts';
-import { errorHandler, notFound, requestId } from './shared/http/index.ts';
+import { describeError, errorHandler, notFound, requestId } from './shared/http/index.ts';
 
 /** What the app receives from its entry. */
 export type AppPorts = {
@@ -24,14 +24,25 @@ export type AppPorts = {
   /** Who may enter the dashboard, and the services it uses. */
   admin: AdminSettings;
   github: GitHubIdentity;
+  /** Deletes the CDN's copies of the public page, so a change shows on the next visit. */
+  forgetPages: () => Promise<void>;
 };
 
 /** A file's text, or undefined when there is no such file. */
 const textOf = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
 
 /** The composition root. It never listens: the entry does. */
-export function createApp({ db, webRoot, serveAssets, admin, github }: AppPorts): Express {
-  const works = createWorksModule(db, admin.cloudinary?.cloudName);
+export function createApp(ports: AppPorts): Express {
+  const { db, webRoot, serveAssets, admin, github } = ports;
+  // The change is saved by then: copies that could not be deleted only show it later.
+  const onChange = async () => {
+    try {
+      await ports.forgetPages();
+    } catch (error) {
+      console.error(`The CDN kept its pages. ${describeError(error, { withStack: true })}`);
+    }
+  };
+  const works = createWorksModule(db, { cloudName: admin.cloudinary?.cloudName, onChange });
   const session = createSessionModule(admin, github);
   const uploads = createUploadsModule(admin.cloudinary);
 

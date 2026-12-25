@@ -1,4 +1,5 @@
 import {
+  LIGHT_VIDEO_BYTES,
   UPLOAD_RULES,
   type UploadedFile,
   type UploadKind,
@@ -6,6 +7,9 @@ import {
 } from '@portfolio/shared/admin';
 
 import { getUploadTicket, type Answer } from './client.ts';
+
+/** A file Cloudinary holds. `light`: a lighter version is being made, and visitors get that one. */
+export type SentFile = UploadedFile & { light: boolean };
 
 type UploadOptions = {
   /** Called with the part sent so far, from 0 to 1. */
@@ -34,9 +38,12 @@ export async function uploadFile(
   kind: UploadKind,
   file: File,
   options: UploadOptions,
-): Promise<Answer<UploadedFile>> {
-  const ticket = await getUploadTicket(kind);
-  return ticket.ok ? send(ticket.data, file, options) : ticket;
+): Promise<Answer<SentFile>> {
+  const light = kind === 'video' && file.size > LIGHT_VIDEO_BYTES;
+  const ticket = await getUploadTicket(kind, light);
+  if (!ticket.ok) return ticket;
+  const sent = await send(ticket.data, file, options);
+  return sent.ok ? { ok: true, data: { ...sent.data, light } } : sent;
 }
 
 // XMLHttpRequest, because fetch does not say how much of a body it has sent.

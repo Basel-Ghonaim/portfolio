@@ -24,7 +24,13 @@ const db = createPrismaClient(databaseUrl);
 // Nothing listens on port 1, so this client's database is unreachable: a real dependency, down.
 const unreachable = createPrismaClient('postgresql://portfolio@127.0.0.1:1/portfolio_test');
 
-const ports = { webRoot: WEB_ROOT, serveAssets: true, admin: SETTINGS, github: fakeGitHub };
+const ports = {
+  webRoot: WEB_ROOT,
+  serveAssets: true,
+  admin: SETTINGS,
+  github: fakeGitHub,
+  forgetPages: () => Promise.resolve(),
+};
 const app = createApp({ ...ports, db });
 const down = createApp({ ...ports, db: unreachable });
 
@@ -106,6 +112,7 @@ describe('the pages', () => {
     expect(response.text).toContain(`<html lang="${lang}"`);
     expect(response.headers['content-type']).toMatch(/^text\/html/);
     expect(response.headers['cache-control']).toContain('s-maxage=60');
+    expect(response.headers['vercel-cache-tag']).toBe('public-page');
     expect(worksIn(response.text)?.map(({ title }) => title)).toEqual(['first', 'second']);
     expect(response.text).not.toContain('hidden');
   });

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 
+import { wholeOf } from '@shared/works';
+
 import { CONTROLS, MESSAGE_ABOUT } from '../content/controls.ts';
 import { WhatsAppLink } from '../dock/WhatsAppLink.tsx';
 import { ARROW_STEPS, LANGUAGE, say } from '../language/say.ts';
@@ -149,13 +151,16 @@ const postOf = ({ title }: Show, index: number) =>
 
 /** The work itself, as large as the screen allows. */
 function Whole({ show }: { show: Show }) {
-  // The row's clip stands in for a whole video that does not load.
-  const [failed, setFailed] = useState(false);
+  // How many addresses did not load.
+  const [failed, setFailed] = useState(0);
   if (show.kind === 'image') return <img src={show.src} alt={show.title} />;
   if (show.kind === 'set') return <Posts show={show} />;
+  // A light version is made some minutes after its upload: until then the video as it was uploaded
+  // plays. The row's clip stands in for one that does not load at all.
+  const sources = [...new Set([show.videoUrl, wholeOf(show.videoUrl), show.clipUrl])];
   return (
     <video
-      src={failed ? show.clipUrl : show.videoUrl}
+      src={sources[failed] ?? show.clipUrl}
       poster={show.coverUrl}
       aria-label={show.title}
       controls
@@ -163,9 +168,9 @@ function Whole({ show }: { show: Show }) {
       loop
       playsInline
       preload="metadata"
-      autoPlay={failed && !isStill()}
+      autoPlay={failed > 0 && !isStill()}
       onError={() => {
-        setFailed(true);
+        setFailed((count) => Math.min(count + 1, sources.length - 1));
       }}
     />
   );
