@@ -1,7 +1,9 @@
 import { OPENING, TOP } from '../content/opening.ts';
-import { IS_FROM_LEFT, say } from '../language/say.ts';
+import { LANGUAGE, say } from '../language/say.ts';
 import { NameMap } from '../name/NameMap.tsx';
-import { Switches } from '../theme/Switches.tsx';
+import { Switches } from './Switches.tsx';
+
+const IS_ENGLISH = LANGUAGE === 'en';
 
 /**
  * The first screen: the name, whose five dots are the page's five trades. The page's own HTML holds
@@ -12,18 +14,18 @@ export function Opening() {
     <section id={TOP} aria-label={say(OPENING.name)} className="open">
       <div className="top">
         <span>{say(OPENING.role)}</span>
-        {!IS_FROM_LEFT && <span>{say(OPENING.place)}</span>}
+        {!IS_ENGLISH && <span>{say(OPENING.place)}</span>}
         <Switches />
       </div>
       <NameMap />
       <div className="words">
         <h1>
-          <span className={IS_FROM_LEFT ? 'who' : 'sr-only'}>{say(OPENING.name)}. </span>
+          <span className={IS_ENGLISH ? 'who' : 'sr-only'}>{say(OPENING.name)}. </span>
           {say(OPENING.title)}
         </h1>
         <p className="lead">
           {say(OPENING.lead)}
-          {IS_FROM_LEFT && ` ${say(OPENING.place)}.`}
+          {IS_ENGLISH && ` ${say(OPENING.place)}.`}
         </p>
       </div>
     </section>

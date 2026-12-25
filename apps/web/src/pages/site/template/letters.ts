@@ -1,7 +1,8 @@
 import { IS_FROM_LEFT } from '../language/say.ts';
 
-// Draws any Arabic word without its dots, and says where each dot sits, so the dots can move. What a dot
-// looks like is read from the typeface itself, so it works in one whose dots are diamonds or discs.
+// Draws any word without its dots, and says where each dot sits, so the dots can move. What a dot looks
+// like is read from the typeface itself, so it works in one whose dots are diamonds or discs, and finds
+// the dot of a Latin i or j where it is the same.
 
 export type DotPlace = {
   x: number;

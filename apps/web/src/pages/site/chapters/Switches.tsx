@@ -3,8 +3,8 @@ import { useEffect } from 'react';
 import { SWITCHES } from '../content/opening.ts';
 import { ADDRESSES } from '../language/languages.ts';
 import { LANGUAGE, say } from '../language/say.ts';
-import { HALF_LIT } from './halfLit.ts';
-import { followDevice, switchTheme, useIsDark } from './theme.ts';
+import { HALF_LIT } from '../theme/halfLit.ts';
+import { followDevice, switchTheme, useIsDark } from '../theme/theme.ts';
 
 /** The way to the page in the other language, and between its light and dark modes. */
 export function Switches() {

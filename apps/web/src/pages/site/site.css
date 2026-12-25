@@ -157,6 +157,11 @@ html:not(.site) [data-shell] {
     place-items: center;
   }
 
+  /* They reach the screen's edge, so the focus shows inside them. */
+  .switches > :focus-visible {
+    outline-offset: -3px;
+  }
+
   .switches a {
     font-weight: 700;
     text-decoration: underline;
@@ -372,7 +377,7 @@ html:not(.site) [data-shell] {
     inline-size: 100%;
     aspect-ratio: 9 / 16;
     overflow: hidden;
-    background: var(--site-black);
+    background: var(--site-over);
   }
 
   .clip > * {
@@ -891,7 +896,7 @@ html:not(.site) [data-shell] {
     inline-size: 110px;
     block-size: 58px;
     color: var(--site-white);
-    background: var(--site-bar);
+    background: var(--site-over);
     clip-path: var(--bar);
   }
 
@@ -937,7 +942,7 @@ html:not(.site) [data-shell] {
     padding-block: 10px;
     visibility: hidden;
     color: var(--site-white);
-    background: var(--site-bar);
+    background: var(--site-over);
     opacity: 0;
     transition:
       opacity 0.15s,
@@ -1527,7 +1532,7 @@ html:not(.site) [data-shell] {
       position: absolute;
       inset: 0;
       content: '';
-      background: var(--site-bar);
+      background: var(--site-over);
       clip-path: var(--bar);
     }
 
@@ -1554,7 +1559,7 @@ html:not(.site) [data-shell] {
       padding: 7px 14px 11px;
       margin: 0;
       visibility: hidden;
-      background: var(--site-bar);
+      background: var(--site-over);
       font-size: 17px;
       line-height: 1.2;
     }
@@ -1694,9 +1699,12 @@ html:not(.site) [data-shell] {
       font-size: 22px;
     }
 
-    /* On a small tablet that label has no room at all, so the name keeps its two lines. */
+    /* On a small tablet that label has no room at all, so the name keeps its two lines. The words under
+       it are larger there. */
     @media (680px <= width < 780px) and (height >= 800px) {
       .on-two {
+        --rest: 410px;
+
         display: block;
       }
 
