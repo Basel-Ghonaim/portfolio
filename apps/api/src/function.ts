@@ -1,6 +1,7 @@
 import type { RequestListener } from 'node:http';
 import { resolve } from 'node:path';
 
+import { dangerouslyDeleteByTag } from '@vercel/functions';
 import express from 'express';
 
 import { createApp } from './app.ts';
@@ -8,6 +9,7 @@ import { adminSettings, loadEnv } from './config/index.ts';
 import type { Env } from './config/index.ts';
 import { createPrismaClient } from './db/index.ts';
 import { gitHubIdentity } from './shared/github/index.ts';
+import { PAGES_TAG } from './shared/html/index.ts';
 import { errorEnvelope, requestId, requestIdOf } from './shared/http/index.ts';
 
 // The entry on Vercel, one function (docs/development/deployment.md):
@@ -49,6 +51,8 @@ export function createFunctionHandler(source: Record<string, string | undefined>
     serveAssets: false,
     admin: adminSettings(env),
     github: gitHubIdentity,
+    // Deleted, not invalidated: an invalidated copy is still served once more.
+    forgetPages: () => dangerouslyDeleteByTag(PAGES_TAG),
   });
 }
 

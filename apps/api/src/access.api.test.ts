@@ -29,6 +29,7 @@ const build = () =>
     serveAssets: false,
     admin: SETTINGS,
     github: fakeGitHub,
+    forgetPages: () => Promise.resolve(),
   });
 const app = build();
 

@@ -9,6 +9,16 @@ export type Kind = (typeof KINDS)[number];
 /** The longest text each field holds: the dashboard's form and the server both keep to it. */
 export const WORK_LIMITS = { title: 80, client: 60, description: 200 } as const;
 
+/**
+ * The lighter versions Cloudinary makes of a video, as they stand in its address: `light` for the
+ * viewer, at most 1280 pixels a side, and `clip` for a row, four silent seconds. Changing one makes
+ * Cloudinary make it again for every video that uses it.
+ */
+export const VIDEO_VERSIONS = {
+  light: 'c_limit,h_1280,q_auto,vc_h264,w_1280',
+  clip: 'so_1,du_4,w_432,ac_none,q_auto',
+} as const;
+
 /** What the owner sets. An empty text that may be left out is null, never an empty string. */
 export type WorkFields = {
   title: string;

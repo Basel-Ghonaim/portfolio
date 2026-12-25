@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
-import type { UploadedFile } from '@portfolio/shared/admin';
 import { KINDS, type Work } from '@portfolio/shared/works';
 import { Button, ChevronStartIcon, cn } from '@shared/design-system';
 import {
@@ -17,6 +16,7 @@ import {
   Switch,
   Textarea,
 } from '@shared/design-system/dashboard';
+import { lightOf, wholeOf } from '@shared/works';
 
 import { createWork, updateWork, type Failure } from './client.ts';
 import { SaveBar } from './SaveBar.tsx';
@@ -33,6 +33,7 @@ import {
   FORM_FIELDS,
   keepDraft,
   keptDraft,
+  notesOn,
   problemsFrom,
   problemsIn,
   sameDraft,
@@ -63,6 +64,8 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
   const [problems, setProblems] = useState<Problems>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [saveStep, setSaveStep] = useState<SaveStep>('idle');
+  // The new cover's size in pixels.
+  const [coverSize, setCoverSize] = useState<{ width: number; height: number } | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const open = useRef(true);
@@ -88,13 +91,15 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
   };
 
   const video = useUpload('video', {
-    onDone: ({ secure_url: url, width, height }: UploadedFile) => {
+    onDone: ({ secure_url: whole, light, width, height }) => {
+      const url = light ? lightOf(whole) : whole;
       edit('video', { video: { url, clipUrl: null, width, height } });
     },
     onSignedOut: signedOut,
   });
   const cover = useUpload('cover', {
-    onDone: ({ secure_url: coverUrl }: UploadedFile) => {
+    onDone: ({ secure_url: coverUrl, width, height }) => {
+      setCoverSize({ width, height });
       edit('cover', { coverUrl });
     },
     onSignedOut: signedOut,
@@ -184,8 +189,11 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
     }
   };
 
-  const videoSource = video.state.step === 'idle' ? draft.video?.url : video.state.preview;
+  // The video as it was uploaded: its light version may not be made yet.
+  const savedVideo = draft.video === null ? undefined : wholeOf(draft.video.url);
+  const videoSource = video.state.step === 'idle' ? savedVideo : video.state.preview;
   const coverSource = cover.state.step === 'idle' ? draft.coverUrl : cover.state.preview;
+  const notes = cover.state.step === 'sending' ? [] : notesOn(draft, initial, coverSize);
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-6 px-4 pt-4">
@@ -225,44 +233,51 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
       >
         {/* Once the work is being sent, a later change would be lost. */}
         <fieldset disabled={saveStep === 'sending'} className="flex min-w-0 flex-1 flex-col gap-6">
-          <UploadField
-            kind="video"
-            upload={video}
-            ready={uploadsReady}
-            filled={videoSource !== undefined}
-            error={problems.video}
-            onChoose={() => {
-              clearProblem('video');
-            }}
-          >
-            <video
-              key={videoSource}
-              src={videoSource}
-              poster={coverSource ?? undefined}
-              controls
-              playsInline
-              preload="metadata"
-              aria-label="الفيديو المختار"
-              className="max-h-80 max-w-full self-start rounded-lg bg-muted"
-            />
-          </UploadField>
-
-          <UploadField
-            kind="cover"
-            upload={cover}
-            ready={uploadsReady}
-            filled={coverSource !== null}
-            error={problems.cover}
-            onChoose={() => {
-              clearProblem('cover');
-            }}
-          >
-            <img
-              src={coverSource ?? undefined}
-              alt="الغلاف المختار"
-              className="max-h-60 max-w-full self-start rounded-lg bg-muted"
-            />
-          </UploadField>
+          {/* Side by side, so the words are on a phone's first screen. */}
+          <div className="grid grid-cols-2 gap-4">
+            <UploadField
+              kind="video"
+              upload={video}
+              ready={uploadsReady}
+              filled={videoSource !== undefined}
+              error={problems.video}
+              onChoose={() => {
+                clearProblem('video');
+              }}
+            >
+              <video
+                key={videoSource}
+                src={videoSource}
+                poster={coverSource ?? undefined}
+                controls
+                playsInline
+                preload="metadata"
+                aria-label="الفيديو المختار"
+                className="max-h-56 max-w-full self-start rounded-lg bg-muted"
+              />
+            </UploadField>
+            <UploadField
+              kind="cover"
+              upload={cover}
+              ready={uploadsReady}
+              filled={coverSource !== null}
+              error={problems.cover}
+              onChoose={() => {
+                clearProblem('cover');
+              }}
+            >
+              <img
+                src={coverSource ?? undefined}
+                alt="الغلاف المختار"
+                className="max-h-56 max-w-full self-start rounded-lg bg-muted"
+              />
+            </UploadField>
+          </div>
+          {notes.map((note) => (
+            <Alert key={note} variant="warning">
+              <AlertDescription>{note}</AlertDescription>
+            </Alert>
+          ))}
 
           <Field
             label="العنوان"
@@ -281,6 +296,7 @@ export function WorkForm({ work, uploadsReady, route, onSaved, onSignedOut }: Wo
 
           <Field
             label="الجهة (اختياري)"
+            helper="بتظهر للزوار بس إذا تركت الوصف فاضي."
             labelEnd={<Count text={draft.client} limit={TEXT_LIMITS.client} />}
             error={problems.client}
           >

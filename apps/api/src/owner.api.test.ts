@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import type { AdminSession, UploadTicket } from '@portfolio/shared/admin';
 import type { Work, WorkFields } from '@portfolio/shared/works';
 import request from 'supertest';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   cookiePair,
@@ -22,11 +22,13 @@ import { createPrismaClient } from './db/index.ts';
 // What the owner does in the dashboard, against the real test database (docs/product.md §4).
 
 const db = createPrismaClient(process.env.DATABASE_URL ?? '');
+const forgetPages = vi.fn(() => Promise.resolve());
 const ports = {
   db,
   webRoot: resolve(import.meta.dirname, '../test/fixtures/web'),
   serveAssets: false,
   github: fakeGitHub,
+  forgetPages,
 };
 const app = createApp({ ...ports, admin: SETTINGS });
 const notSetUp = createApp({
@@ -75,7 +77,12 @@ async function add(title: string): Promise<Work> {
 }
 
 beforeEach(async () => {
+  forgetPages.mockClear();
   await db.work.deleteMany();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 afterAll(async () => {
@@ -180,6 +187,27 @@ describe('the works', () => {
     expect(await visible()).toEqual([]);
   });
 
+  it('tell the CDN to forget its pages after each change, and after nothing else', async () => {
+    const a = await add('a');
+    expect(forgetPages).toHaveBeenCalledTimes(1);
+    await asOwner('patch', `/works/${String(a.id)}`, { visible: true });
+    expect(forgetPages).toHaveBeenCalledTimes(2);
+    await asOwner('put', '/works/order', { ids: [a.id] });
+    expect(forgetPages).toHaveBeenCalledTimes(3);
+    await asOwner('get', '/works');
+    await asOwner('patch', '/works/2147483647', { visible: true });
+    await asOwner('put', '/works/order', { ids: [] });
+    await asOwner('post', '/works', { ...work('b'), title: '' });
+    expect(forgetPages).toHaveBeenCalledTimes(3);
+  });
+
+  it('are saved even when the CDN does not answer', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    forgetPages.mockRejectedValueOnce(new Error('No answer.'));
+    await add('a');
+    expect(await db.work.count()).toBe(1);
+  });
+
   it('answers 404 to a change of a work that is not there', async () => {
     for (const id of ['2147483647', '99999999999', '0', 'x']) {
       const { status, error } = await asOwner('patch', `/works/${id}`, { visible: true });
@@ -226,22 +254,38 @@ describe('the works', () => {
 
 describe('an upload ticket', () => {
   it.each([
-    { kind: 'video', type: 'video', signed: 'allowed_formats=mp4&folder=portfolio/videos' },
     {
-      kind: 'cover',
+      name: 'a video',
+      body: { kind: 'video' },
+      type: 'video',
+      signed: 'allowed_formats=mp4&folder=portfolio/videos',
+    },
+    {
+      name: 'a large video, with its lighter versions,',
+      body: { kind: 'video', light: true },
+      type: 'video',
+      signed:
+        'allowed_formats=mp4' +
+        '&eager=c_limit,h_1280,q_auto,vc_h264,w_1280|so_1,du_4,w_432,ac_none,q_auto' +
+        '&eager_async=true&folder=portfolio/videos',
+    },
+    {
+      name: 'a cover, which has no lighter version,',
+      body: { kind: 'cover', light: true },
       type: 'image',
       signed: 'allowed_formats=jpg,png,webp&folder=portfolio/covers',
     },
-  ])('for a $kind is signed, and never holds the secret', async ({ kind, type, signed }) => {
-    const { status, data } = await asOwner('post', '/uploads', { kind });
+  ])('for $name is signed, and never holds the secret', async ({ body, type, signed }) => {
+    const { status, data } = await asOwner('post', '/uploads', body);
     expect(status).toBe(201);
     const { url, fields } = data as UploadTicket;
     const { cloudName, apiKey, apiSecret } = SETTINGS.cloudinary;
     expect(url).toBe(`https://api.cloudinary.com/v1_1/${cloudName}/${type}/upload`);
     const { signature, api_key: sentKey, ...rest } = fields;
     expect(sentKey).toBe(apiKey);
-    expect(new URLSearchParams(rest).size).toBe(3);
     const text = `${signed}&timestamp=${rest.timestamp ?? ''}`;
+    const sent = Object.entries(rest).map(([name, value]) => `${name}=${value}`);
+    expect(sent.sort().join('&')).toBe(text);
     expect(signature).toBe(createHash('sha1').update(`${text}${apiSecret}`).digest('hex'));
     expect(JSON.stringify(data)).not.toContain(apiSecret);
   });

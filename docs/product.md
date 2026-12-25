@@ -41,7 +41,7 @@ One page, in Arabic, for the owner's GitHub account only: add a work, edit it, r
 | `kind` | `editing`, `motion`, `people`, or `characters`: the row it is in | Required |
 | `description` | The line under the title: the field, and for whom | Optional, up to 200. Without it the client is shown |
 | `title_en`, `description_en` | The same two on the English page | Optional, with the same limits. Without one the Arabic is shown |
-| `video_url`, `cover_url` | The files' addresses | Required |
+| `video_url`, `cover_url` | The files' addresses | Required. A video above 10 MB is named by its light version, and the page plays the original until that one is made |
 | `clip_url` | A light, silent clip that plays in the row | Optional: without it the page cuts four seconds from the video, by its Cloudinary address. A new video clears it |
 | `width`, `height` | The video's size in pixels | Read from the uploaded file |
 | `position` | The order; the lowest is shown first | A new work is placed first |
@@ -61,7 +61,7 @@ JSON only. A success is `{ success: true, data }`. An error is `{ success: false
 |---|---|
 | `GET /works` | 200, the visible works in order, as `PublicWork[]` |
 
-The server also puts the same list in the public page's HTML, so the page draws without a second request. The CDN keeps that page for a minute, so a change in the dashboard shows within about a minute.
+The server also puts the same list in the public page's HTML, so the page draws without a second request. The CDN keeps its copy of that page, and every change in the dashboard deletes it, so the next visitor gets the page as it is now.
 
 **The session,** under `/admin`
 
@@ -80,6 +80,6 @@ The server also puts the same list in the public page's HTML, so the page draws 
 | `POST /admin/works` | `WorkFields` | 201, the new `Work`, placed first |
 | `PATCH /admin/works/:id` | any of `WorkFields` | 200, the `Work`; 404 when there is none |
 | `PUT /admin/works/order` | `WorksOrder`: every id once, the first shown first | 200, `Work[]` in the new order; 409 when the ids are not exactly the works' |
-| `POST /admin/uploads` | `{ kind: 'video' \| 'cover' }` | 201, an `UploadTicket`; 503 when Cloudinary is not set up |
+| `POST /admin/uploads` | `{ kind: 'video' \| 'cover', light?: boolean }` | 201, an `UploadTicket`; 503 when Cloudinary is not set up |
 
 A field that fails its rule answers 422 with `errors: { field: [code] }`. The browser sends a file straight to Cloudinary with its ticket, then saves the address and size that Cloudinary answers.

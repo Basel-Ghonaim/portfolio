@@ -15,9 +15,15 @@ export type WorksModule = {
   listPublic: () => Promise<PublicWork[]>;
 };
 
-/** `cloudName` is the Cloudinary account a work's files may come from, if it is set up. */
-export function createWorksModule(db: Database, cloudName: string | undefined): WorksModule {
-  const service = createWorksService(createWorksRepository(db));
+type WorksPorts = {
+  /** The Cloudinary account a work's files may come from, if it is set up. */
+  cloudName: string | undefined;
+  /** Called after every change of the works, and waited for. */
+  onChange: () => Promise<void>;
+};
+
+export function createWorksModule(db: Database, { cloudName, onChange }: WorksPorts): WorksModule {
+  const service = createWorksService(createWorksRepository(db), onChange);
   const controller = createWorksController(service, cloudName);
   return {
     publicRoutes: publicWorksRoutes(controller),

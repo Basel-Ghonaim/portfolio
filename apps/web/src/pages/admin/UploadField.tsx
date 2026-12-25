@@ -12,7 +12,7 @@ const WORDS = {
     label: 'الفيديو',
     choose: 'اختر الفيديو',
     replace: 'غيّر الفيديو',
-    helper: 'ملف MP4، حتى 100 ميغابايت.',
+    helper: 'ملف MP4، حتى 100 ميغابايت. إذا كان كبير، بيوصل الزوار بنسخة أخف.',
   },
   cover: {
     label: 'الغلاف',
@@ -54,7 +54,7 @@ export function UploadField({
   const errorId = `${id}-error`;
 
   return (
-    <div role="group" aria-labelledby={`${id}-label`} className="flex flex-col gap-2">
+    <div role="group" aria-labelledby={`${id}-label`} className="flex min-w-0 flex-col gap-2">
       <span id={`${id}-label`} className="text-label">
         {words.label}
       </span>
@@ -69,8 +69,8 @@ export function UploadField({
       )}
       {state.step === 'done' && (
         <p className="flex items-center gap-2 text-body-sm text-muted-foreground">
-          <CircleCheckIcon aria-hidden className="size-4 text-success" />
-          انرفع الملف.
+          <CircleCheckIcon aria-hidden className="size-4 shrink-0 text-success" />
+          {state.light ? 'انرفع. رح نجهّز نسخة أخف للزوار خلال دقائق.' : 'انرفع الملف.'}
         </p>
       )}
       {ready && (

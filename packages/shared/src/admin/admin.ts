@@ -25,6 +25,9 @@ export const UPLOAD_RULES: Record<UploadKind, { maxBytes: number; types: readonl
   cover: { maxBytes: 10_000_000, types: ['image/jpeg', 'image/png', 'image/webp'] },
 };
 
+/** A video above this is also made in a light version, which is the one visitors get. */
+export const LIGHT_VIDEO_BYTES = 10_000_000;
+
 /** A signed permission to send one file from the browser straight to Cloudinary. */
 export type UploadTicket = {
   /** Where the browser posts the file, as multipart form data. */

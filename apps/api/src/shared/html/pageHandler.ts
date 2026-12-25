@@ -2,10 +2,12 @@ import type { PublicWork } from '@portfolio/shared/works';
 import type { RequestHandler, Response } from 'express';
 
 import { describeError, requestIdOf } from '../http/index.ts';
+import { PAGES_TAG } from './pagesTag.ts';
 import { renderPage } from './renderPage.ts';
 
 // The CDN answers visitors from its copy and refreshes it behind them, so a sleeping database never
-// slows a visit. A change made in the dashboard shows within about a minute.
+// slows a visit. A change made in the dashboard deletes the copies, by their tag, so the next visitor
+// never gets a page from before it.
 const PUBLIC_CACHE = 'public, max-age=0, s-maxage=60, stale-while-revalidate=86400';
 
 /** Whether `path` is `address`, or anything under it. */
@@ -42,7 +44,10 @@ export function pageHandler({ templates, listWorks }: PageSources): RequestHandl
       cache = 'no-store';
       console.error(`[${requestIdOf(response)}] ${describeError(error, { withStack: true })}`);
     }
-    response.set('Cache-Control', cache).type('html').send(renderPage(html, works));
+    response
+      .set({ 'Cache-Control': cache, 'Vercel-Cache-Tag': PAGES_TAG })
+      .type('html')
+      .send(renderPage(html, works));
   };
 
   return async (request, response, next) => {
