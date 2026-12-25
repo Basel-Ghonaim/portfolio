@@ -1,0 +1,4 @@
+# One page, open to every search engine. The API answers the page, not a reader.
+User-agent: *
+Allow: /
+Disallow: /api/

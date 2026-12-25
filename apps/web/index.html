@@ -1,25 +1,40 @@
 <!doctype html>
-<!-- One language. The server adds the visible works to the public page's head. -->
+<!-- One language. The server adds the visible works to the public page's head, and the build puts
+     the opening in #root, so it shows before the script has run (src/pages/site/openingShell.ts). -->
 <html lang="ar" dir="rtl" class="site">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>باسل غنيم | محرر فيديو ومصمم موشن</title>
     <meta name="description" content="من الفكرة إلى فيديو جاهز للنشر، في مكان واحد." />
+    <!-- The page's one address, by whichever of the site's names a visitor came. -->
+    <link rel="canonical" href="https://basel-ghonaim.vercel.app/" />
     <meta property="og:title" content="باسل غنيم | محرر فيديو ومصمم موشن" />
     <meta property="og:description" content="من الفكرة إلى فيديو جاهز للنشر، في مكان واحد." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ar_AR" />
+    <meta property="og:url" content="https://basel-ghonaim.vercel.app/" />
+    <!-- The picture a link to the page shows where it is shared: public/share.png. -->
+    <meta property="og:image" content="https://basel-ghonaim.vercel.app/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="باسل غنيم، محرر فيديو ومصمم موشن" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- The page's background, --site-ground in the tokens. -->
     <meta name="theme-color" content="#e6e6e6" />
     <script>
-      // The dashboard is served with this file too, and keeps its own dark theme (--background).
+      // The dashboard is served with this file too, and keeps its own dark theme (--background). It
+      // is no page for a search engine, so it names no address of its own.
       if (/^\/admin(\/|$)/.test(location.pathname)) {
         document.documentElement.classList.remove('site');
         document.querySelector('meta[name="theme-color"]').content = '#0d1217';
+        document.querySelector('link[rel="canonical"]').remove();
       }
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Every picture and video of the page comes from there. -->
+    <link rel="preconnect" href="https://res.cloudinary.com" />
     <link rel="stylesheet" href="/src/shared/design-system/tokens/tailwind.css" />
   </head>
   <body>

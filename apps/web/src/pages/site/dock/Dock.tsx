@@ -1,10 +1,9 @@
 import { CHAPTERS } from '../content/chapters.ts';
+import { TOP } from '../content/opening.ts';
 import { useIsAside } from './aside.ts';
 import { SectionMap, type Stop } from './SectionMap.tsx';
 import { usePlace } from './usePlace.ts';
 import { WhatsAppLink } from './WhatsAppLink.tsx';
-
-export const TOP = 'top';
 
 const STOPS: readonly Stop[] = [
   ...CHAPTERS.map(({ id, name }) => ({ id, name, isChapter: true })),
@@ -21,9 +20,11 @@ const PLACES = [TOP, ...STOPS.map(({ id }) => id)];
 export function Dock() {
   const isAside = useIsAside();
   const place = usePlace(PLACES);
+  const isAtTop = place === TOP;
   return (
-    <div className={isAside ? 'dock off' : 'dock'}>
-      <SectionMap stops={STOPS} place={place} isResting={place === TOP} />
+    // `at-top`: on a screen too short for the opening, the dock waits for the page to move.
+    <div className={`dock${isAside ? ' off' : ''}${isAtTop ? ' at-top' : ''}`}>
+      <SectionMap stops={STOPS} place={place} isResting={isAtTop} />
       <WhatsAppLink>احكيلي على واتساب</WhatsAppLink>
     </div>
   );

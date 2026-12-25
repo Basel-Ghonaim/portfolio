@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 
 import { CHAPTERS } from '../content/chapters.ts';
+import { OPENING } from '../content/opening.ts';
 import { flyIn, showAfterLanding } from './flyIn.ts';
 import { NameLetters, placeOf } from './NameLetters.tsx';
 import { NAME_ON_ONE, NAME_ON_TWO, type NameShape } from './nameShape.ts';
@@ -11,7 +12,7 @@ const LABEL_ON_THE_RIGHT = 3;
 /** The owner's name, whose five dots lead to the page's five chapters. */
 export function NameMap() {
   return (
-    <nav aria-label="أقسام الشغل" className="name-map">
+    <nav aria-label={OPENING.map} className="name-map">
       <Name shape={NAME_ON_TWO} className="word on-two" />
       <Name shape={NAME_ON_ONE} className="word on-one" />
     </nav>

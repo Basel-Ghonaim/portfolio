@@ -60,10 +60,16 @@ export function createRowTrack(parts: RowParts, onChange: (state: RowState) => v
     if (keys.length === 0) return;
     if (rolls) {
       const scrolled = Math.abs(track.scrollLeft);
-      let from = 0;
-      while (from < last - 1 && stopAt(from + 1) <= scrolled) from += 1;
-      const length = stopAt(from + 1) - stopAt(from) || 1;
-      at = from + clamp((scrolled - stopAt(from)) / length, 0, 1);
+      // Works that fit the screen together share a stop. At either end the row is at its first
+      // work or at its last, whichever of them that stop belongs to.
+      if (scrolled < 1) at = 0;
+      else if (scrolled > stopAt(last) - 1) at = last;
+      else {
+        let from = 0;
+        while (from < last - 1 && stopAt(from + 1) <= scrolled) from += 1;
+        const length = stopAt(from + 1) - stopAt(from) || 1;
+        at = from + clamp((scrolled - stopAt(from)) / length, 0, 1);
+      }
       knob.style.insetInlineStart = spotOnLine(at / last);
     } else {
       const { top } = track.getBoundingClientRect();
@@ -152,7 +158,11 @@ export function createRowTrack(parts: RowParts, onChange: (state: RowState) => v
   return {
     /** Moves by this many works, from the one an arrow is already taking it to. */
     step: (count: number) => {
-      goTo((goal ?? Math.round(at)) + count);
+      const from = goal ?? Math.round(at);
+      let to = clamp(from + count, 0, last);
+      // Works that share a stop are passed over, so an arrow always moves the row.
+      while (to > 0 && to < last && Math.abs(stopAt(to) - stopAt(from)) < 1) to += Math.sign(count);
+      goTo(to);
     },
     dragStart: (clientX: number) => {
       dragFrom = clientX;

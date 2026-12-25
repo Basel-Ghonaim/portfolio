@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 
@@ -10,10 +10,36 @@ import type { Show } from './show.ts';
 
 type View = { list: readonly Show[]; at: number };
 
+// In a page read from the right, the next work is to the left.
+const ARROWS = new Map([
+  ['ArrowLeft', 1],
+  ['ArrowRight', -1],
+]);
+
 /** Holds the page, and opens any of its works alone: whole, with sound, and with the one after it. */
 export function Viewer({ children }: { children: ReactNode }) {
   const [view, setView] = useState<View | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  // Whether the viewer has its own step in the browser's history, and whether it is taking it back.
+  const stepped = useRef(false);
+  const leaving = useRef(false);
+
+  // A phone's back button closes the viewer, where it would have left the page with a work open.
+  useEffect(() => {
+    const onBack = () => {
+      if (leaving.current) {
+        leaving.current = false;
+        return;
+      }
+      if (!stepped.current) return;
+      stepped.current = false;
+      dialog.current?.close();
+    };
+    window.addEventListener('popstate', onBack);
+    return () => {
+      window.removeEventListener('popstate', onBack);
+    };
+  }, []);
 
   // The video must be in the page, and started, before the tap ends: iOS allows sound only then.
   const open: OpenShow = (list, at) => {
@@ -26,6 +52,8 @@ export function Viewer({ children }: { children: ReactNode }) {
       holdClips();
       element.showModal();
       element.focus();
+      window.history.pushState({ viewer: true }, '');
+      stepped.current = true;
     }
     if (!isStill())
       element
@@ -46,6 +74,21 @@ export function Viewer({ children }: { children: ReactNode }) {
         onClose={() => {
           setView(null);
           releaseClips();
+          // Closed by its own button or by Escape: its step in the history goes with it.
+          if (!stepped.current) return;
+          stepped.current = false;
+          leaving.current = true;
+          window.history.back();
+        }}
+        onKeyDown={(event) => {
+          // The arrows move between the works, unless a video has the keys: there they move through it.
+          const step = ARROWS.get(event.key);
+          if (view === null || step === undefined) return;
+          if (event.target instanceof HTMLVideoElement) return;
+          const to = view.at + step;
+          if (to < 0 || to >= view.list.length) return;
+          event.preventDefault();
+          open(view.list, to);
         }}
       >
         {view !== null && show !== undefined && (
@@ -106,21 +149,14 @@ function Whole({ show }: { show: Show }) {
   // The row's clip stands in for a whole video that does not load.
   const [failed, setFailed] = useState(false);
   if (show.kind === 'image') return <img src={show.src} alt={show.title} />;
-  if (show.kind === 'set') {
-    return (
-      <div className="all" style={fitting(show.images.length, show.tall ? 16 / 9 : 5 / 4)}>
-        {show.images.map((image, index) => (
-          <img key={image} src={image} alt={`${show.title}، بوست ${String(index + 1)}`} />
-        ))}
-      </div>
-    );
-  }
+  if (show.kind === 'set') return <Posts show={show} />;
   return (
     <video
       src={failed ? show.clipUrl : show.videoUrl}
       poster={show.coverUrl}
       aria-label={show.title}
       controls
+      controlsList="nodownload"
       loop
       playsInline
       preload="metadata"
@@ -129,6 +165,42 @@ function Whole({ show }: { show: Show }) {
         setFailed(true);
       }}
     />
+  );
+}
+
+/** A project's posts together. A tap on one shows it alone, and a tap on that brings them all back. */
+function Posts({ show }: { show: Extract<Show, { kind: 'set' }> }) {
+  const [alone, setAlone] = useState<number | null>(null);
+  const picture = alone === null ? undefined : show.images[alone];
+  if (alone !== null && picture !== undefined) {
+    return (
+      <button
+        type="button"
+        aria-label="ارجع لكل البوستات"
+        className="one"
+        onClick={() => {
+          setAlone(null);
+        }}
+      >
+        <img src={picture} alt={`${show.title}، بوست ${String(alone + 1)}`} />
+      </button>
+    );
+  }
+  return (
+    <div className="all" style={fitting(show.images.length, show.tall ? 16 / 9 : 5 / 4)}>
+      {show.images.map((image, index) => (
+        <button
+          key={image}
+          type="button"
+          aria-label={`كبّر: ${show.title}، بوست ${String(index + 1)}`}
+          onClick={() => {
+            setAlone(index);
+          }}
+        >
+          <img src={image} alt="" />
+        </button>
+      ))}
+    </div>
   );
 }
 

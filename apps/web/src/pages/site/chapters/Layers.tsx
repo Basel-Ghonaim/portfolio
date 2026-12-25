@@ -4,6 +4,7 @@ import { LAYERED_AD, SOUND, STEPS } from '../content/layers.ts';
 import { useAside } from '../dock/aside.ts';
 import { clamp, ease, isStill } from '../motion.ts';
 import { playInView } from '../rows/clips.ts';
+import { useIsNear } from '../rows/near.ts';
 import type { Show } from '../viewer/show.ts';
 import { useOpenShow } from '../viewer/openShow.ts';
 
@@ -29,6 +30,7 @@ export function Layers({ others }: { others: readonly Show[] }) {
   const curve = useRef<HTMLDivElement>(null);
   const demo = useRef<number>(undefined);
   const panel = useAside<HTMLDivElement>('on the screen');
+  const isNear = useIsNear(stage);
 
   useEffect(() => {
     if (stage.current === null || isStill()) return;
@@ -83,7 +85,7 @@ export function Layers({ others }: { others: readonly Show[] }) {
         <video
           ref={video}
           src={SOUND.clip}
-          poster={SOUND.poster}
+          poster={isNear ? SOUND.poster : undefined}
           playsInline
           loop
           preload="none"
