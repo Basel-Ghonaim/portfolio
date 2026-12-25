@@ -8,6 +8,7 @@ import { Closing } from './chapters/Closing.tsx';
 import { FilmReel } from './chapters/FilmReel.tsx';
 import { Layers } from './chapters/Layers.tsx';
 import { Opening } from './chapters/Opening.tsx';
+import { WorkSteps } from './chapters/WorkSteps.tsx';
 import { AI, EDITING, LOOK, MOTION, WRITING } from './content/chapters.ts';
 import { FILM } from './content/film.ts';
 import { COVERS, DESIGNS } from './content/looks.ts';
@@ -56,6 +57,10 @@ export function SitePage() {
             <div className="in">
               <ChapterHead chapter={WRITING} />
               {FILM !== null && <FilmReel film={FILM} />}
+            </div>
+            {/* Apart from the film, which on a computer shares its lines with the chapter's words. */}
+            <div className="in">
+              <WorkSteps />
             </div>
           </section>
 
