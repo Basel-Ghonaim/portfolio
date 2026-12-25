@@ -8,6 +8,11 @@ import { drawWord } from './letters.ts';
 
 const SAMPLE = 'اسم مشروعك';
 const TYPING_MS = 350;
+// A name with no Arabic letter is read from the left. The mark after its given stop keeps the stop at
+// the name's end, where the page's own direction would put it before the first letter.
+const ARABIC = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+const STOP = ' .';
+const STOP_FROM_THE_LEFT = ' .\u200E';
 
 /** A template the visitor can try: their project's name, moved the way the owner's name moves. */
 export function Template() {
@@ -86,7 +91,8 @@ async function typefaceOf(box: HTMLElement) {
 function drawInto(box: HTMLElement, text: string): boolean {
   const largest = isWide() ? 260 : 150;
   const own = drawWord(box, text, largest);
-  const withStop = own?.dots.length === 0 ? drawWord(box, `${text} .`, largest) : null;
+  const stop = ARABIC.test(text) ? STOP : STOP_FROM_THE_LEFT;
+  const withStop = own?.dots.length === 0 ? drawWord(box, text + stop, largest) : null;
   // A stand-in typeface has other dots: the word is then shown as it is.
   const isGiven = withStop !== null && withStop.dots.length > 0;
   const word = isGiven ? withStop : own;

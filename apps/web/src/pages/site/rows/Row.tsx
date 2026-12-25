@@ -5,6 +5,7 @@ import { useAside } from '../dock/aside.ts';
 import type { Show } from '../viewer/show.ts';
 import { useOpenShow } from '../viewer/openShow.ts';
 import { Face } from './Face.tsx';
+import { useIsNear } from './near.ts';
 import { createRowTrack, spotOnLine, type RowState, type RowTrack } from './rowTrack.ts';
 
 // How far each work hangs below the row's top, in pixels: the path's rise and fall.
@@ -35,6 +36,7 @@ export function Row({ label, shows, size = 'videos' }: RowProps) {
   const knob = useRef<HTMLElement>(null);
   const movement = useRef<RowTrack>(null);
   const slider = useAside<HTMLDivElement>('under the bar');
+  const isNear = useIsNear(track);
 
   useEffect(() => {
     if (!track.current || !row.current || !path.current) return;
@@ -88,7 +90,7 @@ export function Row({ label, shows, size = 'videos' }: RowProps) {
                   openShow(shows, index);
                 }}
               >
-                <Face show={show} />
+                <Face show={show} isNear={isNear} />
               </button>
               <p className="cap">
                 <b>{show.title}</b>

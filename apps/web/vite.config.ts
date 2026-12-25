@@ -1,14 +1,32 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defaultClientConditions, defaultServerConditions } from 'vite';
+import { defaultClientConditions, defaultServerConditions, type Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+
+import { openingShell } from './src/pages/site/openingShell.ts';
 
 // The API's port in development (docs/development/setup.md).
 const API_ORIGIN = 'http://127.0.0.1:3400';
 
+const ROOT = '<div id="root"></div>';
+
+/**
+ * Puts the public page's opening in index.html itself, so a visitor sees the name as soon as the
+ * stylesheet has come, before the script has run. The page then draws itself in its place.
+ */
+const openingInPage = (): Plugin => ({
+  name: 'opening-in-page',
+  transformIndexHtml(html) {
+    if (!html.includes(ROOT)) {
+      throw new Error(`index.html has no ${ROOT}: restore it in the body.`);
+    }
+    return html.replace(ROOT, () => `<div id="root">${openingShell()}</div>`);
+  },
+});
+
 export default defineConfig({
   // Tailwind builds the design-system layer's stylesheet.
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), openingInPage()],
   // The zone aliases (@app, @pages, @features, @shared) are defined in tsconfig.app.json.
   // @portfolio/shared is read from its source, so it need not be built first. Vite resolves for the
   // browser (the dev server, the build, the component lane) and as a server (the unit lane), and a

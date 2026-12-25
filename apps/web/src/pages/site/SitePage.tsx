@@ -80,14 +80,6 @@ export function SitePage() {
                 <Row label="شخصيات زي الحقيقية" shows={rows.people} />
               </>
             )}
-            <div className="in">
-              <div aria-hidden className="ten">
-                {Array.from({ length: 10 }, (_, index) => (
-                  <i key={index} />
-                ))}
-              </div>
-              <p className="grew">مركز الواحة بالخليل طلب عينة وحدة. صارت باقة من 10 فيديوهات.</p>
-            </div>
             {rows.characters.length > 0 && (
               <>
                 <RowHead title="شخصيات إلكترونية">مذيع بيطلع بكل حلقة، وديك بيقدّم العروض.</RowHead>
