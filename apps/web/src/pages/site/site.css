@@ -135,11 +135,12 @@ html:not(.site) [data-shell] {
 
   .open .top {
     display: flex;
-    gap: 14px;
+    gap: 8px;
     align-items: center;
     justify-content: space-between;
     font-weight: 500;
     font-size: clamp(13px, 4vw, 15px);
+    white-space: nowrap;
   }
 
   /* The other language, and the mode. Each is 44 pixels to a finger, and the margins take back what
@@ -1662,7 +1663,7 @@ html:not(.site) [data-shell] {
 
     /* The longest label stays clear of the last letter's foot. */
     .on-one .tag {
-      --off: calc(2.39cqi + 10px);
+      --off: calc(2.39cqi + 8px);
 
       font-size: clamp(11.5px, min(1.35vw, 1.87cqi - 3px), 20px);
     }
@@ -1693,6 +1694,17 @@ html:not(.site) [data-shell] {
       font-size: 22px;
     }
 
+    /* On a small tablet that label has no room at all, so the name keeps its two lines. */
+    @media (680px <= width < 780px) and (height >= 800px) {
+      .on-two {
+        display: block;
+      }
+
+      .on-one {
+        display: none;
+      }
+    }
+
     @media (width >= 900px) {
       .on-one {
         /* 370px is what the rest of the opening takes, and 3.979 the name's width over its height. */
@@ -1711,8 +1723,9 @@ html:not(.site) [data-shell] {
         font-size: clamp(54px, 6.1vw, 88px);
       }
 
+      /* Clear of the curve, whose width follows the screen's. */
       .now {
-        font-size: 40px;
+        font-size: clamp(24px, 2.8vw, 40px);
       }
     }
   }
