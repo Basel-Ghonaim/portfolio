@@ -7,7 +7,7 @@ import { WhatsAppLink } from '../dock/WhatsAppLink.tsx';
 import { LANGUAGE, say } from '../language/say.ts';
 import { isWide } from '../motion.ts';
 import { flyIn } from '../name/flyIn.ts';
-import { drawWord } from './letters.ts';
+import { DOTTED, drawWord } from './letters.ts';
 
 const TYPING_MS = 350;
 /** What a name with no dot is given, at its end. */
@@ -28,16 +28,17 @@ export function Template() {
   useEffect(() => {
     const box = out.current;
     if (box === null) return;
+    const word = name || say(TEMPLATE.sample);
     let isLive = true;
     let drawnWidth = 0;
 
     const draw = () => {
       if (!isLive) return;
       drawnWidth = box.clientWidth;
-      setIsDotless(drawInto(box, name || say(TEMPLATE.sample)) && name !== '');
+      setIsDotless(drawInto(box, word) && name !== '');
     };
     const start = () => {
-      void typefaceOf(box).then(draw);
+      void typefaceOf(box, word).then(draw);
     };
     const typing = window.setTimeout(start, name === '' ? 0 : TYPING_MS);
     const resized = new ResizeObserver(() => {
@@ -79,12 +80,19 @@ export function Template() {
 
 /**
  * Waits for the typeface the word will be drawn in, since a picture does not change once a typeface
- * comes: the first of the box's own that loads. One that fails leaves its place to the next.
+ * comes: the first of the box's own that loads. One that fails leaves its place to the next. A typeface
+ * comes in parts, each with its own letters, so every letter that may be drawn is waited for: the word's,
+ * the stop's, and the one whose dot is the typeface's.
  */
-async function typefaceOf(box: HTMLElement) {
+async function typefaceOf(box: HTMLElement, word: string) {
+  const partsWith = (letters: string, family: string) =>
+    document.fonts.load(`900 40px ${family}`, letters).catch(() => []);
   for (const family of getComputedStyle(box).fontFamily.split(',')) {
-    const faces = await document.fonts.load(`900 40px ${family}`, 'ب').catch(() => []);
-    if (faces.length > 0) return;
+    const [dotted, own] = await Promise.all([
+      partsWith(DOTTED, family),
+      partsWith(word + STOP, family),
+    ]);
+    if (dotted.length + own.length > 0) return;
   }
 }
 
