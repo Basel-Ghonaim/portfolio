@@ -6,9 +6,11 @@ const CLOUD = 'https://res.cloudinary.com/dj1pqmwnz';
 /** Each picture in the account, by the name the page knows it by. */
 const PICTURES = {
   portrait: 'v1798122902/portfolio/covers/vwxig90qiqvkhwozrdsd',
-  layer2: 'v1798122903/portfolio/covers/ox4kjg7zsyzlfit59r1r',
-  layer3: 'v1798122902/portfolio/covers/vqrvtqkcjb9hkpybpi8d',
-  layer4: 'v1798122903/portfolio/covers/cd6hgr3o75yduhfu52ri',
+  layer1: 'v1798550448/portfolio/covers/nerolsjf72a9clmlcqo5',
+  layer2: 'v1798550453/portfolio/covers/j3zbgf4wi5vyytex6umg',
+  layer3: 'v1798550458/portfolio/covers/gcjmpfzij65klkdeym9s',
+  layer4: 'v1798550424/portfolio/covers/rkin783anx39k5bltr65',
+  layeredAd: 'v1798549033/portfolio/covers/c7tsi9u5bm7qehlvefm1',
   cake3: 'v1798122917/portfolio/covers/gngb5a20ekodje8qgwf2',
   cake2: 'v1798122917/portfolio/covers/vvt9j9xoy79ltke9rnkb',
   cake5: 'v1798122917/portfolio/covers/pmvgztehojzchb9ewifq',
@@ -106,8 +108,8 @@ const PICTURES = {
 };
 
 const CLIPS = {
-  layer5: 'v1798122904/portfolio/videos/p75mneblw8jvso9aetxf',
-  dental: 'v1798124384/portfolio/videos/vpw7sf54tpldbttuadbu',
+  layer5: 'v1798550410/portfolio/videos/iq0fl6xkscugfs9ybonc',
+  layeredAd: 'v1798549039/portfolio/videos/wypgq8m5dsiowmyqlivv',
 };
 
 export type PictureName = keyof typeof PICTURES;
