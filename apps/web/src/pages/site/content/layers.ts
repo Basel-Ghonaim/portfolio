@@ -18,8 +18,9 @@ export const LAYERS = {
 
 export type Step = { name: Words; picture: string };
 
-/** The steps before the sound. The raw footage joins them, first, once its client allows it. */
+/** The steps before the sound. */
 export const STEPS: readonly Step[] = [
+  { name: { ar: 'تصوير خام', en: 'Raw footage' }, picture: picture('layer1') },
   { name: { ar: 'ألوان وخلفية', en: 'Color & background' }, picture: picture('layer2') },
   { name: { ar: 'نصوص', en: 'Text' }, picture: picture('layer3') },
   { name: { ar: 'مجسمات', en: '3D objects' }, picture: picture('layer4') },
@@ -34,10 +35,10 @@ export const SOUND = {
 /** The whole ad the shot is from. */
 export const LAYERED_AD: Show = {
   kind: 'video',
-  key: 'dental',
-  title: say({ ar: 'دورة مساعد طبيب الأسنان', en: 'Dental assistant course' }),
-  line: say({ ar: 'تعليم. بيت الطالب.', en: 'Education. Bayt Al-Talib.' }),
-  videoUrl: clip('dental'),
+  key: 'layered-ad',
+  title: say({ ar: 'الثقة من أول زيارة', en: 'Trust from the first visit' }),
+  line: say({ ar: 'عيادة أسنان. مع Vivid Pulse.', en: 'Dental clinic. With Vivid Pulse.' }),
+  videoUrl: clip('layeredAd'),
   clipUrl: SOUND.clip,
-  coverUrl: SOUND.poster,
+  coverUrl: picture('layeredAd'),
 };
